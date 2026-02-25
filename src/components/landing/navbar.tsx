@@ -21,7 +21,27 @@ export function Navbar({ shouldReduceMotion }: NavbarProps) {
               className="focus-visible:ring-ring inline-flex items-center gap-2 border border-border/70 bg-background/72 px-3 py-1 text-[11px] tracking-[0.16em] uppercase focus-visible:ring-2 focus-visible:outline-none"
             >
               <span className="h-2 w-2 bg-primary" />
-              Hestia
+              <span className="relative inline-block overflow-hidden">
+                <span className="text-muted-foreground/20">Hestia</span>
+                <motion.span
+                  className="absolute inset-0 bg-clip-text text-transparent"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(90deg, #FF8C42 0%, #FF3E3E 25%, #FF6B9D 50%, #FF8C42 75%, #FF3E3E 100%)",
+                    backgroundSize: "200% 100%",
+                  }}
+                  animate={{
+                    backgroundPosition: ["200% 0%", "0% 0%"],
+                  }}
+                  transition={{
+                    duration: 2,
+                    ease: "linear",
+                    repeat: Number.POSITIVE_INFINITY,
+                  }}
+                >
+                  Hestia
+                </motion.span>
+              </span>
             </Link>
           </MotionPress>
 
