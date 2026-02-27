@@ -9,6 +9,7 @@ import { Footer } from "@/components/landing/footer";
 import { HeroSection } from "@/components/landing/hero-section";
 import { Navbar } from "@/components/landing/navbar";
 import { Preloader } from "@/components/landing/preloader";
+import { ProjectStatusToast } from "@/components/landing/project-status-toast";
 
 export default function Page() {
   const shouldReduceMotion = usePrefersReducedMotion();
@@ -34,6 +35,7 @@ export default function Page() {
           <ActivityMarquee shouldReduceMotion={shouldReduceMotion} />
           <HeroSection shouldReduceMotion={shouldReduceMotion} />
           <Footer />
+          <ProjectStatusToast />
         </>
       )}
     </MotionPage>
