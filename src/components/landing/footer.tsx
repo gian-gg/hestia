@@ -11,7 +11,7 @@ export function Footer() {
         <p className="text-sm">
           Transparent aid delivery, verified in real time.
         </p>
-        <div className="flex items-center gap-4 text-xs tracking-[0.14em] uppercase text-muted-foreground">
+        <div className="flex items-center gap-4 text-[10px] tracking-[0.14em] uppercase text-muted-foreground sm:text-xs">
           {FOOTER_LINKS.map((link) => (
             <Link
               key={link.label}
