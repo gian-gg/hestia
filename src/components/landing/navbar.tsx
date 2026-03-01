@@ -4,13 +4,17 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { MotionPress } from "@/components/motion/primitives";
+import { AnimationToggle } from "@/components/motion/animation-toggle";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
 type NavbarProps = {
   shouldReduceMotion: boolean;
 };
 
-export function Navbar({ shouldReduceMotion }: NavbarProps) {
+export function Navbar({ shouldReduceMotion: _externalPref }: NavbarProps) {
+  const isReduced = usePrefersReducedMotion();
+
   return (
     <>
       <header className="relative z-10 border-b border-border/60 bg-background/62 backdrop-blur-sm">
@@ -48,30 +52,38 @@ export function Navbar({ shouldReduceMotion }: NavbarProps) {
             </Button>
           </MotionPress>
 
-          <div className="hidden items-center gap-2 sm:flex">
-            <MotionPress>
-              <Button asChild variant="outline" className="rounded-none px-4">
-                <Link href="/donations">Active Donations</Link>
-              </Button>
-            </MotionPress>
-            <MotionPress>
-              <Button className="group relative overflow-hidden rounded-none px-4">
-                <span className="relative z-10">Get Started</span>
-                {!shouldReduceMotion && (
-                  <motion.span
-                    aria-hidden
-                    className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
-                    animate={{ x: ["-100%", "200%"] }}
-                    transition={{
-                      duration: 2.2,
-                      repeat: Number.POSITIVE_INFINITY,
-                      repeatDelay: 4,
-                      ease: "easeInOut",
-                    }}
-                  />
-                )}
-              </Button>
-            </MotionPress>
+          <div className="flex items-center gap-2">
+            {/* Nav buttons — desktop only */}
+            <div className="hidden items-center gap-2 sm:flex">
+              <MotionPress>
+                <Button asChild variant="outline" className="rounded-none px-4">
+                  <Link href="/donations">Active Donations</Link>
+                </Button>
+              </MotionPress>
+              <MotionPress>
+                <Button className="group relative overflow-hidden rounded-none px-4">
+                  <span className="relative z-10">Get Started</span>
+                  {!isReduced && (
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                      animate={{ x: ["-100%", "200%"] }}
+                      transition={{
+                        duration: 2.2,
+                        repeat: Number.POSITIVE_INFINITY,
+                        repeatDelay: 4,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
+                </Button>
+              </MotionPress>
+            </div>
+
+            <div className="hidden h-5 w-px bg-border/60 sm:block" />
+
+            {/* Animation toggle — always visible, styled as a switch */}
+            <AnimationToggle />
           </div>
         </div>
       </header>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { DelayedContent } from "@/components/motion/delayed-content";
 import { Preloader } from "@/components/landing/preloader";
 import { ProjectStatusToast } from "@/components/landing/project-status-toast";
@@ -18,9 +19,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="font-sans antialiased">
-        <Preloader />
-        <DelayedContent>{children}</DelayedContent>
-        <ProjectStatusToast />
+        <TooltipProvider delayDuration={0}>
+          <Preloader />
+          <DelayedContent>{children}</DelayedContent>
+          <ProjectStatusToast />
+        </TooltipProvider>
       </body>
     </html>
   );
