@@ -20,6 +20,13 @@ export type DonationBreakdown = {
   amount: number;
 };
 
+export type Donor = {
+  name: string;
+  amount: number;
+  date: string;
+  message: string;
+};
+
 export type ActiveDonation = {
   id: string;
   title: string;
@@ -39,6 +46,7 @@ export type ActiveDonation = {
   };
   updates: readonly DonationUpdate[];
   breakdown: readonly DonationBreakdown[];
+  donors: readonly Donor[];
 };
 
 export const DONATION_CATEGORIES: readonly DonationCategory[] = [
@@ -92,6 +100,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Art materials", amount: 10000 },
       { label: "Distribution & logistics", amount: 15000 },
     ],
+    donors: [
+      {
+        name: "Maria Gonzales",
+        amount: 5000,
+        date: "2026-02-28",
+        message: "For the kids of Rosario! Education changes everything.",
+      },
+      {
+        name: "Jun Bautista",
+        amount: 2500,
+        date: "2026-02-27",
+        message: "Happy to help our community's children.",
+      },
+      { name: "Anonymous", amount: 10000, date: "2026-02-26", message: "" },
+      {
+        name: "Tita Remedios",
+        amount: 1000,
+        date: "2026-02-25",
+        message: "Wishing all the students the best!",
+      },
+      {
+        name: "Carlo Mendoza",
+        amount: 3000,
+        date: "2026-02-24",
+        message: "Every child deserves school supplies.",
+      },
+      {
+        name: "Ate Ging",
+        amount: 500,
+        date: "2026-02-22",
+        message: "Small amount but given with love.",
+      },
+      {
+        name: "Riza Aquino",
+        amount: 7500,
+        date: "2026-02-20",
+        message: "From our family to yours.",
+      },
+      {
+        name: "Patrick Lim",
+        amount: 2000,
+        date: "2026-02-18",
+        message: "Keep up the great work, GK!",
+      },
+    ],
   },
   {
     id: "don-002",
@@ -133,6 +186,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Mobile medical teams", amount: 50000 },
       { label: "Medical equipment", amount: 30000 },
       { label: "Transport & logistics", amount: 20000 },
+    ],
+    donors: [
+      {
+        name: "Dr. Elena Reyes",
+        amount: 25000,
+        date: "2026-02-28",
+        message: "As a doctor, I know how critical these supplies are.",
+      },
+      {
+        name: "Anonymous",
+        amount: 15000,
+        date: "2026-02-28",
+        message: "Praying for Southern Leyte.",
+      },
+      {
+        name: "Sonny Villanueva",
+        amount: 5000,
+        date: "2026-02-27",
+        message: "Stay strong, mga kababayan!",
+      },
+      {
+        name: "Mae Tan",
+        amount: 10000,
+        date: "2026-02-27",
+        message: "From our office collection.",
+      },
+      {
+        name: "BPO Workers United",
+        amount: 20000,
+        date: "2026-02-26",
+        message: "Pooled donation from 40 colleagues.",
+      },
+      {
+        name: "Lola Cita",
+        amount: 500,
+        date: "2026-02-26",
+        message: "Everything helps, diba?",
+      },
+      { name: "Miguel Santos", amount: 8000, date: "2026-02-26", message: "" },
+      {
+        name: "Karen Dela Cruz",
+        amount: 3000,
+        date: "2026-02-25",
+        message: "God bless the volunteers.",
+      },
     ],
   },
   {
@@ -177,6 +275,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Reinforcement materials", amount: 25000 },
       { label: "Water quality testing", amount: 15000 },
     ],
+    donors: [
+      {
+        name: "Engr. Paolo Reyes",
+        amount: 20000,
+        date: "2026-02-10",
+        message: "Clean water is a right, not a privilege.",
+      },
+      {
+        name: "Sitio Maligaya HOA",
+        amount: 15000,
+        date: "2026-02-05",
+        message: "From the community itself — we pitch in too.",
+      },
+      { name: "Anonymous", amount: 30000, date: "2026-01-28", message: "" },
+      {
+        name: "Ate Nene",
+        amount: 2000,
+        date: "2026-01-25",
+        message: "For our neighbors.",
+      },
+      {
+        name: "Ramon Garcia",
+        amount: 5000,
+        date: "2026-01-22",
+        message: "Let's get this done.",
+      },
+      {
+        name: "Dra. Liza Ocampo",
+        amount: 8000,
+        date: "2026-01-20",
+        message: "Waterborne diseases are preventable.",
+      },
+      {
+        name: "JM Construction",
+        amount: 12000,
+        date: "2026-01-18",
+        message: "Donating materials and labor support.",
+      },
+      {
+        name: "Tito Boy",
+        amount: 1500,
+        date: "2026-01-16",
+        message: "Mabuhay Sitio Maligaya!",
+      },
+    ],
   },
   {
     id: "don-004",
@@ -218,6 +361,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Hooks, lines & gear", amount: 38000 },
       { label: "Training workshops", amount: 35000 },
       { label: "Transport & coordination", amount: 40000 },
+    ],
+    donors: [
+      {
+        name: "Kapitan Mang Jose",
+        amount: 10000,
+        date: "2026-02-25",
+        message: "For our fisherfolk brothers.",
+      },
+      {
+        name: "Anonymous",
+        amount: 20000,
+        date: "2026-02-22",
+        message: "Livelihood is everything.",
+      },
+      {
+        name: "Seaside Resto Group",
+        amount: 15000,
+        date: "2026-02-18",
+        message: "We depend on these fisherfolk too.",
+      },
+      { name: "Maritess Chua", amount: 3000, date: "2026-02-15", message: "" },
+      {
+        name: "Kuya Danny",
+        amount: 5000,
+        date: "2026-02-12",
+        message: "Get back on the water soon!",
+      },
+      {
+        name: "OFW Community Fund",
+        amount: 25000,
+        date: "2026-02-10",
+        message: "From overseas Filipinos who care.",
+      },
+      {
+        name: "Lolo Andres",
+        amount: 1000,
+        date: "2026-02-08",
+        message: "Former fisherman here. I understand.",
+      },
+      {
+        name: "Nina Ramos",
+        amount: 4000,
+        date: "2026-02-06",
+        message: "Sustainable fishing matters.",
+      },
     ],
   },
   {
@@ -261,6 +449,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Chronic disease meds", amount: 22000 },
       { label: "Cold-chain transport", amount: 18000 },
     ],
+    donors: [
+      {
+        name: "Dra. Jenny Lim",
+        amount: 12000,
+        date: "2026-02-27",
+        message: "From our clinic's fundraiser.",
+      },
+      {
+        name: "Brgy. Sta. Cruz Council",
+        amount: 8000,
+        date: "2026-02-26",
+        message: "Our health center serves everyone.",
+      },
+      { name: "Anonymous", amount: 15000, date: "2026-02-25", message: "" },
+      {
+        name: "Pharmacy One PH",
+        amount: 20000,
+        date: "2026-02-24",
+        message: "Discounted medicines included.",
+      },
+      {
+        name: "Mang Ernesto",
+        amount: 1000,
+        date: "2026-02-23",
+        message: "For my grandchildren's vitamins.",
+      },
+      {
+        name: "Rose Villareal",
+        amount: 5000,
+        date: "2026-02-22",
+        message: "Healthcare is a community effort.",
+      },
+      {
+        name: "Kuya Rico",
+        amount: 2500,
+        date: "2026-02-21",
+        message: "Stay healthy, mga kapatid!",
+      },
+      {
+        name: "Celina Marcos",
+        amount: 3500,
+        date: "2026-02-20",
+        message: "Mothers and children first.",
+      },
+    ],
   },
   {
     id: "don-006",
@@ -303,6 +536,56 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Textbooks & materials", amount: 54000 },
       { label: "Program administration", amount: 36000 },
     ],
+    donors: [
+      {
+        name: "Ayala Corp Employees",
+        amount: 50000,
+        date: "2026-02-24",
+        message: "Investing in the next generation.",
+      },
+      {
+        name: "Prof. Ana Garcia",
+        amount: 10000,
+        date: "2026-02-20",
+        message: "These students earned every opportunity.",
+      },
+      {
+        name: "Class of 2015 Alumni",
+        amount: 25000,
+        date: "2026-02-16",
+        message: "Paying it forward.",
+      },
+      {
+        name: "Anonymous",
+        amount: 30000,
+        date: "2026-02-12",
+        message: "Education is freedom.",
+      },
+      {
+        name: "Tita Mercy",
+        amount: 5000,
+        date: "2026-02-08",
+        message: "Wish I could do more.",
+      },
+      {
+        name: "Don Roberto Foundation",
+        amount: 40000,
+        date: "2026-02-04",
+        message: "",
+      },
+      {
+        name: "Ate Joy",
+        amount: 2000,
+        date: "2026-01-30",
+        message: "Proud of these scholars!",
+      },
+      {
+        name: "Mark Reyes",
+        amount: 8000,
+        date: "2026-01-28",
+        message: "Was a scholar myself once.",
+      },
+    ],
   },
   {
     id: "don-007",
@@ -340,6 +623,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Milk, coffee & sugar", amount: 30000 },
       { label: "Packing materials", amount: 15000 },
       { label: "Transport & distribution", amount: 25000 },
+    ],
+    donors: [
+      {
+        name: "SM Foundation",
+        amount: 30000,
+        date: "2026-02-28",
+        message: "For the families of Tacloban.",
+      },
+      {
+        name: "Anonymous",
+        amount: 10000,
+        date: "2026-02-28",
+        message: "Kaya natin 'to.",
+      },
+      {
+        name: "Jollibee Group Foundation",
+        amount: 25000,
+        date: "2026-02-27",
+        message: "Hot meals and supplies.",
+      },
+      {
+        name: "Mang Rodel",
+        amount: 2000,
+        date: "2026-02-27",
+        message: "We survived Yolanda, we'll survive this.",
+      },
+      {
+        name: "Pinay Moms Abroad",
+        amount: 15000,
+        date: "2026-02-27",
+        message: "From OFW mothers worldwide.",
+      },
+      { name: "Kuya Kevin", amount: 3000, date: "2026-02-26", message: "" },
+      {
+        name: "Ate Lorna's Carinderia",
+        amount: 1500,
+        date: "2026-02-26",
+        message: "Cooked meals next if needed!",
+      },
+      {
+        name: "Rex dela Peña",
+        amount: 5000,
+        date: "2026-02-26",
+        message: "Tacloban strong!",
+      },
     ],
   },
   {
@@ -382,6 +710,51 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       { label: "Inverter & wiring", amount: 35000 },
       { label: "Installation labor", amount: 40000 },
       { label: "Charging station setup", amount: 20000 },
+    ],
+    donors: [
+      {
+        name: "WWF Corporate Partners",
+        amount: 30000,
+        date: "2026-02-22",
+        message: "Green energy for communities.",
+      },
+      {
+        name: "Kap. Danny Torres",
+        amount: 5000,
+        date: "2026-02-18",
+        message: "As barangay captain, I lead by example.",
+      },
+      {
+        name: "Solar PH Inc.",
+        amount: 15000,
+        date: "2026-02-14",
+        message: "Discounted panels from our inventory.",
+      },
+      { name: "Anonymous", amount: 8000, date: "2026-02-10", message: "" },
+      {
+        name: "Green Future Collective",
+        amount: 12000,
+        date: "2026-02-08",
+        message: "Renewable energy, one barangay at a time.",
+      },
+      {
+        name: "Tita Mila",
+        amount: 1500,
+        date: "2026-02-05",
+        message: "No more brownouts please!",
+      },
+      {
+        name: "Jake Morales",
+        amount: 3000,
+        date: "2026-02-03",
+        message: "Palawan deserves this.",
+      },
+      {
+        name: "Ate Belen",
+        amount: 2000,
+        date: "2026-02-02",
+        message: "So kids can study at night.",
+      },
     ],
   },
 ] as const;

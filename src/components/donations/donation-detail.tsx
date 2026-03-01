@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import { DonorsList } from "@/components/donations/donors-list";
 import type { ActiveDonation } from "@/constants/donations";
 
 type DonationDetailProps = {
@@ -175,6 +176,12 @@ export function DonationDetail({ donation }: DonationDetailProps) {
             </div>
           </div>
         </div>
+
+        {/* Donors list */}
+        <DonorsList
+          donors={donation.donors}
+          totalDonorCount={donation.donorCount}
+        />
       </div>
     </motion.div>
   );
