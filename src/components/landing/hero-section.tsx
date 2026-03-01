@@ -7,9 +7,11 @@ import {
   useSpring,
   type Variants,
 } from "framer-motion";
+import Link from "next/link";
 
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import { BentoDashboard } from "@/components/landing/bento-dashboard";
+import { Button } from "@/components/ui/button";
 
 type HeroSectionProps = {
   shouldReduceMotion: boolean;
@@ -281,6 +283,46 @@ export function HeroSection({ shouldReduceMotion }: HeroSectionProps) {
               Track every peso from donor to family — verified, transparent, and
               delivered in real time across your community.
             </motion.p>
+
+            {/* Mobile CTA buttons — hidden on desktop where they appear in the navbar */}
+            <motion.div
+              className="flex items-center justify-center gap-2 sm:hidden"
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 10, filter: "blur(4px)" }
+              }
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0 }
+                  : {
+                      duration: 0.56,
+                      delay: 0.36,
+                      ease: [0.22, 1, 0.36, 1],
+                    }
+              }
+            >
+              <Button asChild variant="secondary" className="rounded-none px-4">
+                <Link href="/donations">Active Donations</Link>
+              </Button>
+              <Button className="group relative overflow-hidden rounded-none px-4">
+                <span className="relative z-10">Get Started</span>
+                {!shouldReduceMotion && (
+                  <motion.span
+                    aria-hidden
+                    className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                    animate={{ x: ["-100%", "200%"] }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Number.POSITIVE_INFINITY,
+                      repeatDelay: 4,
+                      ease: "easeInOut",
+                    }}
+                  />
+                )}
+              </Button>
+            </motion.div>
 
             {/* Bento Dashboard Card */}
             <BentoDashboard shouldReduceMotion={shouldReduceMotion} />

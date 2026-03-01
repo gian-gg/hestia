@@ -21,7 +21,7 @@ export function Navbar({ shouldReduceMotion }: NavbarProps) {
               variant="outline"
               className="border-border/70 bg-background/72 px-4 uppercase tracking-[0.16em] hover:bg-background/84"
             >
-              <Link href="#">
+              <Link href="/">
                 <span className="h-2 w-2 bg-primary" />
                 <span className="relative inline-block overflow-hidden">
                   <span className="text-muted-foreground/20">Hestia</span>
@@ -48,7 +48,7 @@ export function Navbar({ shouldReduceMotion }: NavbarProps) {
             </Button>
           </MotionPress>
 
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 sm:flex">
             <MotionPress>
               <Button asChild variant="outline" className="rounded-none px-4">
                 <Link href="/donations">Active Donations</Link>
