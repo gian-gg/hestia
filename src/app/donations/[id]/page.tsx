@@ -25,7 +25,7 @@ export default function DonationPage({ params }: DonationPageProps) {
     return (
       <MotionPage className="relative flex min-h-screen flex-col bg-background text-foreground">
         <AnimatedGradientBackground variant="community" />
-        <Navbar shouldReduceMotion={shouldReduceMotion} />
+        <Navbar />
 
         <section className="relative z-10 flex flex-1 items-center justify-center px-4 py-20">
           <div className="text-center">
@@ -51,7 +51,7 @@ export default function DonationPage({ params }: DonationPageProps) {
   return (
     <MotionPage className="relative flex min-h-screen flex-col bg-background text-foreground">
       <AnimatedGradientBackground variant="community" />
-      <Navbar shouldReduceMotion={shouldReduceMotion} />
+      <Navbar />
 
       <section className="relative z-10 flex-1 px-4 py-8 sm:px-10 sm:py-12">
         <div className="mx-auto max-w-5xl space-y-8">

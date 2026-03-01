@@ -8,11 +8,7 @@ import { AnimationToggle } from "@/components/motion/animation-toggle";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
-type NavbarProps = {
-  shouldReduceMotion: boolean;
-};
-
-export function Navbar({ shouldReduceMotion: _externalPref }: NavbarProps) {
+export function Navbar() {
   const isReduced = usePrefersReducedMotion();
 
   return (

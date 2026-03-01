@@ -14,7 +14,7 @@ export default function Page() {
   return (
     <MotionPage className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
       <AnimatedGradientBackground variant="community" />
-      <Navbar shouldReduceMotion={shouldReduceMotion} />
+      <Navbar />
       <ActivityMarquee shouldReduceMotion={shouldReduceMotion} />
       <HeroSection shouldReduceMotion={shouldReduceMotion} />
       <Footer />
