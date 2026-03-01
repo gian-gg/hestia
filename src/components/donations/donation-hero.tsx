@@ -1,0 +1,287 @@
+"use client";
+
+import { useMemo } from "react";
+import Link from "next/link";
+import { motion, type Variants } from "framer-motion";
+
+import { AnimatedCounter } from "@/components/landing/animated-counter";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { GRAIN_TEXTURE } from "@/constants/landing";
+import type { ActiveDonation } from "@/constants/donations";
+
+type DonationHeroProps = {
+  donation: ActiveDonation;
+  shouldReduceMotion: boolean;
+};
+
+const STATUS_STYLES: Record<
+  ActiveDonation["status"],
+  { label: string; dotColor: string; badgeBg: string; badgeText: string }
+> = {
+  active: {
+    label: "Active",
+    dotColor: "bg-emerald-400",
+    badgeBg: "bg-emerald-500/10 border-emerald-500/20",
+    badgeText: "text-emerald-600",
+  },
+  urgent: {
+    label: "Urgent",
+    dotColor: "bg-red-400",
+    badgeBg: "bg-red-500/10 border-red-500/20",
+    badgeText: "text-red-500",
+  },
+  completed: {
+    label: "Completed",
+    dotColor: "bg-muted-foreground/50",
+    badgeBg: "bg-muted border-border",
+    badgeText: "text-muted-foreground",
+  },
+};
+
+export function DonationHero({
+  donation,
+  shouldReduceMotion,
+}: DonationHeroProps) {
+  const progress = Math.min(
+    (donation.raisedAmount / donation.targetAmount) * 100,
+    100,
+  );
+  const statusStyle = STATUS_STYLES[donation.status];
+
+  const staggerContainer = useMemo<Variants>(
+    () => ({
+      hidden: {},
+      visible: {
+        transition: shouldReduceMotion
+          ? {}
+          : { delayChildren: 0.06, staggerChildren: 0.1 },
+      },
+    }),
+    [shouldReduceMotion],
+  );
+
+  const staggerItem = useMemo<Variants>(
+    () => ({
+      hidden: shouldReduceMotion
+        ? { opacity: 1, y: 0, filter: "blur(0px)" }
+        : { opacity: 0, y: 18, filter: "blur(8px)" },
+      visible: {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+        transition: shouldReduceMotion
+          ? { duration: 0 }
+          : { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
+      },
+    }),
+    [shouldReduceMotion],
+  );
+
+  return (
+    <motion.div
+      className="space-y-6"
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainer}
+    >
+      {/* Back link */}
+      <motion.div variants={staggerItem}>
+        <Link
+          href="/donations"
+          className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <span className="transition-transform group-hover:-translate-x-0.5">
+            ←
+          </span>
+          Back to all donations
+        </Link>
+      </motion.div>
+
+      {/* Title block */}
+      <motion.div variants={staggerItem} className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge
+            variant="outline"
+            className="text-[10px] uppercase tracking-wider"
+          >
+            {donation.category}
+          </Badge>
+          <Badge className={`${statusStyle.badgeBg} ${statusStyle.badgeText}`}>
+            <span className="relative flex h-1.5 w-1.5">
+              {donation.status !== "completed" && (
+                <span
+                  className={`absolute inline-flex h-full w-full animate-ping rounded-full ${statusStyle.dotColor} opacity-75`}
+                />
+              )}
+              <span
+                className={`relative inline-flex h-1.5 w-1.5 rounded-full ${statusStyle.dotColor}`}
+              />
+            </span>
+            {statusStyle.label}
+          </Badge>
+          <span className="text-[10px] text-muted-foreground">
+            📍 {donation.location}
+          </span>
+        </div>
+
+        <h1 className="max-w-3xl text-3xl font-bold leading-[0.95] tracking-[-0.02em] sm:text-4xl lg:text-[2.8rem]">
+          {donation.title.split(" ").map((word, i) => {
+            // Apply gradient to last two words for visual flair
+            const words = donation.title.split(" ");
+            if (i >= words.length - 2) {
+              return (
+                <span key={i}>
+                  <span className="relative inline-block">
+                    <span className="animate-gradient-x bg-[linear-gradient(90deg,#FF8C42,#FF3E3E,#FF6B9D,#FF8C42)] bg-[length:200%_auto] bg-clip-text text-transparent">
+                      {word}
+                    </span>
+                    <span
+                      aria-hidden
+                      className="pointer-events-none absolute inset-0 bg-clip-text mix-blend-soft-light opacity-[0.35]"
+                      style={{
+                        backgroundImage: GRAIN_TEXTURE,
+                        backgroundRepeat: "repeat",
+                        backgroundSize: "120px 120px",
+                      }}
+                    />
+                  </span>{" "}
+                </span>
+              );
+            }
+            return <span key={i}>{word} </span>;
+          })}
+        </h1>
+
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Organized by{" "}
+          <span className="font-medium text-foreground">
+            {donation.organizer.name}
+          </span>{" "}
+          · {donation.organizer.type} · Started{" "}
+          {new Date(donation.createdAt).toLocaleDateString("en-PH", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+          })}
+        </p>
+      </motion.div>
+
+      {/* Progress section */}
+      <motion.div variants={staggerItem}>
+        <div className="overflow-hidden border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
+          {/* Amount row */}
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <AnimatedCounter
+                target={donation.raisedAmount}
+                prefix="₱"
+                suffix=""
+                delay={0.1}
+              />
+            </p>
+            <p className="text-sm text-muted-foreground">
+              raised of ₱{donation.targetAmount.toLocaleString()} goal
+            </p>
+          </div>
+
+          {/* Progress bar */}
+          <div className="mb-4 h-2.5 w-full overflow-hidden bg-border/60">
+            <motion.div
+              className={`h-full ${
+                donation.status === "completed"
+                  ? "bg-muted-foreground/40"
+                  : donation.status === "urgent"
+                    ? "bg-gradient-to-r from-red-400 to-orange-400"
+                    : "bg-gradient-to-r from-primary/70 to-primary/50"
+              }`}
+              initial={{ width: "0%" }}
+              animate={{ width: `${String(progress)}%` }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 1.4,
+                delay: 0.3,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            />
+          </div>
+
+          {/* Stats row */}
+          <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
+            {[
+              {
+                label: "Raised",
+                value: Math.round(donation.raisedAmount / 1000),
+                prefix: "₱",
+                suffix: "k",
+              },
+              {
+                label: "Goal",
+                value: Math.round(donation.targetAmount / 1000),
+                prefix: "₱",
+                suffix: "k",
+              },
+              {
+                label: "Donors",
+                value: donation.donorCount,
+                prefix: "",
+                suffix: "+",
+              },
+              {
+                label: donation.status === "completed" ? "Status" : "Days Left",
+                value: donation.status === "completed" ? 0 : donation.daysLeft,
+                prefix: "",
+                suffix: donation.status === "completed" ? "" : "",
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="border border-border/40 bg-background/60 p-2.5 text-center"
+              >
+                <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
+                  {stat.label}
+                </p>
+                <p className="mt-0.5 text-sm font-bold tracking-tight sm:text-base">
+                  {stat.label === "Status" &&
+                  donation.status === "completed" ? (
+                    "Done"
+                  ) : (
+                    <AnimatedCounter
+                      target={stat.value}
+                      prefix={stat.prefix}
+                      suffix={stat.suffix}
+                      delay={0.2}
+                    />
+                  )}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* CTA button for non-completed donations */}
+      {donation.status !== "completed" && (
+        <motion.div variants={staggerItem}>
+          <Button className="group relative h-11 w-full overflow-hidden px-8 text-sm font-semibold sm:w-auto">
+            <span className="relative z-10">
+              Donate Now — Help {donation.organizer.name}
+            </span>
+            {!shouldReduceMotion && (
+              <motion.span
+                aria-hidden
+                className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                animate={{ x: ["-100%", "200%"] }}
+                transition={{
+                  duration: 2.2,
+                  repeat: Number.POSITIVE_INFINITY,
+                  repeatDelay: 4,
+                  ease: "easeInOut",
+                }}
+              />
+            )}
+          </Button>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
