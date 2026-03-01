@@ -50,8 +50,8 @@ export function Navbar({ shouldReduceMotion }: NavbarProps) {
 
           <div className="flex items-center gap-2">
             <MotionPress>
-              <Button variant="outline" className="rounded-none px-4">
-                Active Donations
+              <Button asChild variant="outline" className="rounded-none px-4">
+                <Link href="/donations">Active Donations</Link>
               </Button>
             </MotionPress>
             <MotionPress>
