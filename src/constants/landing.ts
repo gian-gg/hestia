@@ -129,11 +129,11 @@ export const ACTIVITY_ITEMS = [
 ];
 
 export const PROJECT_STATUS_TOAST = {
-  eyebrow: "Build status",
-  title: "Project work in progress",
+  eyebrow: "Prototype notice",
+  title: "This project is still a prototype",
   description:
-    "Core flows, live data, and visual polish are still being refined across this preview.",
-  meta: "Preview notice",
+    "Hestia is in early development. Features, data, and designs shown here are for demonstration purposes and may change significantly.",
+  meta: "Work in progress",
   delayMs: 1000,
   durationMs: 12000,
 } as const;

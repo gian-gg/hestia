@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { DelayedContent } from "@/components/motion/delayed-content";
+import { Preloader } from "@/components/landing/preloader";
+import { ProjectStatusToast } from "@/components/landing/project-status-toast";
 import "@/globals.css";
 
 export const metadata: Metadata = {
@@ -14,7 +17,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <Preloader />
+        <DelayedContent>{children}</DelayedContent>
+        <ProjectStatusToast />
+      </body>
     </html>
   );
 }
