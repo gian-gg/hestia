@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { DonorsList } from "@/components/donations/donors-list";
+import { TransparencyCard } from "@/components/donations/transparency-card";
 import type { ActiveDonation } from "@/constants/donations";
 
 type DonationDetailProps = {
@@ -15,7 +16,7 @@ export function DonationDetail({ donation }: DonationDetailProps) {
 
   return (
     <motion.div
-      className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]"
+      className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr]"
       initial={
         shouldReduceMotion
           ? { opacity: 1, y: 0 }
@@ -28,7 +29,7 @@ export function DonationDetail({ donation }: DonationDetailProps) {
           : { duration: 0.7, delay: 0.5, ease: [0.22, 1, 0.36, 1] }
       }
     >
-      {/* Left column — Description & Breakdown */}
+      {/* Left column — Story, timeline, and donors */}
       <div className="space-y-6">
         {/* Full description */}
         <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
@@ -83,25 +84,6 @@ export function DonationDetail({ donation }: DonationDetailProps) {
           </div>
         </div>
 
-        {/* Organizer card */}
-        <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
-          <h2 className="mb-3 text-xs tracking-[0.16em] uppercase text-muted-foreground">
-            Organizer
-          </h2>
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-primary/60 to-primary/20" />
-            <div>
-              <p className="text-sm font-semibold">{donation.organizer.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {donation.organizer.type} · {donation.location}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right column — Timeline */}
-      <div className="space-y-6">
         <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
           <h2 className="mb-4 text-xs tracking-[0.16em] uppercase text-muted-foreground">
             Activity Timeline
@@ -161,27 +143,16 @@ export function DonationDetail({ donation }: DonationDetailProps) {
           </div>
         </div>
 
-        {/* Verification badge */}
-        <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
-          <div className="flex items-start gap-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-emerald-500/20 bg-emerald-500/10">
-              <span className="text-sm">✓</span>
-            </div>
-            <div>
-              <p className="text-xs font-semibold">Verified Campaign</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-muted-foreground">
-                This campaign has been verified by the Hestia transparency team.
-                All fund movements are tracked and published in real time.
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Donors list */}
         <DonorsList
           donors={donation.donors}
           totalDonorCount={donation.donorCount}
         />
+      </div>
+
+      {/* Right column — Transparency */}
+      <div className="space-y-6">
+        <TransparencyCard donation={donation} />
       </div>
     </motion.div>
   );
