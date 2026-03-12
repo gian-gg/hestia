@@ -13,6 +13,7 @@ import type { ActiveDonation } from "@/constants/donations";
 type DonationHeroProps = {
   donation: ActiveDonation;
   shouldReduceMotion: boolean;
+  onDonateNow: () => void;
 };
 
 const STATUS_STYLES: Record<
@@ -42,6 +43,7 @@ const STATUS_STYLES: Record<
 export function DonationHero({
   donation,
   shouldReduceMotion,
+  onDonateNow,
 }: DonationHeroProps) {
   const progress = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
@@ -262,7 +264,11 @@ export function DonationHero({
       {/* CTA button for non-completed donations */}
       {donation.status !== "completed" && (
         <motion.div variants={staggerItem}>
-          <Button className="group relative h-11 w-full overflow-hidden px-8 text-sm font-semibold sm:w-auto">
+          <Button
+            type="button"
+            className="group relative h-11 w-full overflow-hidden px-8 text-sm font-semibold sm:w-auto"
+            onClick={onDonateNow}
+          >
             <span className="relative z-10">
               Donate Now — Help {donation.organizer.name}
             </span>

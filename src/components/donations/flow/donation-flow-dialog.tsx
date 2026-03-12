@@ -1,0 +1,377 @@
+"use client";
+
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+
+import { AmountStep } from "@/components/donations/flow/amount-step";
+import { AuthStep } from "@/components/donations/flow/auth-step";
+import { PaymentStep } from "@/components/donations/flow/payment-step";
+import { ReviewStep } from "@/components/donations/flow/review-step";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import type { ActiveDonation } from "@/constants/donations";
+import {
+  DONATION_FLOW_STEP_DESCRIPTIONS,
+  DONATION_FLOW_STEP_LABELS,
+  DONATION_FLOW_STEPS,
+  type DonationFlowDraft,
+  type DonationPaymentMode,
+  type DonationFlowStep,
+} from "@/types/donation-flow";
+
+type DonationFlowDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  donation: ActiveDonation;
+  currentStep: DonationFlowStep;
+  draft: DonationFlowDraft;
+  guestEmailError: string | null;
+  onSelectGoogle: () => void;
+  onSelectGuest: () => void;
+  onToggleGuestNotifications: () => void;
+  onGuestEmailChange: (email: string) => void;
+  onContinueFromAuth: () => void;
+  onSelectAmount: (amount: number) => void;
+  onCustomAmountChange: (value: string) => void;
+  onBackFromAmount: () => void;
+  onContinueFromAmount: () => void;
+  onSelectPaymentMode: (paymentMode: DonationPaymentMode) => void;
+  onBackFromPayment: () => void;
+  onContinueFromPayment: () => void;
+  onBackFromReview: () => void;
+  onConfirmPreview: () => void;
+};
+
+function getPrimaryActionLabel(currentStep: DonationFlowStep): string {
+  if (currentStep === "auth") {
+    return "Continue to Amount";
+  }
+
+  if (currentStep === "amount") {
+    return "Continue to Payment";
+  }
+
+  if (currentStep === "payment") {
+    return "Continue to Review";
+  }
+
+  return "Confirm Donation";
+}
+
+function StepProgress({ currentStep }: { currentStep: DonationFlowStep }) {
+  const currentStepIndex = DONATION_FLOW_STEPS.indexOf(currentStep);
+
+  return (
+    <ol className="grid grid-cols-4 gap-1.5 text-[10px] uppercase tracking-[0.14em]">
+      {DONATION_FLOW_STEPS.map((step, index) => {
+        const isActive = step === currentStep;
+        const isCompleted = index < currentStepIndex;
+
+        return (
+          <li
+            key={step}
+            className={`border px-2 py-1.5 text-center ${
+              isActive
+                ? "border-primary/35 bg-primary/12 text-primary"
+                : isCompleted
+                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                  : "border-border/45 bg-background/70 text-muted-foreground"
+            }`}
+          >
+            {DONATION_FLOW_STEP_LABELS[step]}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function CampaignSnapshot({
+  donation,
+  raisedPercent,
+  compact = false,
+}: {
+  donation: ActiveDonation;
+  raisedPercent: number;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className={`border border-border/50 bg-background/70 ${
+        compact ? "p-3" : "p-4"
+      }`}
+    >
+      <p className="text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
+        Campaign Snapshot
+      </p>
+      <div className="mt-3 space-y-2">
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="font-semibold text-foreground">
+            PHP {donation.raisedAmount.toLocaleString()}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            of PHP {donation.targetAmount.toLocaleString()}
+          </span>
+        </div>
+        <div className="h-2 overflow-hidden bg-border/60">
+          <div
+            className="h-full bg-gradient-to-r from-primary/75 via-[#ff8c42] to-[#ff6b9d]"
+            style={{ width: `${String(raisedPercent)}%` }}
+          />
+        </div>
+      </div>
+
+      <div className={`mt-4 grid grid-cols-3 ${compact ? "gap-1" : "gap-1.5"}`}>
+        <div className="border border-border/45 bg-background/70 p-2.5 text-center">
+          <p className="text-[9px] tracking-[0.14em] uppercase text-muted-foreground">
+            Donors
+          </p>
+          <p className="mt-1 text-sm font-semibold">
+            {donation.donorCount.toLocaleString()}
+          </p>
+        </div>
+        <div className="border border-border/45 bg-background/70 p-2.5 text-center">
+          <p className="text-[9px] tracking-[0.14em] uppercase text-muted-foreground">
+            Status
+          </p>
+          <p className="mt-1 text-sm font-semibold capitalize">
+            {donation.status}
+          </p>
+        </div>
+        <div className="border border-border/45 bg-background/70 p-2.5 text-center">
+          <p className="text-[9px] tracking-[0.14em] uppercase text-muted-foreground">
+            Days Left
+          </p>
+          <p className="mt-1 text-sm font-semibold">
+            {donation.status === "completed" ? "0" : donation.daysLeft}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function DonationFlowDialog({
+  open,
+  onOpenChange,
+  donation,
+  currentStep,
+  draft,
+  guestEmailError,
+  onSelectGoogle,
+  onSelectGuest,
+  onToggleGuestNotifications,
+  onGuestEmailChange,
+  onContinueFromAuth,
+  onSelectAmount,
+  onCustomAmountChange,
+  onBackFromAmount,
+  onContinueFromAmount,
+  onSelectPaymentMode,
+  onBackFromPayment,
+  onContinueFromPayment,
+  onBackFromReview,
+  onConfirmPreview,
+}: DonationFlowDialogProps) {
+  const raisedPercent = Math.min(
+    (donation.raisedAmount / donation.targetAmount) * 100,
+    100,
+  );
+  const canContinueFromAuth = draft.authMode !== null && !guestEmailError;
+  const canContinueFromAmount = draft.amount !== null && draft.amount > 0;
+  const canContinueFromPayment = draft.paymentMode !== null;
+  const primaryActionLabel = getPrimaryActionLabel(currentStep);
+
+  function handleBack(): void {
+    if (currentStep === "amount") {
+      onBackFromAmount();
+      return;
+    }
+
+    if (currentStep === "payment") {
+      onBackFromPayment();
+      return;
+    }
+
+    if (currentStep === "review") {
+      onBackFromReview();
+    }
+  }
+
+  function handlePrimaryAction(): void {
+    if (currentStep === "auth") {
+      onContinueFromAuth();
+      return;
+    }
+
+    if (currentStep === "amount") {
+      onContinueFromAmount();
+      return;
+    }
+
+    if (currentStep === "payment") {
+      onContinueFromPayment();
+      return;
+    }
+
+    onConfirmPreview();
+  }
+
+  function isPrimaryActionDisabled(): boolean {
+    if (currentStep === "auth") {
+      return !canContinueFromAuth;
+    }
+
+    if (currentStep === "amount") {
+      return !canContinueFromAmount;
+    }
+
+    if (currentStep === "payment") {
+      return !canContinueFromPayment;
+    }
+
+    return false;
+  }
+
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent
+        size="wide"
+        className="w-[min(96vw,72rem)] overflow-hidden p-0"
+      >
+        <div className="grid max-h-[88vh] overflow-hidden lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+          <aside className="hidden overflow-y-auto border-r border-border/60 bg-[linear-gradient(180deg,rgba(255,140,66,0.1),rgba(255,62,62,0.04)_48%,transparent)] p-6 lg:block">
+            <p className="text-[10px] tracking-[0.18em] uppercase text-primary/80">
+              Donation Flow
+            </p>
+            <p className="mt-2 text-xl leading-tight font-semibold tracking-[-0.02em]">
+              {donation.title}
+            </p>
+            <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-muted-foreground">
+              Complete your donation in four short steps, including payment mode
+              selection before final review.
+            </p>
+
+            <div className="mt-5">
+              <CampaignSnapshot
+                donation={donation}
+                raisedPercent={raisedPercent}
+              />
+            </div>
+
+            <div className="mt-5 border border-border/50 bg-background/70 p-4">
+              <p className="text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
+                Why This Step Matters
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-foreground/80">
+                Choose your access mode, set the amount, pick a payment mode,
+                then confirm your donation. Closing the dialog keeps your
+                progress until the page is refreshed.
+              </p>
+            </div>
+          </aside>
+
+          <div className="flex min-h-0 flex-col bg-background/95">
+            <div className="flex items-start justify-between gap-4 border-b border-border/60 p-5 sm:p-6">
+              <div className="min-w-0">
+                <p className="text-[10px] tracking-[0.16em] uppercase text-muted-foreground">
+                  Step {DONATION_FLOW_STEPS.indexOf(currentStep) + 1} of{" "}
+                  {DONATION_FLOW_STEPS.length}
+                </p>
+                <AlertDialogTitle className="mt-1 text-lg font-semibold tracking-[-0.02em] sm:text-xl">
+                  {donation.title}
+                </AlertDialogTitle>
+                <h3 className="mt-3 text-base font-semibold tracking-[-0.02em] sm:text-lg">
+                  {DONATION_FLOW_STEP_LABELS[currentStep]}
+                </h3>
+                <AlertDialogDescription className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {DONATION_FLOW_STEP_DESCRIPTIONS[currentStep]}
+                </AlertDialogDescription>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => {
+                  onOpenChange(false);
+                }}
+                aria-label="Close donation flow"
+              >
+                <HugeiconsIcon icon={Cancel01Icon} />
+              </Button>
+            </div>
+
+            <div className="border-b border-border/60 px-5 py-4 sm:px-6">
+              <StepProgress currentStep={currentStep} />
+            </div>
+
+            <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
+              {currentStep === "auth" && (
+                <AuthStep
+                  draft={draft}
+                  guestEmailError={guestEmailError}
+                  onSelectGoogle={onSelectGoogle}
+                  onSelectGuest={onSelectGuest}
+                  onToggleGuestNotifications={onToggleGuestNotifications}
+                  onGuestEmailChange={onGuestEmailChange}
+                />
+              )}
+
+              {currentStep === "amount" && (
+                <AmountStep
+                  amount={draft.amount}
+                  onSelectAmount={onSelectAmount}
+                  onCustomAmountChange={onCustomAmountChange}
+                />
+              )}
+
+              {currentStep === "payment" && (
+                <PaymentStep
+                  paymentMode={draft.paymentMode}
+                  onSelectPaymentMode={onSelectPaymentMode}
+                />
+              )}
+
+              {currentStep === "review" && (
+                <ReviewStep donation={donation} draft={draft} />
+              )}
+
+              <div className="mt-6 lg:hidden">
+                <CampaignSnapshot
+                  donation={donation}
+                  raisedPercent={raisedPercent}
+                  compact
+                />
+              </div>
+            </div>
+
+            <div className="sticky bottom-0 border-t border-border/60 bg-background/98 px-5 py-4 backdrop-blur-sm sm:px-6">
+              <div className="flex items-center justify-between gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleBack}
+                  disabled={currentStep === "auth"}
+                >
+                  Back
+                </Button>
+                <Button
+                  type="button"
+                  onClick={handlePrimaryAction}
+                  disabled={isPrimaryActionDisabled()}
+                >
+                  {primaryActionLabel}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
