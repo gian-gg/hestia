@@ -6,7 +6,7 @@ import { AnimatedGradientBackground } from "@/components/visuals/animated-gradie
 import { ActivityMarquee } from "@/components/landing/activity-marquee";
 import { Footer } from "@/components/landing/footer";
 import { HeroSection } from "@/components/landing/hero-section";
-import { Navbar } from "@/components/landing/navbar";
+import { Navbar } from "@/components/shared/navbar";
 
 export default function Page() {
   const shouldReduceMotion = usePrefersReducedMotion();

@@ -3,7 +3,7 @@
 import { MotionPage } from "@/components/motion/primitives";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
-import { Navbar } from "@/components/landing/navbar";
+import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/landing/footer";
 import { DonationsHeader } from "@/components/donations/donations-header";
 import { DonationsGrid } from "@/components/donations/donations-grid";

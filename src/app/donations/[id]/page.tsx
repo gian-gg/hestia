@@ -6,7 +6,7 @@ import Link from "next/link";
 import { MotionPage } from "@/components/motion/primitives";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
-import { Navbar } from "@/components/landing/navbar";
+import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/landing/footer";
 import { DonationHero } from "@/components/donations/donation-hero";
 import { DonationDetail } from "@/components/donations/donation-detail";

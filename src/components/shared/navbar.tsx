@@ -8,7 +8,11 @@ import { AnimationToggle } from "@/components/motion/animation-toggle";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 
-export function Navbar() {
+export function Navbar({
+  isShowGettingStarted = true,
+}: {
+  isShowGettingStarted?: boolean;
+}) {
   const isReduced = usePrefersReducedMotion();
 
   return (
@@ -56,29 +60,31 @@ export function Navbar() {
                   <Link href="/donations">Active Donations</Link>
                 </Button>
               </MotionPress>
-              <MotionPress>
-                <Button
-                  asChild
-                  className="group relative overflow-hidden rounded-none px-4"
-                >
-                  <Link href="/get-started">
-                    <span className="relative z-10">Get Started</span>
-                    {!isReduced && (
-                      <motion.span
-                        aria-hidden
-                        className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
-                        animate={{ x: ["-100%", "200%"] }}
-                        transition={{
-                          duration: 2.2,
-                          repeat: Number.POSITIVE_INFINITY,
-                          repeatDelay: 4,
-                          ease: "easeInOut",
-                        }}
-                      />
-                    )}
-                  </Link>
-                </Button>
-              </MotionPress>
+              {isShowGettingStarted && (
+                <MotionPress>
+                  <Button
+                    asChild
+                    className="group relative overflow-hidden rounded-none px-4"
+                  >
+                    <Link href="/get-started">
+                      <span className="relative z-10">Get Started</span>
+                      {!isReduced && (
+                        <motion.span
+                          aria-hidden
+                          className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                          animate={{ x: ["-100%", "200%"] }}
+                          transition={{
+                            duration: 2.2,
+                            repeat: Number.POSITIVE_INFINITY,
+                            repeatDelay: 4,
+                            ease: "easeInOut",
+                          }}
+                        />
+                      )}
+                    </Link>
+                  </Button>
+                </MotionPress>
+              )}
             </div>
 
             <div className="hidden h-5 w-px bg-border/60 sm:block" />

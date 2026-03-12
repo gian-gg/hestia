@@ -1,10 +1,8 @@
-"use client";
-
 import Image from "next/image";
 
 import { MotionPage } from "@/components/motion/primitives";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
-import { Navbar } from "@/components/landing/navbar";
+import { Navbar } from "@/components/shared/navbar";
 import { AuthCard } from "@/components/auth/auth-card";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 
