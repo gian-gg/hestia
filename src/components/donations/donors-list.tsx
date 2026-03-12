@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
@@ -81,7 +82,16 @@ export function DonorsList({ donors, totalDonorCount }: DonorsListProps) {
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium">{donor.name}</p>
+                {donor.profileId ? (
+                  <Link
+                    href={`/user/${donor.profileId}`}
+                    className="block truncate text-xs font-medium transition-colors hover:text-primary"
+                  >
+                    {donor.name}
+                  </Link>
+                ) : (
+                  <p className="truncate text-xs font-medium">{donor.name}</p>
+                )}
                 {donor.message && (
                   <p className="mt-0.5 truncate text-[10px] leading-relaxed text-muted-foreground italic">
                     &ldquo;{donor.message}&rdquo;

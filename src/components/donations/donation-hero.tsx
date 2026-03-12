@@ -157,9 +157,12 @@ export function DonationHero({
 
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Organized by{" "}
-          <span className="font-medium text-foreground">
+          <Link
+            href={`/user/${donation.organizer.profileId}`}
+            className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
+          >
             {donation.organizer.name}
-          </span>{" "}
+          </Link>{" "}
           · {donation.organizer.type} · Started{" "}
           {new Date(donation.createdAt).toLocaleDateString("en-PH", {
             month: "long",

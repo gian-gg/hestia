@@ -21,10 +21,17 @@ export type DonationBreakdown = {
 };
 
 export type Donor = {
+  profileId?: string;
   name: string;
   amount: number;
   date: string;
   message: string;
+};
+
+export type DonationOrganizer = {
+  profileId: string;
+  name: string;
+  type: string;
 };
 
 export type ActiveDonation = {
@@ -40,10 +47,7 @@ export type ActiveDonation = {
   daysLeft: number;
   status: DonationStatus;
   category: Exclude<DonationCategory, "All">;
-  organizer: {
-    name: string;
-    type: string;
-  };
+  organizer: DonationOrganizer;
   updates: readonly DonationUpdate[];
   breakdown: readonly DonationBreakdown[];
   donors: readonly Donor[];
@@ -74,7 +78,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 12,
     status: "active",
     category: "Education",
-    organizer: { name: "Gawad Kalinga", type: "NGO" },
+    organizer: {
+      profileId: "gawad-kalinga",
+      name: "Gawad Kalinga",
+      type: "NGO",
+    },
     updates: [
       {
         date: "2026-02-28",
@@ -102,12 +110,14 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     ],
     donors: [
       {
+        profileId: "maria-gonzales",
         name: "Maria Gonzales",
         amount: 5000,
         date: "2026-02-28",
         message: "For the kids of Rosario! Education changes everything.",
       },
       {
+        profileId: "jun-bautista",
         name: "Jun Bautista",
         amount: 2500,
         date: "2026-02-27",
@@ -161,7 +171,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 3,
     status: "urgent",
     category: "Medical",
-    organizer: { name: "Philippine Red Cross", type: "Humanitarian Org" },
+    organizer: {
+      profileId: "philippine-red-cross",
+      name: "Philippine Red Cross",
+      type: "Humanitarian Org",
+    },
     updates: [
       {
         date: "2026-02-28",
@@ -189,6 +203,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     ],
     donors: [
       {
+        profileId: "dr-elena-reyes",
         name: "Dr. Elena Reyes",
         amount: 25000,
         date: "2026-02-28",
@@ -207,6 +222,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         message: "Stay strong, mga kababayan!",
       },
       {
+        profileId: "mae-tan",
         name: "Mae Tan",
         amount: 10000,
         date: "2026-02-27",
@@ -248,7 +264,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 0,
     status: "completed",
     category: "Infrastructure",
-    organizer: { name: "Habitat for Humanity PH", type: "Non-profit" },
+    organizer: {
+      profileId: "habitat-for-humanity-ph",
+      name: "Habitat for Humanity PH",
+      type: "Non-profit",
+    },
     updates: [
       {
         date: "2026-02-20",
@@ -277,6 +297,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     ],
     donors: [
       {
+        profileId: "paolo-reyes",
         name: "Engr. Paolo Reyes",
         amount: 20000,
         date: "2026-02-10",
@@ -336,7 +357,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 21,
     status: "active",
     category: "Livelihood",
-    organizer: { name: "Bayan Academy", type: "Social Enterprise" },
+    organizer: {
+      profileId: "bayan-academy",
+      name: "Bayan Academy",
+      type: "Social Enterprise",
+    },
     updates: [
       {
         date: "2026-02-27",
@@ -381,7 +406,13 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         date: "2026-02-18",
         message: "We depend on these fisherfolk too.",
       },
-      { name: "Maritess Chua", amount: 3000, date: "2026-02-15", message: "" },
+      {
+        profileId: "maritess-chua",
+        name: "Maritess Chua",
+        amount: 3000,
+        date: "2026-02-15",
+        message: "",
+      },
       {
         name: "Kuya Danny",
         amount: 5000,
@@ -423,7 +454,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 5,
     status: "urgent",
     category: "Medical",
-    organizer: { name: "Remote Area Medical PH", type: "Medical Non-profit" },
+    organizer: {
+      profileId: "remote-area-medical-ph",
+      name: "Remote Area Medical PH",
+      type: "Medical Non-profit",
+    },
     updates: [
       {
         date: "2026-02-28",
@@ -451,6 +486,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     ],
     donors: [
       {
+        profileId: "jenny-lim",
         name: "Dra. Jenny Lim",
         amount: 12000,
         date: "2026-02-27",
@@ -510,7 +546,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 30,
     status: "active",
     category: "Education",
-    organizer: { name: "Ayala Foundation", type: "Foundation" },
+    organizer: {
+      profileId: "ayala-foundation",
+      name: "Ayala Foundation",
+      type: "Foundation",
+    },
     updates: [
       {
         date: "2026-02-26",
@@ -544,6 +584,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         message: "Investing in the next generation.",
       },
       {
+        profileId: "ana-garcia",
         name: "Prof. Ana Garcia",
         amount: 10000,
         date: "2026-02-20",
@@ -602,7 +643,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 2,
     status: "urgent",
     category: "Relief",
-    organizer: { name: "DSWD Region VIII", type: "Government Agency" },
+    organizer: {
+      profileId: "dswd-region-viii",
+      name: "DSWD Region VIII",
+      type: "Government Agency",
+    },
     updates: [
       {
         date: "2026-02-28",
@@ -626,6 +671,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     ],
     donors: [
       {
+        profileId: "sm-foundation",
         name: "SM Foundation",
         amount: 30000,
         date: "2026-02-28",
@@ -685,7 +731,11 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     daysLeft: 45,
     status: "active",
     category: "Infrastructure",
-    organizer: { name: "WWF Philippines", type: "Conservation Org" },
+    organizer: {
+      profileId: "wwf-philippines",
+      name: "WWF Philippines",
+      type: "Conservation Org",
+    },
     updates: [
       {
         date: "2026-02-25",
@@ -719,6 +769,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         message: "Green energy for communities.",
       },
       {
+        profileId: "danny-torres",
         name: "Kap. Danny Torres",
         amount: 5000,
         date: "2026-02-18",
