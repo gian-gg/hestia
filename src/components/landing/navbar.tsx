@@ -57,21 +57,26 @@ export function Navbar() {
                 </Button>
               </MotionPress>
               <MotionPress>
-                <Button className="group relative overflow-hidden rounded-none px-4">
-                  <span className="relative z-10">Get Started</span>
-                  {!isReduced && (
-                    <motion.span
-                      aria-hidden
-                      className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
-                      animate={{ x: ["-100%", "200%"] }}
-                      transition={{
-                        duration: 2.2,
-                        repeat: Number.POSITIVE_INFINITY,
-                        repeatDelay: 4,
-                        ease: "easeInOut",
-                      }}
-                    />
-                  )}
+                <Button
+                  asChild
+                  className="group relative overflow-hidden rounded-none px-4"
+                >
+                  <Link href="/get-started">
+                    <span className="relative z-10">Get Started</span>
+                    {!isReduced && (
+                      <motion.span
+                        aria-hidden
+                        className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                        animate={{ x: ["-100%", "200%"] }}
+                        transition={{
+                          duration: 2.2,
+                          repeat: Number.POSITIVE_INFINITY,
+                          repeatDelay: 4,
+                          ease: "easeInOut",
+                        }}
+                      />
+                    )}
+                  </Link>
                 </Button>
               </MotionPress>
             </div>
