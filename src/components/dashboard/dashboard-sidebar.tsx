@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -26,6 +27,7 @@ import { SIDEBAR_NAV, DASHBOARD_USER } from "@/constants/dashboard";
 
 /** Shared sidebar content used by both desktop sidebar and mobile sheet. */
 export function SidebarContent() {
+  const pathname = usePathname();
   const isReduced = usePrefersReducedMotion();
 
   return (
@@ -64,40 +66,43 @@ export function SidebarContent() {
         <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-muted-foreground/50">
           Menu
         </p>
-        {SIDEBAR_NAV.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            className={cn(
-              "group relative flex items-center gap-3 px-3 py-2 text-xs font-medium transition-colors duration-200",
-              item.isActive
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {item.isActive && (
-              <motion.span
-                layoutId="sidebar-active"
-                className="absolute inset-0 border border-primary/30 bg-primary/8"
-                transition={
-                  isReduced
-                    ? { duration: 0 }
-                    : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
-                }
-              />
-            )}
+        {SIDEBAR_NAV.map((item) => {
+          const isActive = pathname === item.href;
 
-            {/* Icon dot */}
-            <span
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
               className={cn(
-                "relative h-1.5 w-1.5 shrink-0",
-                item.isActive ? "bg-primary" : "bg-muted-foreground/40",
+                "group relative flex items-center gap-3 px-3 py-2 text-xs font-medium transition-colors duration-200",
+                isActive
+                  ? "text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
-            />
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="sidebar-active"
+                  className="absolute inset-0 border border-primary/30 bg-primary/8"
+                  transition={
+                    isReduced
+                      ? { duration: 0 }
+                      : { duration: 0.3, ease: [0.22, 1, 0.36, 1] }
+                  }
+                />
+              )}
 
-            <span className="relative">{item.label}</span>
-          </Link>
-        ))}
+              <span
+                className={cn(
+                  "relative h-1.5 w-1.5 shrink-0",
+                  isActive ? "bg-primary" : "bg-muted-foreground/40",
+                )}
+              />
+
+              <span className="relative">{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
       {/* User section with dropdown */}

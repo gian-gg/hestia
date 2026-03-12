@@ -9,8 +9,8 @@ import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced
 import { MotionStagger, MotionItem } from "@/components/motion/primitives";
 import { DonationCard } from "@/components/donations/donation-card";
 import {
-  ACTIVE_DONATIONS,
   DONATION_CATEGORIES,
+  type ActiveDonation,
   type DonationStatus,
 } from "@/constants/donations";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,13 @@ const SORT_OPTIONS: readonly { label: string; value: SortKey }[] = [
 
 /* ─── Component ──────────────────────────────────────────────────────────── */
 
-export function CampaignsList() {
+type CampaignsListProps = {
+  campaigns: readonly ActiveDonation[];
+};
+
+export function CampaignsList({
+  campaigns: sourceCampaigns,
+}: CampaignsListProps) {
   const isReduced = usePrefersReducedMotion();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -60,7 +66,7 @@ export function CampaignsList() {
   };
 
   const campaigns = useMemo(() => {
-    let filtered = [...ACTIVE_DONATIONS];
+    let filtered = [...sourceCampaigns];
 
     if (appliedSearch) {
       filtered = filtered.filter(
@@ -103,14 +109,14 @@ export function CampaignsList() {
     });
 
     return filtered;
-  }, [appliedSearch, statusFilter, categoryFilter, sortBy]);
+  }, [appliedSearch, categoryFilter, sortBy, sourceCampaigns, statusFilter]);
 
   const activeCount = campaigns.filter((c) => c.status !== "completed").length;
 
   const filterKey = `${appliedSearch}-${statusFilter}-${categoryFilter}-${sortBy}`;
 
   return (
-    <div className="space-y-4 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="space-y-4">
       {/* Summary */}
       <p className="text-xs text-muted-foreground">
         {campaigns.length} campaign{campaigns.length !== 1 ? "s" : ""} ·{" "}

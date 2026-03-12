@@ -2,7 +2,7 @@
 
 import { MotionPage } from "@/components/motion/primitives";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
-import { Navbar } from "@/components/shared/navbar";
+import { AppNavbar } from "@/components/dashboard/app-navbar";
 import { Footer } from "@/components/landing/footer";
 
 export default function AppLayout({
@@ -15,7 +15,7 @@ export default function AppLayout({
       <AnimatedGradientBackground variant="community" />
 
       <div className="relative z-10">
-        <Navbar isShowGettingStarted={false} />
+        <AppNavbar />
       </div>
 
       <div className="relative z-10 flex-1 overflow-y-auto">

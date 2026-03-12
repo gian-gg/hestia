@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -13,7 +14,6 @@ import {
 
 import { MotionPress } from "@/components/motion/primitives";
 import { AnimationToggle } from "@/components/motion/animation-toggle";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -34,7 +34,7 @@ import { SIDEBAR_NAV, DASHBOARD_USER } from "@/constants/dashboard";
 import { cn } from "@/lib/utils";
 
 export function AppNavbar() {
-  const isReduced = usePrefersReducedMotion();
+  const pathname = usePathname();
 
   return (
     <>
@@ -48,7 +48,7 @@ export function AppNavbar() {
                 variant="outline"
                 className="border-border/70 bg-background/72 px-4 uppercase tracking-[0.16em] hover:bg-background/84"
               >
-                <Link href="/app">
+                <Link href="/app/my-campaigns">
                   <span className="h-2 w-2 bg-primary" />
                   <span className="relative inline-block overflow-hidden">
                     <span className="text-muted-foreground/20">Hestia</span>
@@ -77,20 +77,24 @@ export function AppNavbar() {
 
             {/* Desktop nav links */}
             <div className="hidden items-center gap-1 sm:flex">
-              {SIDEBAR_NAV.map((item) => (
-                <MotionPress key={item.label}>
-                  <Button
-                    asChild
-                    variant="ghost"
-                    className={cn(
-                      "rounded-none px-3 text-xs",
-                      item.isActive && "text-primary",
-                    )}
-                  >
-                    <Link href={item.href}>{item.label}</Link>
-                  </Button>
-                </MotionPress>
-              ))}
+              {SIDEBAR_NAV.map((item) => {
+                const isActive = pathname === item.href;
+
+                return (
+                  <MotionPress key={item.label}>
+                    <Button
+                      asChild
+                      variant="ghost"
+                      className={cn(
+                        "rounded-none px-3 text-xs",
+                        isActive && "text-primary",
+                      )}
+                    >
+                      <Link href={item.href}>{item.label}</Link>
+                    </Button>
+                  </MotionPress>
+                );
+              })}
             </div>
           </div>
 
@@ -177,31 +181,35 @@ export function AppNavbar() {
                       <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-muted-foreground/50">
                         Menu
                       </p>
-                      {SIDEBAR_NAV.map((item) => (
-                        <Link
-                          key={item.label}
-                          href={item.href}
-                          className={cn(
-                            "group relative flex items-center gap-3 px-3 py-2.5 text-xs font-medium transition-colors duration-200",
-                            item.isActive
-                              ? "text-foreground"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {item.isActive && (
-                            <span className="absolute inset-0 border border-primary/30 bg-primary/8" />
-                          )}
-                          <span
+                      {SIDEBAR_NAV.map((item) => {
+                        const isActive = pathname === item.href;
+
+                        return (
+                          <Link
+                            key={item.label}
+                            href={item.href}
                             className={cn(
-                              "relative h-1.5 w-1.5 shrink-0",
-                              item.isActive
-                                ? "bg-primary"
-                                : "bg-muted-foreground/40",
+                              "group relative flex items-center gap-3 px-3 py-2.5 text-xs font-medium transition-colors duration-200",
+                              isActive
+                                ? "text-foreground"
+                                : "text-muted-foreground hover:text-foreground",
                             )}
-                          />
-                          <span className="relative">{item.label}</span>
-                        </Link>
-                      ))}
+                          >
+                            {isActive && (
+                              <span className="absolute inset-0 border border-primary/30 bg-primary/8" />
+                            )}
+                            <span
+                              className={cn(
+                                "relative h-1.5 w-1.5 shrink-0",
+                                isActive
+                                  ? "bg-primary"
+                                  : "bg-muted-foreground/40",
+                              )}
+                            />
+                            <span className="relative">{item.label}</span>
+                          </Link>
+                        );
+                      })}
                     </nav>
 
                     {/* Mobile user section */}
