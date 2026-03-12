@@ -18,7 +18,10 @@ export default function MyCampaignsPage() {
       </div>
 
       <div className="mt-6">
-        <CampaignsList campaigns={MY_CAMPAIGNS} />
+        <CampaignsList
+          campaigns={MY_CAMPAIGNS}
+          campaignHrefBase="/app/my-campaigns"
+        />
       </div>
     </section>
   );

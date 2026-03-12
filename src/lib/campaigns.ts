@@ -1,3 +1,4 @@
+import { MY_CAMPAIGNS } from "@/constants/dashboard";
 import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/donations";
 import { getDonationTransparency } from "@/constants/donation-transparency";
 
@@ -43,6 +44,10 @@ export function formatCampaignDate(date: string): string {
 
 export function getCampaignById(id: string): ActiveDonation | undefined {
   return ACTIVE_DONATIONS.find((campaign) => campaign.id === id);
+}
+
+export function getMyCampaignById(id: string): ActiveDonation | undefined {
+  return MY_CAMPAIGNS.find((campaign) => campaign.id === id);
 }
 
 export function getCampaignAnalytics(

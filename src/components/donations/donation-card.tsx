@@ -11,6 +11,7 @@ import type { ActiveDonation } from "@/constants/donations";
 type DonationCardProps = {
   donation: ActiveDonation;
   shouldReduceMotion: boolean;
+  href?: string;
 };
 
 const STATUS_STYLES: Record<
@@ -40,6 +41,7 @@ const STATUS_STYLES: Record<
 export function DonationCard({
   donation,
   shouldReduceMotion,
+  href,
 }: DonationCardProps) {
   const progress = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
@@ -48,7 +50,7 @@ export function DonationCard({
   const statusStyle = STATUS_STYLES[donation.status];
 
   return (
-    <Link href={`/donations/${donation.id}`} className="block">
+    <Link href={href ?? `/donations/${donation.id}`} className="block">
       <TiltCard strength={6}>
         <div className="relative">
           {/* Animated gradient border */}
