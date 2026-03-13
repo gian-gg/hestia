@@ -1,4 +1,4 @@
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 export type DonationTransparencyStatus = "anchored" | "syncing" | "queued";
 

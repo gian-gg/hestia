@@ -5,7 +5,7 @@ import {
   ACTIVE_DONATIONS,
   DONATIONS_SUMMARY,
   type ActiveDonation,
-} from "@/constants/donations";
+} from "@/constants/campaigns";
 
 /* ─── User ───────────────────────────────────────────────────────────────── */
 
@@ -91,9 +91,9 @@ export const QUICK_ACTIONS: readonly QuickAction[] = [
     iconName: "create",
   },
   {
-    label: "Browse Donations",
+    label: "Browse Campaigns",
     description: "Explore active community campaigns",
-    href: "/donations",
+    href: "/campaigns",
     iconName: "browse",
   },
   {

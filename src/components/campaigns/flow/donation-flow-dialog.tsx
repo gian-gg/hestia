@@ -3,10 +3,10 @@
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-import { AmountStep } from "@/components/donations/flow/amount-step";
-import { AuthStep } from "@/components/donations/flow/auth-step";
-import { PaymentStep } from "@/components/donations/flow/payment-step";
-import { ReviewStep } from "@/components/donations/flow/review-step";
+import { AmountStep } from "@/components/campaigns/flow/amount-step";
+import { AuthStep } from "@/components/campaigns/flow/auth-step";
+import { PaymentStep } from "@/components/campaigns/flow/payment-step";
+import { ReviewStep } from "@/components/campaigns/flow/review-step";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -14,7 +14,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 import {
   DONATION_FLOW_STEP_DESCRIPTIONS,
   DONATION_FLOW_STEP_LABELS,

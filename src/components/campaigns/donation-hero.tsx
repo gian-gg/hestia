@@ -5,10 +5,11 @@ import Link from "next/link";
 import { motion, type Variants } from "framer-motion";
 
 import { AnimatedCounter } from "@/components/landing/animated-counter";
+import { MotionPress } from "@/components/motion/primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationHeroProps = {
   donation: ActiveDonation;
@@ -90,13 +91,13 @@ export function DonationHero({
       {/* Back link */}
       <motion.div variants={staggerItem}>
         <Link
-          href="/donations"
+          href="/campaigns"
           className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           <span className="transition-transform group-hover:-translate-x-0.5">
             ←
           </span>
-          Back to all donations
+          Back to all campaigns
         </Link>
       </motion.div>
 
@@ -267,28 +268,44 @@ export function DonationHero({
       {/* CTA button for non-completed donations */}
       {donation.status !== "completed" && (
         <motion.div variants={staggerItem}>
-          <Button
-            type="button"
-            className="group relative h-11 w-full overflow-hidden px-8 text-sm font-semibold sm:w-auto"
-            onClick={onDonateNow}
+          <MotionPress
+            className="w-full sm:w-auto"
+            hoverY={-3}
+            hoverScale={1.02}
           >
-            <span className="relative z-10">
-              Donate Now — Help {donation.organizer.name}
-            </span>
-            {!shouldReduceMotion && (
-              <motion.span
+            <Button
+              type="button"
+              className="group relative h-11 w-full overflow-hidden rounded-none border border-primary/80 px-5 text-sm font-semibold shadow-[0_12px_28px_rgba(255,62,62,0.28)] transition-shadow hover:shadow-[0_18px_36px_rgba(255,62,62,0.36)] sm:min-w-[19rem] sm:w-auto sm:px-8"
+              onClick={onDonateNow}
+            >
+              <span
                 aria-hidden
-                className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{
-                  duration: 2.2,
-                  repeat: Number.POSITIVE_INFINITY,
-                  repeatDelay: 4,
-                  ease: "easeInOut",
-                }}
+                className="absolute inset-0 z-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.14),transparent_40%,rgba(0,0,0,0.08)_100%)]"
               />
-            )}
-          </Button>
+              <span className="relative z-10 inline-flex items-center gap-2">
+                <span>Donate Now — Help {donation.organizer.name}</span>
+                <span
+                  aria-hidden
+                  className="transition-transform duration-200 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </span>
+              {!shouldReduceMotion && (
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-0 z-0 bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.22)_50%,transparent_75%)]"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{
+                    duration: 2.2,
+                    repeat: Number.POSITIVE_INFINITY,
+                    repeatDelay: 4,
+                    ease: "easeInOut",
+                  }}
+                />
+              )}
+            </Button>
+          </MotionPress>
         </motion.div>
       )}
     </motion.div>

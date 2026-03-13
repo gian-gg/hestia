@@ -60,7 +60,7 @@ export function PublicDonationActivity({
                   ₱{donation.amount.toLocaleString()}
                 </p>
                 <Link
-                  href={`/donations/${donation.campaignId}`}
+                  href={`/campaigns/${donation.campaignId}`}
                   className="mt-1 block text-sm font-medium text-foreground transition-colors hover:text-primary"
                 >
                   {donation.campaignTitle}
@@ -74,7 +74,7 @@ export function PublicDonationActivity({
             </div>
 
             <Link
-              href={`/donations/${donation.campaignId}`}
+              href={`/campaigns/${donation.campaignId}`}
               className="text-xs font-medium uppercase tracking-[0.16em] text-primary transition-colors hover:text-primary/80"
             >
               View campaign

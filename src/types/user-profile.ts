@@ -1,4 +1,4 @@
-import type { ActiveDonation, DonationStatus } from "@/constants/donations";
+import type { ActiveDonation, DonationStatus } from "@/constants/campaigns";
 
 export type PublicProfileKind = "individual" | "organization";
 

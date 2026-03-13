@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
-import type { Donor } from "@/constants/donations";
+import type { Donor } from "@/constants/campaigns";
 
 const INITIAL_VISIBLE = 5;
 

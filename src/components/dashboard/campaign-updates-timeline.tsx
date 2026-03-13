@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import type { DonationUpdate } from "@/constants/donations";
+import type { DonationUpdate } from "@/constants/campaigns";
 
 type CampaignUpdatesTimelineProps = {
   updates: readonly DonationUpdate[];

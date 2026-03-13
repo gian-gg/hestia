@@ -4,12 +4,12 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 
 import { MotionStagger, MotionItem } from "@/components/motion/primitives";
-import { DonationCard } from "@/components/donations/donation-card";
+import { DonationCard } from "@/components/campaigns/donation-card";
 import {
   ACTIVE_DONATIONS,
   DONATION_CATEGORIES,
   type DonationCategory,
-} from "@/constants/donations";
+} from "@/constants/campaigns";
 
 type DonationsGridProps = {
   shouldReduceMotion: boolean;
@@ -81,7 +81,7 @@ export function DonationsGrid({ shouldReduceMotion }: DonationsGridProps) {
           {filteredDonations.length === 0 && (
             <div className="py-16 text-center">
               <p className="text-sm text-muted-foreground">
-                No active donations in this category yet.
+                No active campaigns in this category yet.
               </p>
             </div>
           )}

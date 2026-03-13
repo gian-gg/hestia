@@ -6,7 +6,7 @@ import {
   type DonationTransparencyEvent,
   type DonationTransparencyStatus,
 } from "@/constants/donation-transparency";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 type TransparencyCardProps = {
   donation: ActiveDonation;

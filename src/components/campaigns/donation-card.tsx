@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { TiltCard } from "@/components/motion/primitives";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { Badge } from "@/components/ui/badge";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationCardProps = {
   donation: ActiveDonation;
@@ -50,7 +50,7 @@ export function DonationCard({
   const statusStyle = STATUS_STYLES[donation.status];
 
   return (
-    <Link href={href ?? `/donations/${donation.id}`} className="block">
+    <Link href={href ?? `/campaigns/${donation.id}`} className="block">
       <TiltCard strength={6}>
         <div className="relative">
           {/* Animated gradient border */}

@@ -304,7 +304,7 @@ export function HeroSection({ shouldReduceMotion }: HeroSectionProps) {
               }
             >
               <Button asChild variant="secondary" className="rounded-none px-4">
-                <Link href="/donations">Active Donations</Link>
+                <Link href="/campaigns">Active Campaigns</Link>
               </Button>
               <Button
                 asChild

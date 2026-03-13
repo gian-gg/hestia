@@ -5,7 +5,7 @@ import { motion, type Variants } from "framer-motion";
 
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { GRAIN_TEXTURE } from "@/constants/landing";
-import { DONATIONS_SUMMARY } from "@/constants/donations";
+import { DONATIONS_SUMMARY } from "@/constants/campaigns";
 
 type DonationsHeaderProps = {
   shouldReduceMotion: boolean;
@@ -69,7 +69,7 @@ export function DonationsHeader({ shouldReduceMotion }: DonationsHeaderProps) {
           Active{" "}
           <span className="relative inline-block">
             <span className="animate-gradient-x bg-[linear-gradient(90deg,#FF8C42,#FF3E3E,#FF6B9D,#FF8C42)] bg-[length:200%_auto] bg-clip-text text-transparent">
-              Donations
+              Campaigns
             </span>
             <span
               aria-hidden

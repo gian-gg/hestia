@@ -154,13 +154,13 @@ export function PublicProfilePage({ pageData }: PublicProfilePageProps) {
       <section className="relative z-10 flex-1 px-4 py-8 sm:px-10 sm:py-12">
         <div className="mx-auto max-w-[92rem] space-y-8">
           <Link
-            href="/donations"
+            href="/campaigns"
             className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
           >
             <span className="transition-transform group-hover:-translate-x-0.5">
               ←
             </span>
-            Back to active donations
+            Back to active campaigns
           </Link>
 
           <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">

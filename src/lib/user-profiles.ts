@@ -1,4 +1,4 @@
-import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/donations";
+import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/campaigns";
 import { PUBLIC_PROFILES } from "@/constants/user-profiles";
 import type {
   PublicDonationActivity,

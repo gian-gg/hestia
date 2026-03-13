@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 type PublicCampaignActivityProps = {
   campaigns: readonly ActiveDonation[];
@@ -58,7 +58,7 @@ export function PublicCampaignActivity({
                   ₱{campaign.raisedAmount.toLocaleString()}
                 </p>
                 <Link
-                  href={`/donations/${campaign.id}`}
+                  href={`/campaigns/${campaign.id}`}
                   className="mt-1 block text-sm font-medium text-foreground transition-colors hover:text-primary"
                 >
                   {campaign.title}
@@ -85,7 +85,7 @@ export function PublicCampaignActivity({
                   : String(campaign.daysLeft)}
               </p>
               <Link
-                href={`/donations/${campaign.id}`}
+                href={`/campaigns/${campaign.id}`}
                 className="mt-3 inline-block text-xs font-medium uppercase tracking-[0.16em] text-primary transition-colors hover:text-primary/80"
               >
                 View campaign

@@ -57,7 +57,7 @@ export function Navbar({
             <div className="hidden items-center gap-2 sm:flex">
               <MotionPress>
                 <Button asChild variant="outline" className="rounded-none px-4">
-                  <Link href="/donations">Active Donations</Link>
+                  <Link href="/campaigns">Active Campaigns</Link>
                 </Button>
               </MotionPress>
               {isShowGettingStarted && (

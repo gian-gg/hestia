@@ -1,6 +1,6 @@
 "use client";
 
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 import type { DonationFlowDraft } from "@/types/donation-flow";
 
 type ReviewStepProps = {

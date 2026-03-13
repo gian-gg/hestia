@@ -1,5 +1,5 @@
 import { MY_CAMPAIGNS } from "@/constants/dashboard";
-import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/donations";
+import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/campaigns";
 import { getDonationTransparency } from "@/constants/donation-transparency";
 
 const DAY_IN_MS = 24 * 60 * 60 * 1000;

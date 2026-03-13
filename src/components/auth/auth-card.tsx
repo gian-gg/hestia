@@ -128,7 +128,7 @@ export function AuthCard() {
           variant="ghost"
           className="mt-4 text-xs text-muted-foreground hover:text-foreground"
         >
-          <Link href="/donations">Browse Active Donations →</Link>
+          <Link href="/campaigns">Browse Active Campaigns →</Link>
         </Button>
 
         {/* Footer note */}

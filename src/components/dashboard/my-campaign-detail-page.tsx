@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import { DonorsList } from "@/components/donations/donors-list";
-import { TransparencyCard } from "@/components/donations/transparency-card";
+import { DonorsList } from "@/components/campaigns/donors-list";
+import { TransparencyCard } from "@/components/campaigns/transparency-card";
 import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
 import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overview-tab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 import { formatCampaignDate, type CampaignAnalytics } from "@/lib/campaigns";
 
 type MyCampaignDetailPageProps = {
@@ -164,7 +164,7 @@ export function MyCampaignDetailPage({
   }, [shareFeedback]);
 
   const getPublicCampaignUrl = (): string =>
-    new URL(`/donations/${campaign.id}`, window.location.origin).toString();
+    new URL(`/campaigns/${campaign.id}`, window.location.origin).toString();
 
   const handleShare = async (): Promise<void> => {
     const shareUrl = getPublicCampaignUrl();
@@ -240,7 +240,7 @@ export function MyCampaignDetailPage({
 
             <div className="mt-6 flex flex-wrap gap-2">
               <Button asChild variant="outline" className="rounded-none">
-                <Link href={`/donations/${campaign.id}`}>View Public Page</Link>
+                <Link href={`/campaigns/${campaign.id}`}>View Public Page</Link>
               </Button>
               <Button
                 type="button"

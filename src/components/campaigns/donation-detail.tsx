@@ -3,9 +3,9 @@
 import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import { DonorsList } from "@/components/donations/donors-list";
-import { TransparencyCard } from "@/components/donations/transparency-card";
-import type { ActiveDonation } from "@/constants/donations";
+import { DonorsList } from "@/components/campaigns/donors-list";
+import { TransparencyCard } from "@/components/campaigns/transparency-card";
+import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationDetailProps = {
   donation: ActiveDonation;

@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import type { ActiveDonation } from "@/constants/donations";
+import type { ActiveDonation } from "@/constants/campaigns";
 import { formatCampaignDate, type CampaignAnalytics } from "@/lib/campaigns";
 
 type MyCampaignOverviewTabProps = {

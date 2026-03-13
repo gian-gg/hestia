@@ -7,12 +7,12 @@ import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { MotionStagger, MotionItem } from "@/components/motion/primitives";
-import { DonationCard } from "@/components/donations/donation-card";
+import { DonationCard } from "@/components/campaigns/donation-card";
 import {
   DONATION_CATEGORIES,
   type ActiveDonation,
   type DonationStatus,
-} from "@/constants/donations";
+} from "@/constants/campaigns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -51,7 +51,7 @@ type CampaignsListProps = {
 
 export function CampaignsList({
   campaigns: sourceCampaigns,
-  campaignHrefBase = "/donations",
+  campaignHrefBase = "/campaigns",
 }: CampaignsListProps) {
   const isReduced = usePrefersReducedMotion();
 
