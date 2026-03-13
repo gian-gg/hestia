@@ -64,6 +64,7 @@ const PAYMENT_FILTER_OPTIONS: readonly { label: string; value: string }[] = [
   { label: "E-Wallet", value: "ewallet" },
   { label: "Debit / Credit Card", value: "card" },
   { label: "Bank Transfer", value: "bank" },
+  { label: "Wallet Donation", value: "wallet" },
 ] as const;
 
 const SORT_OPTIONS: readonly {
@@ -269,6 +270,11 @@ export function DonationHistory({ donations }: DonationHistoryProps) {
                     <Badge className={STATUS_BADGE_CLASSNAMES[campaign.status]}>
                       {campaign.status}
                     </Badge>
+                    {donation.paymentMode === "wallet" && (
+                      <Badge className="border-primary/20 bg-primary/10 text-primary">
+                        Onchain
+                      </Badge>
+                    )}
                     <span className="text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
                       {getDonationPaymentModeLabel(donation.paymentMode)}
                     </span>

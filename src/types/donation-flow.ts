@@ -8,7 +8,15 @@ export const DONATION_FLOW_STEPS = [
 export type DonationFlowStep = (typeof DONATION_FLOW_STEPS)[number];
 
 export type DonationAuthMode = "google" | "guest";
-export type DonationPaymentMode = "ewallet" | "card" | "bank";
+export type DonationPaymentMode = "ewallet" | "card" | "bank" | "wallet";
+
+export const DONATION_PAYMENT_MODE_LABELS: Record<DonationPaymentMode, string> =
+  {
+    ewallet: "E-Wallet",
+    card: "Debit or Credit Card",
+    bank: "Bank Transfer",
+    wallet: "Wallet Donation",
+  };
 
 export type DonationFlowDraft = {
   authMode: DonationAuthMode | null;
@@ -37,7 +45,8 @@ export const DONATION_FLOW_STEP_DESCRIPTIONS: Record<DonationFlowStep, string> =
   {
     auth: "Choose how you want to proceed with this donation.",
     amount: "Pick an amount that you want to contribute.",
-    payment: "Choose how you want to complete the donation.",
+    payment:
+      "Choose a standard checkout method or wallet payment if available.",
     review: "Review everything before final confirmation.",
   };
 

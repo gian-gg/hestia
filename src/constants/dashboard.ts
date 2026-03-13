@@ -228,7 +228,7 @@ export const MY_DONATIONS: readonly MyDonationHistoryItem[] = [
     campaignId: "don-002",
     amount: 5000,
     donatedAt: "2026-03-11",
-    paymentMode: "ewallet",
+    paymentMode: "wallet",
     notificationEnabled: true,
   },
   {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { formatCompactIdentifier } from "@/constants/web3-preview";
 import type { CampaignAnalytics } from "@/lib/campaigns";
 import type { ResolvedMyDonationDetail } from "@/lib/my-donations";
 
@@ -18,7 +19,15 @@ export function MyDonationOverviewTab({
   detail,
   analytics,
 }: MyDonationOverviewTabProps) {
-  const { campaign, donation, formattedDonatedAt, paymentModeLabel } = detail;
+  const {
+    campaign,
+    donation,
+    formattedDonatedAt,
+    paymentModeLabel,
+    paymentRailLabel,
+    campaignWeb3Preview,
+    walletPreview,
+  } = detail;
 
   return (
     <div className="grid gap-6 xl:grid-cols-[1.02fr_0.98fr]">
@@ -46,12 +55,85 @@ export function MyDonationOverviewTab({
               <span className="text-muted-foreground">Payment Mode</span>
               <span className="font-medium">{paymentModeLabel}</span>
             </div>
+            <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+              <span className="text-muted-foreground">Receipt Type</span>
+              <span className="font-medium">{paymentRailLabel}</span>
+            </div>
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground">Campaign Updates</span>
               <span className="font-medium">
                 {donation.notificationEnabled ? "Enabled" : "Off"}
               </span>
             </div>
+          </div>
+        </div>
+
+        <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
+          <h3 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary/80">
+            {walletPreview ? "Onchain Receipt" : "Proof Route"}
+          </h3>
+          <div className="mt-4 space-y-3 text-sm">
+            {walletPreview ? (
+              <>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Network</span>
+                  <span className="font-medium">{walletPreview.network}</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Token</span>
+                  <span className="font-medium">
+                    {walletPreview.tokenAmount} {walletPreview.tokenSymbol}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Wallet</span>
+                  <span className="font-medium">
+                    {formatCompactIdentifier(walletPreview.walletAddress)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Tx Hash</span>
+                  <span className="font-medium">
+                    {formatCompactIdentifier(walletPreview.txHash)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Block</span>
+                  <span className="font-medium">
+                    {walletPreview.blockReference}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Network</span>
+                  <span className="font-medium">
+                    {campaignWeb3Preview.network}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Funding Model</span>
+                  <span className="font-medium">
+                    {campaignWeb3Preview.settlementModel}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
+                  <span className="text-muted-foreground">Registry</span>
+                  <span className="font-medium">
+                    {formatCompactIdentifier(
+                      campaignWeb3Preview.registryAddress,
+                    )}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-muted-foreground">Receipt Window</span>
+                  <span className="font-medium">
+                    {campaignWeb3Preview.receiptWindow}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
         </div>
 

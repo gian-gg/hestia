@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import type { ActiveDonation } from "@/constants/campaigns";
+import { getCampaignWeb3Preview } from "@/constants/web3-preview";
 
 type DonationHeroProps = {
   donation: ActiveDonation;
@@ -46,6 +47,7 @@ export function DonationHero({
   shouldReduceMotion,
   onDonateNow,
 }: DonationHeroProps) {
+  const web3Preview = getCampaignWeb3Preview(donation.id);
   const progress = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
     100,
@@ -126,6 +128,19 @@ export function DonationHero({
           <span className="text-[10px] text-muted-foreground">
             📍 {donation.location}
           </span>
+          {web3Preview.walletDonationEnabled && (
+            <>
+              <Badge className="border-primary/20 bg-primary/10 text-primary">
+                Wallet Available
+              </Badge>
+              <Badge
+                variant="outline"
+                className="border-emerald-500/25 bg-emerald-500/10 text-emerald-700"
+              >
+                {web3Preview.network}
+              </Badge>
+            </>
+          )}
         </div>
 
         <h1 className="max-w-3xl text-3xl font-bold leading-[0.95] tracking-[-0.02em] sm:text-4xl lg:text-[2.8rem]">
@@ -262,6 +277,47 @@ export function DonationHero({
               </div>
             ))}
           </div>
+
+          {web3Preview.walletDonationEnabled && (
+            <div className="mt-4 grid gap-2 sm:grid-cols-[1.1fr_0.9fr_0.9fr]">
+              <div className="border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.98))] p-3">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
+                  Available Here
+                </p>
+                <p className="mt-1 text-sm font-semibold text-foreground">
+                  Standard checkout stays primary. Wallet payments are also
+                  available.
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  Onchain donors can contribute with{" "}
+                  {web3Preview.acceptedTokens.join(", ")} and receive a Base
+                  receipt alongside the public proof log.
+                </p>
+              </div>
+              <div className="border border-border/45 bg-background/60 p-3">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Wallet Raised
+                </p>
+                <p className="mt-1 text-lg font-semibold text-foreground">
+                  ₱{web3Preview.walletRaisedAmount.toLocaleString()}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {web3Preview.walletDonorCount} onchain donors
+                </p>
+              </div>
+              <div className="border border-border/45 bg-background/60 p-3">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  Settlement Window
+                </p>
+                <p className="mt-1 text-lg font-semibold text-foreground">
+                  {web3Preview.receiptWindow}
+                </p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
+                  {web3Preview.network} receipts
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </motion.div>
 

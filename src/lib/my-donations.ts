@@ -1,20 +1,29 @@
 import type { MyDonationHistoryItem } from "@/constants/dashboard";
 import { MY_DONATIONS } from "@/constants/dashboard";
 import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/campaigns";
-import type { DonationPaymentMode } from "@/types/donation-flow";
+import {
+  formatCompactIdentifier,
+  getCampaignWeb3Preview,
+  getWalletDonationPreview,
+} from "@/constants/web3-preview";
 import type { MyDonationsAnalytics } from "@/types/my-donations";
+import {
+  DONATION_PAYMENT_MODE_LABELS,
+  type DonationPaymentMode,
+} from "@/types/donation-flow";
+import type {
+  CampaignWeb3Preview,
+  WalletDonationPreview,
+} from "@/types/web3-preview";
 
 export type ResolvedMyDonationDetail = {
   donation: MyDonationHistoryItem;
   campaign: ActiveDonation;
   formattedDonatedAt: string;
   paymentModeLabel: string;
-};
-
-const PAYMENT_MODE_LABELS: Record<DonationPaymentMode, string> = {
-  ewallet: "E-Wallet",
-  card: "Debit / Credit Card",
-  bank: "Bank Transfer",
+  paymentRailLabel: string;
+  campaignWeb3Preview: CampaignWeb3Preview;
+  walletPreview?: WalletDonationPreview;
 };
 
 function toUtcDate(date: string): Date {
@@ -32,7 +41,13 @@ export function formatDonationHistoryDate(date: string): string {
 export function getDonationPaymentModeLabel(
   paymentMode: DonationPaymentMode,
 ): string {
-  return PAYMENT_MODE_LABELS[paymentMode];
+  return DONATION_PAYMENT_MODE_LABELS[paymentMode];
+}
+
+export function getDonationPaymentRailLabel(
+  paymentMode: DonationPaymentMode,
+): string {
+  return paymentMode === "wallet" ? "Onchain Receipt" : "Standard Checkout";
 }
 
 export function getMyDonationById(
@@ -69,7 +84,14 @@ export function resolveMyDonationDetail(
     campaign,
     formattedDonatedAt: formatDonationHistoryDate(donation.donatedAt),
     paymentModeLabel: getDonationPaymentModeLabel(donation.paymentMode),
+    paymentRailLabel: getDonationPaymentRailLabel(donation.paymentMode),
+    campaignWeb3Preview: getCampaignWeb3Preview(campaign.id),
+    walletPreview: getWalletDonationPreview(donation.id),
   };
+}
+
+export function formatCompactWalletReference(value: string): string {
+  return formatCompactIdentifier(value);
 }
 
 export function getMyDonationsAnalytics(

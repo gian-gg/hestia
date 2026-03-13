@@ -9,6 +9,7 @@ import { MyDonationCampaignTab } from "@/components/dashboard/my-donation-campai
 import { MyDonationOverviewTab } from "@/components/dashboard/my-donation-overview-tab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { formatCompactIdentifier } from "@/constants/web3-preview";
 import type { CampaignAnalytics } from "@/lib/campaigns";
 import { formatCampaignDate } from "@/lib/campaigns";
 import type { ResolvedMyDonationDetail } from "@/lib/my-donations";
@@ -79,7 +80,15 @@ export function MyDonationDetailPage({
   detail,
   analytics,
 }: MyDonationDetailPageProps) {
-  const { campaign, donation, formattedDonatedAt, paymentModeLabel } = detail;
+  const {
+    campaign,
+    donation,
+    formattedDonatedAt,
+    paymentModeLabel,
+    paymentRailLabel,
+    campaignWeb3Preview,
+    walletPreview,
+  } = detail;
   const [activeTab, setActiveTab] = useState<DonationDetailTab>("overview");
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
@@ -186,8 +195,16 @@ export function MyDonationDetailPage({
                 {paymentModeLabel}
               </span>
               <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                {paymentRailLabel}
+              </span>
+              <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                 {formattedDonatedAt}
               </span>
+              {walletPreview && (
+                <Badge className="border-primary/20 bg-primary/10 text-primary">
+                  {walletPreview.network}
+                </Badge>
+              )}
             </div>
 
             <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
@@ -286,6 +303,35 @@ export function MyDonationDetailPage({
                 </p>
               </div>
             </div>
+
+            {walletPreview && (
+              <div className="mt-4 grid gap-2 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.98))] p-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
+                    Onchain Receipt
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    {walletPreview.tokenAmount} {walletPreview.tokenSymbol}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {walletPreview.chainStatus} on {walletPreview.network}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
+                    Tx + Treasury
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-foreground">
+                    {formatCompactIdentifier(walletPreview.txHash)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {formatCompactIdentifier(
+                      campaignWeb3Preview.treasuryAddress,
+                    )}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
@@ -300,12 +346,18 @@ export function MyDonationDetailPage({
               value: paymentModeLabel,
             },
             {
-              label: "Updates",
-              value: donation.notificationEnabled ? "Enabled" : "Off",
+              label: walletPreview ? "Tx Status" : "Updates",
+              value: walletPreview
+                ? walletPreview.chainStatus
+                : donation.notificationEnabled
+                  ? "Enabled"
+                  : "Off",
             },
             {
-              label: "Latest Activity",
-              value: formatCampaignDate(analytics.latestActivityDate),
+              label: walletPreview ? "Network" : "Latest Activity",
+              value: walletPreview
+                ? walletPreview.network
+                : formatCampaignDate(analytics.latestActivityDate),
             },
           ].map((stat) => (
             <div

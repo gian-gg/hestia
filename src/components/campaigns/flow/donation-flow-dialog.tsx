@@ -23,6 +23,7 @@ import {
   type DonationPaymentMode,
   type DonationFlowStep,
 } from "@/types/donation-flow";
+import { getCampaignWeb3Preview } from "@/constants/web3-preview";
 
 type DonationFlowDialogProps = {
   open: boolean;
@@ -178,6 +179,7 @@ export function DonationFlowDialog({
   onBackFromReview,
   onConfirmPreview,
 }: DonationFlowDialogProps) {
+  const web3Preview = getCampaignWeb3Preview(donation.id);
   const raisedPercent = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
     100,
@@ -253,8 +255,9 @@ export function DonationFlowDialog({
               {donation.title}
             </p>
             <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-muted-foreground">
-              Complete your donation in four short steps, including payment mode
-              selection before final review.
+              Complete your donation in four short steps. Standard checkout
+              stays primary, with wallet payments available for eligible
+              campaigns.
             </p>
 
             <div className="mt-5">
@@ -269,11 +272,28 @@ export function DonationFlowDialog({
                 Why This Step Matters
               </p>
               <p className="mt-2 text-xs leading-relaxed text-foreground/80">
-                Choose your access mode, set the amount, pick a payment mode,
+                Choose your access mode, set the amount, pick a payment method,
                 then confirm your donation. Closing the dialog keeps your
                 progress until the page is refreshed.
               </p>
             </div>
+
+            {web3Preview.walletDonationEnabled && (
+              <div className="mt-5 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.96))] p-4">
+                <p className="text-[10px] tracking-[0.14em] uppercase text-primary/80">
+                  Wallet Available
+                </p>
+                <p className="mt-2 text-xs font-medium text-foreground">
+                  {web3Preview.network} wallet donations are enabled for this
+                  campaign.
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+                  Fiat remains the default path. Wallet donors can use{" "}
+                  {web3Preview.acceptedTokens.join(", ")} and receive an onchain
+                  receipt.
+                </p>
+              </div>
+            )}
           </aside>
 
           <div className="flex min-h-0 flex-col bg-background/95">
@@ -332,6 +352,7 @@ export function DonationFlowDialog({
 
               {currentStep === "payment" && (
                 <PaymentStep
+                  donation={donation}
                   paymentMode={draft.paymentMode}
                   onSelectPaymentMode={onSelectPaymentMode}
                 />

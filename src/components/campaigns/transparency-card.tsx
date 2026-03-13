@@ -7,6 +7,10 @@ import {
   type DonationTransparencyStatus,
 } from "@/constants/donation-transparency";
 import type { ActiveDonation } from "@/constants/campaigns";
+import {
+  formatCompactIdentifier,
+  getCampaignWeb3Preview,
+} from "@/constants/web3-preview";
 
 type TransparencyCardProps = {
   donation: ActiveDonation;
@@ -69,6 +73,7 @@ function ProofEventRow({ event }: { event: DonationTransparencyEvent }) {
           />
           {formatAnchorDate(event.date)}
         </span>
+        <span>Ref {event.reference}</span>
       </div>
     </div>
   );
@@ -76,6 +81,7 @@ function ProofEventRow({ event }: { event: DonationTransparencyEvent }) {
 
 export function TransparencyCard({ donation }: TransparencyCardProps) {
   const transparency = getDonationTransparency(donation);
+  const web3Preview = getCampaignWeb3Preview(donation.id);
 
   return (
     <div className="border border-border/70 bg-background p-4 sm:p-5">
@@ -96,13 +102,30 @@ export function TransparencyCard({ donation }: TransparencyCardProps) {
               </p>
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="border-emerald-500/25 bg-emerald-500/10 text-emerald-700">
+              {transparency.network}
+            </Badge>
+            <Badge
+              variant="outline"
+              className="border-primary/25 bg-primary/8 text-primary"
+            >
+              {web3Preview.walletDonationEnabled
+                ? "Wallet payments available"
+                : "Public proof live"}
+            </Badge>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-3">
           {[
             {
               label: "Status",
               value: transparency.anchorStatus,
+            },
+            {
+              label: "Network",
+              value: transparency.network,
             },
             {
               label: "Last Anchor",
@@ -115,6 +138,10 @@ export function TransparencyCard({ donation }: TransparencyCardProps) {
             {
               label: "Public Scope",
               value: transparency.scope,
+            },
+            {
+              label: "Registry",
+              value: formatCompactIdentifier(web3Preview.registryAddress),
             },
           ].map((item) => (
             <div
@@ -131,6 +158,35 @@ export function TransparencyCard({ donation }: TransparencyCardProps) {
           ))}
         </div>
 
+        {web3Preview.walletDonationEnabled && (
+          <div className="grid gap-2 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.98))] p-3 sm:grid-cols-3">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80">
+                Payment Options
+              </p>
+              <p className="mt-1 text-xs font-medium text-foreground">
+                {web3Preview.settlementModel}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80">
+                Accepted Tokens
+              </p>
+              <p className="mt-1 text-xs font-medium text-foreground">
+                {web3Preview.acceptedTokens.join(", ")}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80">
+                Treasury
+              </p>
+              <p className="mt-1 text-xs font-medium text-foreground">
+                {formatCompactIdentifier(web3Preview.treasuryAddress)}
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="border border-border/45 bg-muted/30 p-3">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -145,6 +201,25 @@ export function TransparencyCard({ donation }: TransparencyCardProps) {
                 event={event}
               />
             ))}
+          </div>
+        </div>
+
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="border border-border/45 bg-muted/30 p-3">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Event Hash
+            </p>
+            <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-foreground/78">
+              {transparency.eventHash}
+            </p>
+          </div>
+          <div className="border border-border/45 bg-muted/30 p-3">
+            <p className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              Audit Root
+            </p>
+            <p className="mt-2 break-all font-mono text-[11px] leading-relaxed text-foreground/78">
+              {transparency.auditRoot}
+            </p>
           </div>
         </div>
 

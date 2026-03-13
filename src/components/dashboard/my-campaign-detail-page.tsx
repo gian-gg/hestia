@@ -10,6 +10,10 @@ import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overvi
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ActiveDonation } from "@/constants/campaigns";
+import {
+  formatCompactIdentifier,
+  getCampaignWeb3Preview,
+} from "@/constants/web3-preview";
 import { formatCampaignDate, type CampaignAnalytics } from "@/lib/campaigns";
 
 type MyCampaignDetailPageProps = {
@@ -118,6 +122,7 @@ export function MyCampaignDetailPage({
   campaign,
   analytics,
 }: MyCampaignDetailPageProps) {
+  const web3Preview = getCampaignWeb3Preview(campaign.id);
   const [activeTab, setActiveTab] = useState<CampaignDetailTab>("overview");
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<ActionNotice | null>(null);
@@ -227,6 +232,16 @@ export function MyCampaignDetailPage({
               <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
                 {campaign.location}
               </span>
+              {web3Preview.walletDonationEnabled && (
+                <>
+                  <Badge className="border-primary/20 bg-primary/10 text-primary">
+                    Wallet Available
+                  </Badge>
+                  <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                    {web3Preview.network}
+                  </span>
+                </>
+              )}
             </div>
 
             <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
@@ -379,6 +394,35 @@ export function MyCampaignDetailPage({
                 </p>
               </div>
             </div>
+
+            {web3Preview.walletDonationEnabled && (
+              <div className="mt-4 grid gap-2 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.98))] p-4 sm:grid-cols-2">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
+                    Wallet Support
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-foreground">
+                    {web3Preview.walletRaisedAmount.toLocaleString()} raised
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    {web3Preview.walletDonorCount} donors on{" "}
+                    {web3Preview.network}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
+                    Registry + Treasury
+                  </p>
+                  <p className="mt-1 text-xs font-medium text-foreground">
+                    {formatCompactIdentifier(web3Preview.registryAddress)}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Treasury{" "}
+                    {formatCompactIdentifier(web3Preview.treasuryAddress)}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
