@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
@@ -187,9 +188,11 @@ export function CampaignsList({
         </div>
 
         {/* Create button */}
-        <Button className="w-full gap-2 px-4 sm:ml-auto sm:w-auto">
-          <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
-          Create Campaign
+        <Button asChild className="w-full gap-2 px-4 sm:ml-auto sm:w-auto">
+          <Link href="/app/my-campaigns/new">
+            <HugeiconsIcon icon={Add01Icon} size={14} strokeWidth={2.2} />
+            Create Campaign
+          </Link>
         </Button>
       </div>
 
