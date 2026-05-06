@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { DelayedContent } from "@/components/motion/delayed-content";
 import { Preloader } from "@/components/landing/preloader";
-import { ProjectStatusToast } from "@/components/landing/project-status-toast";
 import "@/globals.css";
 
 export const metadata: Metadata = {
@@ -22,7 +21,6 @@ export default function RootLayout({
         <TooltipProvider delayDuration={0}>
           <Preloader />
           <DelayedContent>{children}</DelayedContent>
-          <ProjectStatusToast />
         </TooltipProvider>
       </body>
     </html>

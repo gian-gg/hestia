@@ -128,16 +128,6 @@ export const ACTIVITY_ITEMS = [
   "Proof published in under 4 minutes",
 ];
 
-export const PROJECT_STATUS_TOAST = {
-  eyebrow: "Prototype notice",
-  title: "This project is still a prototype",
-  description:
-    "Hestia is in early development. Features, data, and designs shown here are for demonstration purposes and may change significantly.",
-  meta: "Work in progress",
-  delayMs: 1000,
-  durationMs: 12000,
-} as const;
-
 export const GRAIN_TEXTURE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23grain)' opacity='0.9'/%3E%3C/svg%3E\")";
 
