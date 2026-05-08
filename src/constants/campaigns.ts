@@ -1,6 +1,11 @@
 /* ─── Active Donations Constants ─────────────────────────────────────────── */
 
-export type DonationStatus = "active" | "urgent" | "completed";
+export type DonationStatus =
+  | "pending"
+  | "active"
+  | "inactive"
+  | "rejected"
+  | "completed";
 
 export type DonationCategory =
   | "All"
@@ -169,7 +174,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     raisedAmount: 198000,
     donorCount: 412,
     daysLeft: 3,
-    status: "urgent",
+    status: "active",
     category: "Medical",
     organizer: {
       profileId: "philippine-red-cross",
@@ -452,7 +457,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     raisedAmount: 108600,
     donorCount: 189,
     daysLeft: 5,
-    status: "urgent",
+    status: "active",
     category: "Medical",
     organizer: {
       profileId: "remote-area-medical-ph",
@@ -641,7 +646,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     raisedAmount: 167000,
     donorCount: 358,
     daysLeft: 2,
-    status: "urgent",
+    status: "active",
     category: "Relief",
     organizer: {
       profileId: "dswd-region-viii",

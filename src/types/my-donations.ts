@@ -4,6 +4,5 @@ export type MyDonationsAnalytics = {
   campaignsSupported: number;
   averageDonation: number;
   largestDonation: number;
-  urgentCampaignsSupported: number;
   latestDonationDate: string | null;
 };

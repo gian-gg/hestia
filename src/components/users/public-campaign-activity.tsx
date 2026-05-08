@@ -8,8 +8,10 @@ type PublicCampaignActivityProps = {
 };
 
 const STATUS_BADGE_CLASSNAMES: Record<ActiveDonation["status"], string> = {
+  pending: "border-amber-500/25 bg-amber-500/10 text-amber-700",
   active: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
-  urgent: "border-red-500/25 bg-red-500/10 text-red-600",
+  inactive: "border-border bg-background/70 text-muted-foreground",
+  rejected: "border-rose-500/25 bg-rose-500/10 text-rose-600",
   completed: "border-border bg-background/70 text-muted-foreground",
 };
 

@@ -13,18 +13,18 @@ function daysUntil(endDate: string): number {
   return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
-type Organizer = {
+type CampaignOrganization = {
   id: string;
   name: string;
 };
 
-export async function getCampaignsForOrganizer(
-  organizer: Organizer,
+export async function getCampaignsForOrganization(
+  organization: CampaignOrganization,
 ): Promise<readonly ActiveDonation[]> {
   const rows = await db
     .select()
     .from(campaign)
-    .where(eq(campaign.organizerId, organizer.id))
+    .where(eq(campaign.organizationId, organization.id))
     .orderBy(desc(campaign.createdAt));
 
   return rows.map<ActiveDonation>((row) => ({
@@ -41,9 +41,9 @@ export async function getCampaignsForOrganizer(
     status: row.status,
     category: row.category,
     organizer: {
-      profileId: organizer.id,
-      name: organizer.name,
-      type: "Organizer",
+      profileId: organization.id,
+      name: organization.name,
+      type: "Organization",
     },
     updates: [],
     breakdown: [],
@@ -51,14 +51,16 @@ export async function getCampaignsForOrganizer(
   }));
 }
 
-export async function getCampaignByIdForOrganizer(
+export async function getCampaignByIdForOrganization(
   id: string,
-  organizer: Organizer,
+  organization: CampaignOrganization,
 ): Promise<ActiveDonation | null> {
   const [row] = await db
     .select()
     .from(campaign)
-    .where(and(eq(campaign.id, id), eq(campaign.organizerId, organizer.id)));
+    .where(
+      and(eq(campaign.id, id), eq(campaign.organizationId, organization.id)),
+    );
 
   if (!row) {
     return null;
@@ -84,9 +86,9 @@ export async function getCampaignByIdForOrganizer(
     status: row.status,
     category: row.category,
     organizer: {
-      profileId: organizer.id,
-      name: organizer.name,
-      type: "Organizer",
+      profileId: organization.id,
+      name: organization.name,
+      type: "Organization",
     },
     updates: [],
     breakdown: breakdownRows.map((b) => ({

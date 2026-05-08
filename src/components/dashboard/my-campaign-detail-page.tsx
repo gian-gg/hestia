@@ -48,15 +48,25 @@ const STATUS_STYLES: Record<
     dotClassName: string;
   }
 > = {
+  pending: {
+    badgeClassName: "border-amber-500/25 bg-amber-500/10 text-amber-700",
+    label: "Pending",
+    dotClassName: "bg-amber-500",
+  },
   active: {
     badgeClassName: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     label: "Active",
     dotClassName: "bg-emerald-500",
   },
-  urgent: {
-    badgeClassName: "border-red-500/25 bg-red-500/10 text-red-600",
-    label: "Urgent",
-    dotClassName: "bg-red-500",
+  inactive: {
+    badgeClassName: "border-border bg-background/70 text-muted-foreground",
+    label: "Inactive",
+    dotClassName: "bg-muted-foreground",
+  },
+  rejected: {
+    badgeClassName: "border-rose-500/25 bg-rose-500/10 text-rose-600",
+    label: "Rejected",
+    dotClassName: "bg-rose-500",
   },
   completed: {
     badgeClassName: "border-border bg-background/70 text-muted-foreground",
@@ -319,11 +329,9 @@ export function MyCampaignDetailPage({
             >
               <div
                 className={`h-full transition-[width] duration-500 ${
-                  isCompleted
-                    ? "bg-muted-foreground/40"
-                    : campaign.status === "urgent"
-                      ? "bg-gradient-to-r from-red-400 to-orange-400"
-                      : "bg-gradient-to-r from-primary/70 to-primary/50"
+                  campaign.status === "active"
+                    ? "bg-gradient-to-r from-primary/70 to-primary/50"
+                    : "bg-muted-foreground/40"
                 }`}
                 style={{ width: progressWidth }}
               />

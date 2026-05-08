@@ -104,7 +104,6 @@ export function getMyDonationsAnalytics(
       campaignsSupported: 0,
       averageDonation: 0,
       largestDonation: 0,
-      urgentCampaignsSupported: 0,
       latestDonationDate: null,
     };
   }
@@ -138,9 +137,6 @@ export function getMyDonationsAnalytics(
     campaignsSupported: supportedCampaigns.size,
     averageDonation: Math.round(totalDonated / donations.length),
     largestDonation,
-    urgentCampaignsSupported: [...supportedCampaigns.values()].filter(
-      (campaign) => campaign.status === "urgent",
-    ).length,
     latestDonationDate,
   };
 }

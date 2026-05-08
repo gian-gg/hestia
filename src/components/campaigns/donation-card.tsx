@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 import { TiltCard } from "@/components/motion/primitives";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
-import { Badge } from "@/components/ui/badge";
+import { CampaignStatusBadge } from "@/components/dashboard/admin/campaign-status-badge";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationCardProps = {
@@ -13,30 +13,6 @@ type DonationCardProps = {
   shouldReduceMotion: boolean;
   href?: string;
   hideOrganizer?: boolean;
-};
-
-const STATUS_STYLES: Record<
-  ActiveDonation["status"],
-  { label: string; dotColor: string; badgeBg: string; badgeText: string }
-> = {
-  active: {
-    label: "Active",
-    dotColor: "bg-emerald-400",
-    badgeBg: "bg-emerald-500/10 border-emerald-500/20",
-    badgeText: "text-emerald-600",
-  },
-  urgent: {
-    label: "Urgent",
-    dotColor: "bg-red-400",
-    badgeBg: "bg-red-500/10 border-red-500/20",
-    badgeText: "text-red-500",
-  },
-  completed: {
-    label: "Completed",
-    dotColor: "bg-muted-foreground/50",
-    badgeBg: "bg-muted border-border",
-    badgeText: "text-muted-foreground",
-  },
 };
 
 export function DonationCard({
@@ -49,29 +25,28 @@ export function DonationCard({
     (donation.raisedAmount / donation.targetAmount) * 100,
     100,
   );
-  const statusStyle = STATUS_STYLES[donation.status];
+
+  const isLive = donation.status === "active";
 
   return (
     <Link href={href ?? `/campaigns/${donation.id}`} className="block h-full">
       <TiltCard strength={6} className="h-full">
         <div className="relative h-full">
           {/* Animated gradient border */}
-          {!shouldReduceMotion && donation.status !== "completed" && (
+          {!shouldReduceMotion && isLive && (
             <motion.div
               aria-hidden
               className="absolute -inset-[1px]"
               style={{
                 background:
-                  donation.status === "urgent"
-                    ? "linear-gradient(90deg, transparent, rgba(255,62,62,0.35), rgba(255,140,66,0.25), transparent)"
-                    : "linear-gradient(90deg, transparent, rgba(78,224,190,0.3), rgba(127,109,255,0.2), transparent)",
+                  "linear-gradient(90deg, transparent, rgba(78,224,190,0.3), rgba(127,109,255,0.2), transparent)",
                 backgroundSize: "200% 100%",
               }}
               animate={{
                 backgroundPosition: ["0% 0%", "200% 0%"],
               }}
               transition={{
-                duration: donation.status === "urgent" ? 2.5 : 4,
+                duration: 4,
                 repeat: Number.POSITIVE_INFINITY,
                 ease: "linear",
               }}
@@ -80,7 +55,7 @@ export function DonationCard({
 
           <div className="relative flex h-full flex-col gap-3 overflow-hidden border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
             {/* Shimmer sweep */}
-            {!shouldReduceMotion && donation.status !== "completed" && (
+            {!shouldReduceMotion && isLive && (
               <motion.div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 z-[1]"
@@ -110,21 +85,9 @@ export function DonationCard({
                   {donation.title}
                 </h3>
               </div>
-              <Badge
-                className={`shrink-0 ${statusStyle.badgeBg} ${statusStyle.badgeText}`}
-              >
-                <span className="relative flex h-1.5 w-1.5">
-                  {donation.status !== "completed" && (
-                    <span
-                      className={`absolute inline-flex h-full w-full animate-ping rounded-full ${statusStyle.dotColor} opacity-75`}
-                    />
-                  )}
-                  <span
-                    className={`relative inline-flex h-1.5 w-1.5 rounded-full ${statusStyle.dotColor}`}
-                  />
-                </span>
-                {statusStyle.label}
-              </Badge>
+              <div className="shrink-0">
+                <CampaignStatusBadge status={donation.status} />
+              </div>
             </div>
 
             {/* Description */}
@@ -150,11 +113,9 @@ export function DonationCard({
               <div className="h-1.5 w-full overflow-hidden bg-border/60">
                 <motion.div
                   className={`h-full ${
-                    donation.status === "completed"
-                      ? "bg-muted-foreground/40"
-                      : donation.status === "urgent"
-                        ? "bg-gradient-to-r from-red-400 to-orange-400"
-                        : "bg-gradient-to-r from-primary/70 to-primary/50"
+                    isLive
+                      ? "bg-gradient-to-r from-primary/70 to-primary/50"
+                      : "bg-muted-foreground/40"
                   }`}
                   initial={{ width: "0%" }}
                   animate={{ width: `${String(progress)}%` }}

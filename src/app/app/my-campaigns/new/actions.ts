@@ -9,9 +9,9 @@ import {
   campaign,
   campaignBreakdown,
   type campaignCategory,
-  type campaignStatus,
 } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { getOrganizationForUser } from "@/lib/organizations";
 import { CAMPAIGN_BUCKET, supabaseAdmin } from "@/lib/supabase";
 
 const ALLOWED_CATEGORIES = [
@@ -21,12 +21,6 @@ const ALLOWED_CATEGORIES = [
   "Livelihood",
   "Infrastructure",
 ] as const satisfies readonly (typeof campaignCategory.enumValues)[number][];
-
-const ALLOWED_STATUSES = [
-  "active",
-  "urgent",
-  "completed",
-] as const satisfies readonly (typeof campaignStatus.enumValues)[number][];
 
 type BreakdownInput = { label: string; amount: number };
 
@@ -114,12 +108,19 @@ export async function createCampaign(
     redirect("/get-started");
   }
 
+  const org = await getOrganizationForUser(session.user.id);
+  if (!org) {
+    throw new Error("You need an approved organization to create a campaign.");
+  }
+  if (org.verificationStatus !== "approved") {
+    throw new Error("Your organization is not yet approved.");
+  }
+
   const title = getString(formData, "title");
   const description = getString(formData, "description");
   const longDescription = getString(formData, "longDescription");
   const location = getString(formData, "location");
   const categoryRaw = getString(formData, "category");
-  const statusRaw = getString(formData, "status");
   const targetAmount = Number(getString(formData, "targetAmount"));
   const startDate = getString(formData, "startDate");
   const endDate = getString(formData, "endDate");
@@ -138,9 +139,6 @@ export async function createCampaign(
 
   if (!ALLOWED_CATEGORIES.includes(categoryRaw as never)) {
     throw new Error(`Invalid category: ${categoryRaw}`);
-  }
-  if (!ALLOWED_STATUSES.includes(statusRaw as never)) {
-    throw new Error(`Invalid status: ${statusRaw}`);
   }
 
   if (!Number.isFinite(targetAmount) || targetAmount <= 0) {
@@ -194,13 +192,13 @@ export async function createCampaign(
   await db.transaction(async (tx) => {
     await tx.insert(campaign).values({
       id,
-      organizerId: session.user.id,
+      organizationId: org.id,
       title,
       description,
       longDescription,
       location,
       category: categoryRaw as (typeof ALLOWED_CATEGORIES)[number],
-      status: statusRaw as (typeof ALLOWED_STATUSES)[number],
+      status: "pending",
       targetAmount,
       startDate,
       endDate,

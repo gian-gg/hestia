@@ -1,7 +1,6 @@
 import {
   DONATION_CATEGORIES,
   type DonationCategory,
-  type DonationStatus,
 } from "@/constants/campaigns";
 
 export type CampaignCategory = Exclude<DonationCategory, "All">;
@@ -31,14 +30,6 @@ export const STEPS: readonly { id: StepId; label: string }[] = [
 export const CATEGORY_OPTIONS = DONATION_CATEGORIES.filter(
   (c): c is CampaignCategory => c !== "All",
 );
-
-export const STATUS_OPTIONS: readonly {
-  value: DonationStatus;
-  label: string;
-}[] = [
-  { value: "active", label: "Active" },
-  { value: "urgent", label: "Urgent" },
-] as const;
 
 export const PHP = new Intl.NumberFormat("en-PH", {
   style: "currency",

@@ -22,17 +22,29 @@ const STATUS_STYLES: Record<
   ActiveDonation["status"],
   { label: string; dotColor: string; badgeBg: string; badgeText: string }
 > = {
+  pending: {
+    label: "Pending",
+    dotColor: "bg-amber-400",
+    badgeBg: "bg-amber-500/10 border-amber-500/20",
+    badgeText: "text-amber-600",
+  },
   active: {
     label: "Active",
     dotColor: "bg-emerald-400",
     badgeBg: "bg-emerald-500/10 border-emerald-500/20",
     badgeText: "text-emerald-600",
   },
-  urgent: {
-    label: "Urgent",
-    dotColor: "bg-red-400",
-    badgeBg: "bg-red-500/10 border-red-500/20",
-    badgeText: "text-red-500",
+  inactive: {
+    label: "Inactive",
+    dotColor: "bg-muted-foreground/50",
+    badgeBg: "bg-muted border-border",
+    badgeText: "text-muted-foreground",
+  },
+  rejected: {
+    label: "Rejected",
+    dotColor: "bg-rose-400",
+    badgeBg: "bg-rose-500/10 border-rose-500/20",
+    badgeText: "text-rose-600",
   },
   completed: {
     label: "Completed",
@@ -210,11 +222,9 @@ export function DonationHero({
           <div className="mb-4 h-2.5 w-full overflow-hidden bg-border/60">
             <motion.div
               className={`h-full ${
-                donation.status === "completed"
-                  ? "bg-muted-foreground/40"
-                  : donation.status === "urgent"
-                    ? "bg-gradient-to-r from-red-400 to-orange-400"
-                    : "bg-gradient-to-r from-primary/70 to-primary/50"
+                donation.status === "active"
+                  ? "bg-gradient-to-r from-primary/70 to-primary/50"
+                  : "bg-muted-foreground/40"
               }`}
               initial={{ width: "0%" }}
               animate={{ width: `${String(progress)}%` }}

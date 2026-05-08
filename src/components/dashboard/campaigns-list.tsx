@@ -34,8 +34,10 @@ type SortKey = "urgency" | "daysLeft" | "raised" | "target" | "donors";
 
 const STATUS_OPTIONS: readonly { label: string; value: string }[] = [
   { label: "All Statuses", value: "all" },
-  { label: "Urgent", value: "urgent" },
+  { label: "Pending", value: "pending" },
   { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Rejected", value: "rejected" },
   { label: "Completed", value: "completed" },
 ] as const;
 
@@ -97,7 +99,13 @@ export function CampaignsList({
       filtered = filtered.filter((c) => c.category === categoryFilter);
     }
 
-    const statusOrder = { urgent: 0, active: 1, completed: 2 };
+    const statusOrder: Record<ActiveDonation["status"], number> = {
+      pending: 0,
+      active: 1,
+      inactive: 2,
+      rejected: 3,
+      completed: 4,
+    };
     filtered.sort((a, b) => {
       switch (sortBy) {
         case "urgency": {

@@ -79,20 +79,6 @@ function createTransparencyEvents(
     ] as const;
   }
 
-  if (donation.status === "urgent") {
-    return [
-      ...baseEvents,
-      {
-        date: latestUpdateDate,
-        label: "Emergency proof sync active",
-        details:
-          "Disbursement and field updates are queued into the next public proof window.",
-        reference: createPseudoHash(`${donation.id}:emergency`).slice(0, 14),
-        status: "syncing",
-      },
-    ] as const;
-  }
-
   return [
     ...baseEvents,
     {
@@ -119,19 +105,9 @@ export function getDonationTransparency(
     donation.donors.length +
     2;
 
-  const coverage =
-    donation.status === "completed"
-      ? 100
-      : donation.status === "urgent"
-        ? 96
-        : 88;
+  const coverage = donation.status === "completed" ? 100 : 88;
 
-  const anchorStatus =
-    donation.status === "completed"
-      ? "Anchored"
-      : donation.status === "urgent"
-        ? "Anchoring Live"
-        : "Queued";
+  const anchorStatus = donation.status === "completed" ? "Anchored" : "Queued";
 
   return {
     network: "Base Sepolia",

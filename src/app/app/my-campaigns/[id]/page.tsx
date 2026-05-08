@@ -4,7 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { MyCampaignDetailPage } from "@/components/dashboard/my-campaign-detail-page";
 import { auth } from "@/lib/auth";
 import { getCampaignAnalytics } from "@/lib/campaigns";
-import { getCampaignByIdForOrganizer } from "@/lib/my-campaigns-query";
+import { getCampaignByIdForOrganization } from "@/lib/my-campaigns-query";
+import { getOrganizationForUser } from "@/lib/organizations";
 
 type MyCampaignDetailRouteProps = {
   params: Promise<{ id: string }>;
@@ -20,9 +21,14 @@ export default async function MyCampaignDetailRoute({
     redirect("/get-started");
   }
 
-  const campaign = await getCampaignByIdForOrganizer(id, {
-    id: session.user.id,
-    name: session.user.name,
+  const org = await getOrganizationForUser(session.user.id);
+  if (!org) {
+    redirect("/app/my-campaigns");
+  }
+
+  const campaign = await getCampaignByIdForOrganization(id, {
+    id: org.id,
+    name: org.name,
   });
 
   if (!campaign) {

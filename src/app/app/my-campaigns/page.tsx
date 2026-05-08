@@ -2,12 +2,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { AccountPathOptions } from "@/components/dashboard/account-path-options";
+import { ApprovedOrganizationHeader } from "@/components/dashboard/approved-organization-header";
 import { CampaignsList } from "@/components/dashboard/campaigns-list";
 import { PendingVerificationPrompt } from "@/components/dashboard/pending-verification-prompt";
 import { RejectedVerificationPrompt } from "@/components/dashboard/rejected-verification-prompt";
 import { VerifyOrganizationPrompt } from "@/components/dashboard/verify-organization-prompt";
 import { auth } from "@/lib/auth";
-import { getCampaignsForOrganizer } from "@/lib/my-campaigns-query";
+import { getCampaignsForOrganization } from "@/lib/my-campaigns-query";
 import { getOrganizationForUser } from "@/lib/organizations";
 
 export default async function MyCampaignsPage() {
@@ -29,10 +30,10 @@ export default async function MyCampaignsPage() {
           : "verified";
 
   const campaigns =
-    verificationState === "verified"
-      ? await getCampaignsForOrganizer({
-          id: session.user.id,
-          name: session.user.name,
+    verificationState === "verified" && org
+      ? await getCampaignsForOrganization({
+          id: org.id,
+          name: org.name,
         })
       : [];
 
@@ -69,11 +70,13 @@ export default async function MyCampaignsPage() {
         ) : verificationState === "rejected" ? (
           <RejectedVerificationPrompt organization={org!} />
         ) : (
-          <CampaignsList
-            campaigns={campaigns}
-            campaignHrefBase="/app/my-campaigns"
-            hideOrganizer
-          />
+          <ApprovedOrganizationHeader organization={org!}>
+            <CampaignsList
+              campaigns={campaigns}
+              campaignHrefBase="/app/my-campaigns"
+              hideOrganizer
+            />
+          </ApprovedOrganizationHeader>
         )}
       </div>
     </section>

@@ -104,22 +104,24 @@ export const campaignCategory = pgEnum("campaign_category", [
 ]);
 
 export const campaignStatus = pgEnum("campaign_status", [
+  "pending",
   "active",
-  "urgent",
+  "inactive",
+  "rejected",
   "completed",
 ]);
 
 export const campaign = pgTable("campaign", {
   id: uuid("id").primaryKey().defaultRandom(),
-  organizerId: text("organizer_id")
+  organizationId: uuid("organization_id")
     .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
+    .references(() => organization.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   description: text("description").notNull(),
   longDescription: text("long_description").notNull(),
   location: text("location").notNull(),
   category: campaignCategory("category").notNull(),
-  status: campaignStatus("status").notNull().default("active"),
+  status: campaignStatus("status").notNull().default("pending"),
   targetAmount: integer("target_amount").notNull(),
   startDate: date("start_date").notNull(),
   endDate: date("end_date").notNull(),

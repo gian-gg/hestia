@@ -1,6 +1,22 @@
-import { NewCampaignForm } from "@/components/dashboard/new-campaign-form";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-export default function NewCampaignPage() {
+import { NewCampaignForm } from "@/components/dashboard/new-campaign-form";
+import { auth } from "@/lib/auth";
+import { getOrganizationForUser } from "@/lib/organizations";
+
+export default async function NewCampaignPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    redirect("/get-started");
+  }
+
+  const org = await getOrganizationForUser(session.user.id);
+  if (!org || org.verificationStatus !== "approved") {
+    redirect("/app/my-campaigns");
+  }
+
   return (
     <section className="mx-auto w-full max-w-[64rem] px-4 py-6 sm:px-10 sm:py-8">
       <div className="space-y-2">
