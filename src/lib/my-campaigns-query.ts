@@ -47,6 +47,8 @@ export async function getCampaignsForOrganization(
       type: "Organization",
       iconUrl: organization.iconUrl ?? null,
     },
+    iconUrl: row.iconUrl,
+    bannerUrl: row.bannerUrl,
     updates: [],
     breakdown: [],
     donors: [],
@@ -93,6 +95,8 @@ export async function getCampaignByIdForOrganization(
       type: "Organization",
       iconUrl: organization.iconUrl ?? null,
     },
+    iconUrl: row.iconUrl,
+    bannerUrl: row.bannerUrl,
     updates: [],
     breakdown: breakdownRows.map((b) => ({
       label: b.label,

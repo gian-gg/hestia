@@ -57,6 +57,8 @@ export type ActiveDonation = {
   updates: readonly DonationUpdate[];
   breakdown: readonly DonationBreakdown[];
   donors: readonly Donor[];
+  iconUrl?: string | null;
+  bannerUrl?: string | null;
 };
 
 export const DONATION_CATEGORIES: readonly DonationCategory[] = [

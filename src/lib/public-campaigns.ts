@@ -43,6 +43,8 @@ function toActiveDonation(
     updates: [],
     breakdown,
     donors: [],
+    iconUrl: row.iconUrl,
+    bannerUrl: row.bannerUrl,
   };
 }
 
