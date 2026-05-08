@@ -13,7 +13,7 @@ export default async function GetStartedPage() {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (session) {
-    redirect("/app/my-campaigns");
+    redirect("/app/my-donations");
   }
 
   return (

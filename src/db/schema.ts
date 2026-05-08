@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -60,6 +61,37 @@ export const verification = pgTable("verification", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
+
+/* ─── Organizations ──────────────────────────────────────────────────────── */
+
+export const organizationVerificationStatus = pgEnum(
+  "organization_verification_status",
+  ["not-started", "pending", "approved", "rejected"],
+);
+
+export const organization = pgTable(
+  "organization",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    bio: text("bio"),
+    iconUrl: text("icon_url"),
+    bannerUrl: text("banner_url"),
+    website: text("website"),
+    facebook: text("facebook"),
+    twitterX: text("twitter_x"),
+    instagram: text("instagram"),
+    verificationStatus: organizationVerificationStatus("verification_status")
+      .notNull()
+      .default("not-started"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("organization_user_id_unique").on(table.userId)],
+);
 
 /* ─── Campaigns ──────────────────────────────────────────────────────────── */
 

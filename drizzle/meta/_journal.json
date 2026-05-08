@@ -15,6 +15,20 @@
       "when": 1778255376554,
       "tag": "0001_chemical_mathemanic",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1778260086926,
+      "tag": "0002_fantastic_alice",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1778260754562,
+      "tag": "0003_lyrical_harrier",
+      "breakpoints": true
     }
   ]
 }

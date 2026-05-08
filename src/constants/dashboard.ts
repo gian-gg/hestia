@@ -195,14 +195,14 @@ export type SidebarNavItem = {
 
 export const SIDEBAR_NAV: readonly SidebarNavItem[] = [
   {
-    label: "My Campaigns",
-    href: "/app/my-campaigns",
-    iconName: "campaigns",
-  },
-  {
     label: "My Donations",
     href: "/app/my-donations",
     iconName: "donations",
+  },
+  {
+    label: "My Campaigns",
+    href: "/app/my-campaigns",
+    iconName: "campaigns",
   },
 ] as const;
 
