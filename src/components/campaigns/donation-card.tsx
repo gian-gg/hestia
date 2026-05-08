@@ -12,6 +12,7 @@ type DonationCardProps = {
   donation: ActiveDonation;
   shouldReduceMotion: boolean;
   href?: string;
+  hideOrganizer?: boolean;
 };
 
 const STATUS_STYLES: Record<
@@ -42,6 +43,7 @@ export function DonationCard({
   donation,
   shouldReduceMotion,
   href,
+  hideOrganizer = false,
 }: DonationCardProps) {
   const progress = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
@@ -50,9 +52,9 @@ export function DonationCard({
   const statusStyle = STATUS_STYLES[donation.status];
 
   return (
-    <Link href={href ?? `/campaigns/${donation.id}`} className="block">
-      <TiltCard strength={6}>
-        <div className="relative">
+    <Link href={href ?? `/campaigns/${donation.id}`} className="block h-full">
+      <TiltCard strength={6} className="h-full">
+        <div className="relative h-full">
           {/* Animated gradient border */}
           {!shouldReduceMotion && donation.status !== "completed" && (
             <motion.div
@@ -76,7 +78,7 @@ export function DonationCard({
             />
           )}
 
-          <div className="relative flex flex-col gap-3 overflow-hidden border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
+          <div className="relative flex h-full flex-col gap-3 overflow-hidden border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
             {/* Shimmer sweep */}
             {!shouldReduceMotion && donation.status !== "completed" && (
               <motion.div
@@ -126,7 +128,7 @@ export function DonationCard({
             </div>
 
             {/* Description */}
-            <p className="relative z-[2] line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+            <p className="relative z-[2] line-clamp-2 min-h-[2lh] text-xs leading-relaxed text-muted-foreground">
               {donation.description}
             </p>
 
@@ -198,18 +200,19 @@ export function DonationCard({
               </div>
             </div>
 
-            {/* Organizer */}
-            <div className="relative z-[2] flex items-center gap-2 border-t border-border/40 pt-3">
-              <div className="h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-primary/60 to-primary/20" />
-              <div>
-                <p className="text-xs font-medium leading-none">
-                  {donation.organizer.name}
-                </p>
-                <p className="mt-0.5 text-[10px] text-muted-foreground">
-                  {donation.organizer.type}
-                </p>
+            {!hideOrganizer && (
+              <div className="relative z-[2] flex items-center gap-2 border-t border-border/40 pt-3">
+                <div className="h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-primary/60 to-primary/20" />
+                <div>
+                  <p className="text-xs font-medium leading-none">
+                    {donation.organizer.name}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {donation.organizer.type}
+                  </p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </TiltCard>

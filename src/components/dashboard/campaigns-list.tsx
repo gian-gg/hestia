@@ -4,7 +4,11 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon, Search01Icon } from "@hugeicons/core-free-icons";
+import {
+  Add01Icon,
+  Megaphone01Icon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { MotionStagger, MotionItem } from "@/components/motion/primitives";
@@ -48,11 +52,13 @@ const SORT_OPTIONS: readonly { label: string; value: SortKey }[] = [
 type CampaignsListProps = {
   campaigns: readonly ActiveDonation[];
   campaignHrefBase?: string;
+  hideOrganizer?: boolean;
 };
 
 export function CampaignsList({
   campaigns: sourceCampaigns,
   campaignHrefBase = "/campaigns",
+  hideOrganizer = false,
 }: CampaignsListProps) {
   const isReduced = usePrefersReducedMotion();
 
@@ -119,7 +125,7 @@ export function CampaignsList({
   const filterKey = `${appliedSearch}-${statusFilter}-${categoryFilter}-${sortBy}`;
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-1 flex-col space-y-4">
       {/* Summary */}
       <p className="text-xs text-muted-foreground">
         {campaigns.length} campaign{campaigns.length !== 1 ? "s" : ""} ·{" "}
@@ -207,9 +213,20 @@ export function CampaignsList({
             duration: isReduced ? 0 : 0.3,
             ease: [0.22, 1, 0.36, 1],
           }}
+          className="flex flex-1 flex-col"
         >
           {campaigns.length === 0 ? (
-            <div className="flex flex-col items-center justify-center border border-dashed border-border/60 py-16 text-center">
+            <div className="flex flex-1 flex-col items-center justify-center border border-dashed border-border/60 py-16 text-center">
+              <div
+                aria-hidden
+                className="mb-5 flex h-20 w-20 items-center justify-center border border-border/60 bg-background/60 text-muted-foreground/60"
+              >
+                <HugeiconsIcon
+                  icon={Megaphone01Icon}
+                  size={40}
+                  strokeWidth={1.4}
+                />
+              </div>
               <p className="text-sm font-medium text-muted-foreground">
                 No campaigns found
               </p>
@@ -225,6 +242,7 @@ export function CampaignsList({
                     donation={campaign}
                     shouldReduceMotion={isReduced}
                     href={`${campaignHrefBase}/${campaign.id}`}
+                    hideOrganizer={hideOrganizer}
                   />
                 </MotionItem>
               ))}

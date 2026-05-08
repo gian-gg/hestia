@@ -1,9 +1,24 @@
-import { CampaignsList } from "@/components/dashboard/campaigns-list";
-import { MY_CAMPAIGNS } from "@/constants/dashboard";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-export default function MyCampaignsPage() {
+import { CampaignsList } from "@/components/dashboard/campaigns-list";
+import { auth } from "@/lib/auth";
+import { getCampaignsForOrganizer } from "@/lib/my-campaigns-query";
+
+export default async function MyCampaignsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    redirect("/get-started");
+  }
+
+  const campaigns = await getCampaignsForOrganizer({
+    id: session.user.id,
+    name: session.user.name,
+  });
+
   return (
-    <section className="mx-auto w-full max-w-[92rem] px-4 py-6 sm:px-10 sm:py-8">
+    <section className="mx-auto flex w-full max-w-[92rem] flex-1 flex-col px-4 py-6 sm:px-10 sm:py-8">
       <div className="space-y-2">
         <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-primary/80">
           Workspace
@@ -17,10 +32,11 @@ export default function MyCampaignsPage() {
         </p>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-1 flex-col">
         <CampaignsList
-          campaigns={MY_CAMPAIGNS}
+          campaigns={campaigns}
           campaignHrefBase="/app/my-campaigns"
+          hideOrganizer
         />
       </div>
     </section>

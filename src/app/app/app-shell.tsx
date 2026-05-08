@@ -18,8 +18,8 @@ export function AppShell({ children }: AppShellProps) {
         <AppNavbar />
       </div>
 
-      <div className="relative z-10 flex-1 overflow-y-auto">
-        {children}
+      <div className="relative z-10 flex flex-1 flex-col overflow-y-auto">
+        <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
       </div>
     </MotionPage>
