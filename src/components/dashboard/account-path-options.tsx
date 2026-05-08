@@ -67,23 +67,16 @@ export function AccountPathOptions() {
                 </li>
               ))}
             </ul>
-            <div className="space-y-2">
-              <Button
-                type="button"
-                disabled
-                className="w-full justify-center gap-2"
-              >
+            <Button asChild className="w-full justify-center gap-2">
+              <Link href="/app/new-organization">
                 Create organization
                 <HugeiconsIcon
                   icon={ArrowRight01Icon}
                   size={14}
                   strokeWidth={2.2}
                 />
-              </Button>
-              <p className="text-center text-[10px] font-medium tracking-[0.18em] uppercase text-muted-foreground/70">
-                Coming soon
-              </p>
-            </div>
+              </Link>
+            </Button>
           </CardContent>
         </Card>
       </MotionItem>
