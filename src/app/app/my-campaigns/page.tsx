@@ -1,9 +1,8 @@
 import { CampaignsList } from "@/components/dashboard/campaigns-list";
-import { MY_CAMPAIGNS } from "@/constants/dashboard";
 
 export default function MyCampaignsPage() {
   return (
-    <section className="mx-auto w-full max-w-[92rem] px-4 py-6 sm:px-10 sm:py-8">
+    <section className="mx-auto flex w-full max-w-[92rem] flex-1 flex-col px-4 py-6 sm:px-10 sm:py-8">
       <div className="space-y-2">
         <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-primary/80">
           Workspace
@@ -17,11 +16,8 @@ export default function MyCampaignsPage() {
         </p>
       </div>
 
-      <div className="mt-6">
-        <CampaignsList
-          campaigns={MY_CAMPAIGNS}
-          campaignHrefBase="/app/my-campaigns"
-        />
+      <div className="mt-6 flex flex-1 flex-col">
+        <CampaignsList campaigns={[]} campaignHrefBase="/app/my-campaigns" />
       </div>
     </section>
   );
