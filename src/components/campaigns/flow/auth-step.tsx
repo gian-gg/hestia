@@ -35,6 +35,7 @@ export function AuthStep({
               ? "border-primary/40 bg-primary/12"
               : "border-border/55 bg-background/70 hover:border-primary/25"
           }`}
+          // TODO(auth): unify with real session when donation persistence lands
           onClick={onSelectGoogle}
         >
           <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-[-0.01em]">

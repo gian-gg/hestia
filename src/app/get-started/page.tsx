@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Image from "next/image";
 
 import { MotionPage } from "@/components/motion/primitives";
@@ -5,8 +7,15 @@ import { AnimatedGradientBackground } from "@/components/visuals/animated-gradie
 import { Navbar } from "@/components/shared/navbar";
 import { AuthCard } from "@/components/auth/auth-card";
 import { GRAIN_TEXTURE } from "@/constants/landing";
+import { auth } from "@/lib/auth";
 
-export default function GetStartedPage() {
+export default async function GetStartedPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (session) {
+    redirect("/app/my-campaigns");
+  }
+
   return (
     <MotionPage className="relative flex min-h-screen flex-col bg-background text-foreground">
       <AnimatedGradientBackground variant="community" />

@@ -1,27 +1,20 @@
-"use client";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { MotionPage } from "@/components/motion/primitives";
-import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
-import { AppNavbar } from "@/components/dashboard/app-navbar";
-import { Footer } from "@/components/landing/footer";
+import { auth } from "@/lib/auth";
 
-export default function AppLayout({
+import { AppShell } from "./app-shell";
+
+export default async function AppLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <MotionPage className="relative flex h-screen flex-col bg-background text-foreground">
-      <AnimatedGradientBackground variant="community" />
+  const session = await auth.api.getSession({ headers: await headers() });
 
-      <div className="relative z-10">
-        <AppNavbar />
-      </div>
+  if (!session) {
+    redirect("/get-started");
+  }
 
-      <div className="relative z-10 flex-1 overflow-y-auto">
-        {children}
-        <Footer />
-      </div>
-    </MotionPage>
-  );
+  return <AppShell>{children}</AppShell>;
 }

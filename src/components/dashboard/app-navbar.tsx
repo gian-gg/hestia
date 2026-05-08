@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -13,7 +13,6 @@ import {
 } from "@hugeicons/core-free-icons";
 
 import { MotionPress } from "@/components/motion/primitives";
-import { AnimationToggle } from "@/components/motion/animation-toggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -31,10 +30,45 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SIDEBAR_NAV, DASHBOARD_USER } from "@/constants/dashboard";
+import { authClient, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+
+  if (parts.length === 0) {
+    return "?";
+  }
+
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function AppNavbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = useSession();
+
+  const displayName = session?.user.name ?? "User";
+  const displayInitials = session?.user.name
+    ? getInitials(session.user.name)
+    : "U";
+  const displayRole = session?.user.email ?? DASHBOARD_USER.role;
+  const displayImage = session?.user.image ?? null;
+
+  const handleSignOut = async () => {
+    await authClient.signOut({
+      fetchOptions: {
+        onSuccess: () => {
+          router.push("/get-started");
+          router.refresh();
+        },
+      },
+    });
+  };
 
   return (
     <>
@@ -100,11 +134,6 @@ export function AppNavbar() {
 
           {/* Right — actions */}
           <div className="flex items-center gap-2">
-            {/* Animation toggle */}
-            <AnimationToggle />
-
-            <div className="hidden h-5 w-px bg-border/60 sm:block" />
-
             {/* Account dropdown — desktop */}
             <div className="hidden sm:block">
               <DropdownMenu>
@@ -113,12 +142,20 @@ export function AppNavbar() {
                     type="button"
                     className="flex items-center gap-2 rounded-none px-2 py-1 text-left transition-colors duration-200 hover:bg-muted/60"
                   >
-                    <div className="flex h-6 w-6 shrink-0 items-center justify-center bg-gradient-to-br from-primary/60 to-primary/20 text-[9px] font-bold text-primary-foreground">
-                      {DASHBOARD_USER.initials}
+                    <div className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-primary/60 to-primary/20 text-[9px] font-bold text-primary-foreground">
+                      {displayImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={displayImage}
+                          alt={displayName}
+                          referrerPolicy="no-referrer"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        displayInitials
+                      )}
                     </div>
-                    <span className="text-xs font-medium">
-                      {DASHBOARD_USER.name}
-                    </span>
+                    <span className="text-xs font-medium">{displayName}</span>
                     <HugeiconsIcon
                       icon={ArrowUp01Icon}
                       size={12}
@@ -144,7 +181,12 @@ export function AppNavbar() {
                     </DropdownMenuItem>
                   </DropdownMenuGroup>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive">
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => {
+                      void handleSignOut();
+                    }}
+                  >
                     <HugeiconsIcon icon={Logout03Icon} size={14} />
                     Sign out
                   </DropdownMenuItem>
@@ -215,15 +257,25 @@ export function AppNavbar() {
                     {/* Mobile user section */}
                     <div className="border-t border-border/60 px-4 py-4">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center bg-gradient-to-br from-primary/60 to-primary/20 text-[10px] font-bold text-primary-foreground">
-                          {DASHBOARD_USER.initials}
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-primary/60 to-primary/20 text-[10px] font-bold text-primary-foreground">
+                          {displayImage ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={displayImage}
+                              alt={displayName}
+                              referrerPolicy="no-referrer"
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            displayInitials
+                          )}
                         </div>
                         <div className="min-w-0">
                           <p className="truncate text-xs font-medium leading-none">
-                            {DASHBOARD_USER.name}
+                            {displayName}
                           </p>
                           <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
-                            {DASHBOARD_USER.role}
+                            {displayRole}
                           </p>
                         </div>
                       </div>
@@ -245,6 +297,9 @@ export function AppNavbar() {
                         <button
                           type="button"
                           className="flex w-full items-center gap-2 px-1 py-1.5 text-xs text-red-500 transition-colors hover:text-red-600"
+                          onClick={() => {
+                            void handleSignOut();
+                          }}
                         >
                           <HugeiconsIcon icon={Logout03Icon} size={14} />
                           Sign out

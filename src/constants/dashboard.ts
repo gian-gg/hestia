@@ -16,6 +16,7 @@ export type DashboardUser = {
   joinedDate: string;
 };
 
+// TODO(auth): replace with real session data once all dashboard surfaces read useSession()
 export const DASHBOARD_USER: DashboardUser = {
   name: "Gian",
   initials: "GN",
