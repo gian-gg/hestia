@@ -33,6 +33,16 @@ export async function getOrganizationById(
   return row ?? null;
 }
 
+export async function getPublicOrganizationById(
+  id: string,
+): Promise<Organization | null> {
+  const row = await getOrganizationById(id);
+  if (!row || row.verificationStatus !== "approved") {
+    return null;
+  }
+  return row;
+}
+
 export async function listOrganizationsByStatus(
   filter: VerificationFilter,
 ): Promise<Organization[]> {

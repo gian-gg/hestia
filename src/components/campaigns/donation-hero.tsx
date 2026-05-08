@@ -186,7 +186,7 @@ export function DonationHero({
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Organized by{" "}
           <Link
-            href={`/user/${donation.organizer.profileId}`}
+            href={`/organization/${donation.organizer.profileId}`}
             className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {donation.organizer.name}

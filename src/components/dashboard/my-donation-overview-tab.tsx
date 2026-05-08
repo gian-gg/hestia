@@ -145,7 +145,7 @@ export function MyDonationOverviewTab({
             <div className="flex items-center justify-between gap-3 border-b border-border/45 pb-3">
               <span className="text-muted-foreground">Organizer</span>
               <Link
-                href={`/user/${campaign.organizer.profileId}`}
+                href={`/organization/${campaign.organizer.profileId}`}
                 className="font-medium underline-offset-4 transition-colors hover:text-primary hover:underline"
               >
                 {campaign.organizer.name}
