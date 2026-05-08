@@ -89,16 +89,8 @@ export function MyCampaignDetailPage({
     count: string | null;
   }[] = [
     { id: "overview", label: "Overview", count: null },
-    {
-      id: "activity",
-      label: "Activity",
-      count: campaign.updates.length.toLocaleString(),
-    },
-    {
-      id: "donors",
-      label: "Donors",
-      count: campaign.donorCount.toLocaleString(),
-    },
+    { id: "activity", label: "Activity", count: null },
+    { id: "donors", label: "Donors", count: null },
     { id: "transparency", label: "Transparency", count: null },
   ] as const;
 

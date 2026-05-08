@@ -52,11 +52,13 @@ const SORT_OPTIONS: readonly { label: string; value: SortKey }[] = [
 type CampaignsListProps = {
   campaigns: readonly ActiveDonation[];
   campaignHrefBase?: string;
+  hideOrganizer?: boolean;
 };
 
 export function CampaignsList({
   campaigns: sourceCampaigns,
   campaignHrefBase = "/campaigns",
+  hideOrganizer = false,
 }: CampaignsListProps) {
   const isReduced = usePrefersReducedMotion();
 
@@ -240,6 +242,7 @@ export function CampaignsList({
                     donation={campaign}
                     shouldReduceMotion={isReduced}
                     href={`${campaignHrefBase}/${campaign.id}`}
+                    hideOrganizer={hideOrganizer}
                   />
                 </MotionItem>
               ))}
