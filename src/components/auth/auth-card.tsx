@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 
@@ -7,9 +8,27 @@ import { GRAIN_TEXTURE } from "@/constants/landing";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/lib/auth-client";
 
 export function AuthCard() {
   const isReduced = usePrefersReducedMotion();
+  const [isPending, setIsPending] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleGoogleSignIn = async () => {
+    setErrorMessage(null);
+    setIsPending(true);
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/app/my-campaigns",
+      });
+    } catch {
+      setIsPending(false);
+      setErrorMessage("Could not start Google sign-in. Try again.");
+    }
+  };
 
   return (
     <motion.div
@@ -103,15 +122,21 @@ export function AuthCard() {
         <Button
           variant="outline"
           size="lg"
+          disabled={isPending}
           className="mt-10 w-full gap-3 border-border/70 bg-background/80 px-6 py-5 text-sm font-medium hover:bg-background/95"
           onClick={() => {
-            // Placeholder — backend auth integration will go here
-            console.log("[Hestia] Google sign-in clicked");
+            void handleGoogleSignIn();
           }}
         >
           <GoogleLogo />
-          Continue with Google
+          {isPending ? "Redirecting…" : "Continue with Google"}
         </Button>
+
+        {errorMessage && (
+          <p role="alert" className="mt-3 text-center text-xs text-destructive">
+            {errorMessage}
+          </p>
+        )}
 
         {/* Divider */}
         <div className="mt-8 flex w-full items-center gap-4">

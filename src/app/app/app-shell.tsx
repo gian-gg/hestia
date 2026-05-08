@@ -1,0 +1,27 @@
+"use client";
+
+import { MotionPage } from "@/components/motion/primitives";
+import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
+import { AppNavbar } from "@/components/dashboard/app-navbar";
+import { Footer } from "@/components/landing/footer";
+
+type AppShellProps = Readonly<{
+  children: React.ReactNode;
+}>;
+
+export function AppShell({ children }: AppShellProps) {
+  return (
+    <MotionPage className="relative flex h-screen flex-col bg-background text-foreground">
+      <AnimatedGradientBackground variant="community" />
+
+      <div className="relative z-10">
+        <AppNavbar />
+      </div>
+
+      <div className="relative z-10 flex-1 overflow-y-auto">
+        {children}
+        <Footer />
+      </div>
+    </MotionPage>
+  );
+}
