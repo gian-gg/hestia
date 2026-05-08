@@ -3,27 +3,29 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 
-import { MotionStagger, MotionItem } from "@/components/motion/primitives";
+import { MotionItem, MotionStagger } from "@/components/motion/primitives";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { DonationCard } from "@/components/campaigns/donation-card";
 import {
-  ACTIVE_DONATIONS,
   DONATION_CATEGORIES,
+  type ActiveDonation,
   type DonationCategory,
 } from "@/constants/campaigns";
 
 type DonationsGridProps = {
-  shouldReduceMotion: boolean;
+  campaigns: readonly ActiveDonation[];
 };
 
-export function DonationsGrid({ shouldReduceMotion }: DonationsGridProps) {
+export function DonationsGrid({ campaigns }: DonationsGridProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [activeCategory, setActiveCategory] = useState<DonationCategory>("All");
 
   const filteredDonations = useMemo(
     () =>
       activeCategory === "All"
-        ? ACTIVE_DONATIONS
-        : ACTIVE_DONATIONS.filter((d) => d.category === activeCategory),
-    [activeCategory],
+        ? campaigns
+        : campaigns.filter((d) => d.category === activeCategory),
+    [activeCategory, campaigns],
   );
 
   return (

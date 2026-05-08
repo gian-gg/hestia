@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  ArrowRight01Icon,
   CheckmarkCircle02Icon,
   ShieldUserIcon,
 } from "@hugeicons/core-free-icons";
 
+import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 
 import type { Organization } from "@/lib/organizations";
@@ -88,6 +91,25 @@ export function ApprovedOrganizationHeader({
             verified. Manage the campaigns you organize, monitor traction, and
             keep every fundraising update in view.
           </p>
+
+          <div className="pt-1">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="group/cta gap-2"
+            >
+              <Link href={`/organization/${organization.id}`}>
+                View public profile
+                <HugeiconsIcon
+                  icon={ArrowRight01Icon}
+                  size={12}
+                  strokeWidth={2.2}
+                  className="transition-transform group-hover/cta:translate-x-0.5"
+                />
+              </Link>
+            </Button>
+          </div>
         </div>
       </div>
 

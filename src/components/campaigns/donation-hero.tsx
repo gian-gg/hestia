@@ -115,6 +115,53 @@ export function DonationHero({
         </Link>
       </motion.div>
 
+      {/* Banner band (only when the campaign has its own assets) */}
+      {donation.bannerUrl || donation.iconUrl ? (
+        <motion.div variants={staggerItem}>
+          <div className="relative isolate overflow-hidden border border-border/60 bg-background">
+            <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/40 via-primary/15 to-background sm:h-56">
+              {donation.bannerUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={donation.bannerUrl}
+                    alt=""
+                    aria-hidden
+                    className="absolute inset-0 h-full w-full object-cover opacity-40"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/10"
+                  />
+                </>
+              ) : null}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-[0.10] mix-blend-soft-light"
+                style={{
+                  backgroundImage: GRAIN_TEXTURE,
+                  backgroundRepeat: "repeat",
+                  backgroundSize: "180px 180px",
+                }}
+              />
+            </div>
+
+            {donation.iconUrl ? (
+              <div className="px-6 pb-4 sm:px-8 sm:pb-5">
+                <div className="ring-foreground/10 relative -mt-12 size-20 overflow-hidden border border-border/60 bg-background ring-1 sm:-mt-14 sm:size-24">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={donation.iconUrl}
+                    alt={`${donation.title} icon`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </motion.div>
+      ) : null}
+
       {/* Title block */}
       <motion.div variants={staggerItem} className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -186,7 +233,7 @@ export function DonationHero({
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Organized by{" "}
           <Link
-            href={`/user/${donation.organizer.profileId}`}
+            href={`/organization/${donation.organizer.profileId}`}
             className="font-medium text-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
           >
             {donation.organizer.name}

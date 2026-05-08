@@ -4,14 +4,15 @@ import { useMemo } from "react";
 import { motion, type Variants } from "framer-motion";
 
 import { AnimatedCounter } from "@/components/landing/animated-counter";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { GRAIN_TEXTURE } from "@/constants/landing";
-import { DONATIONS_SUMMARY } from "@/constants/campaigns";
 
 type DonationsHeaderProps = {
-  shouldReduceMotion: boolean;
+  totalCampaigns: number;
 };
 
-export function DonationsHeader({ shouldReduceMotion }: DonationsHeaderProps) {
+export function DonationsHeader({ totalCampaigns }: DonationsHeaderProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const headlineContainer = useMemo<Variants>(
     () => ({
       hidden: {},
@@ -93,7 +94,7 @@ export function DonationsHeader({ shouldReduceMotion }: DonationsHeaderProps) {
 
       {/* Summary stats */}
       <motion.div
-        className="mx-auto grid max-w-2xl grid-cols-2 gap-1 sm:grid-cols-4"
+        className="mx-auto grid max-w-2xl grid-cols-1 gap-1 sm:grid-cols-3"
         initial={
           shouldReduceMotion
             ? { opacity: 1, y: 0 }
@@ -113,27 +114,21 @@ export function DonationsHeader({ shouldReduceMotion }: DonationsHeaderProps) {
         {[
           {
             label: "Campaigns",
-            value: DONATIONS_SUMMARY.totalCampaigns,
+            value: totalCampaigns,
             prefix: "",
             suffix: "",
           },
           {
             label: "Total Raised",
-            value: Math.round(DONATIONS_SUMMARY.totalRaised / 1000),
+            value: 0,
             prefix: "₱",
             suffix: "k",
           },
           {
             label: "Total Donors",
-            value: DONATIONS_SUMMARY.totalDonors,
+            value: 0,
             prefix: "",
             suffix: "+",
-          },
-          {
-            label: "Families Helped",
-            value: DONATIONS_SUMMARY.familiesHelped,
-            prefix: "",
-            suffix: "",
           },
         ].map((stat) => (
           <div

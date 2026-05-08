@@ -27,6 +27,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ActiveDonation } from "@/constants/campaigns";
+import { GRAIN_TEXTURE } from "@/constants/landing";
 import {
   formatCompactIdentifier,
   getCampaignWeb3Preview,
@@ -185,6 +186,50 @@ export function MyCampaignDetailPage({
           />
           Back to my campaigns
         </Link>
+
+        {campaign.bannerUrl || campaign.iconUrl ? (
+          <div className="relative isolate overflow-hidden border border-border/60 bg-background">
+            <div className="relative h-44 overflow-hidden bg-gradient-to-br from-primary/40 via-primary/15 to-background sm:h-56">
+              {campaign.bannerUrl ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={campaign.bannerUrl}
+                    alt=""
+                    aria-hidden
+                    className="absolute inset-0 h-full w-full object-cover opacity-40"
+                  />
+                  <div
+                    aria-hidden
+                    className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/10"
+                  />
+                </>
+              ) : null}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 opacity-[0.10] mix-blend-soft-light"
+                style={{
+                  backgroundImage: GRAIN_TEXTURE,
+                  backgroundRepeat: "repeat",
+                  backgroundSize: "180px 180px",
+                }}
+              />
+            </div>
+
+            {campaign.iconUrl ? (
+              <div className="px-6 pb-4 sm:px-8 sm:pb-5">
+                <div className="ring-foreground/10 relative -mt-12 size-20 overflow-hidden border border-border/60 bg-background ring-1 sm:-mt-14 sm:size-24">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={campaign.iconUrl}
+                    alt={`${campaign.title} icon`}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         <header className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-7">
           <div className="flex flex-wrap items-center gap-2">

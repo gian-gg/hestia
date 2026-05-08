@@ -16,6 +16,7 @@ function daysUntil(endDate: string): number {
 type CampaignOrganization = {
   id: string;
   name: string;
+  iconUrl?: string | null;
 };
 
 export async function getCampaignsForOrganization(
@@ -44,7 +45,10 @@ export async function getCampaignsForOrganization(
       profileId: organization.id,
       name: organization.name,
       type: "Organization",
+      iconUrl: organization.iconUrl ?? null,
     },
+    iconUrl: row.iconUrl,
+    bannerUrl: row.bannerUrl,
     updates: [],
     breakdown: [],
     donors: [],
@@ -89,7 +93,10 @@ export async function getCampaignByIdForOrganization(
       profileId: organization.id,
       name: organization.name,
       type: "Organization",
+      iconUrl: organization.iconUrl ?? null,
     },
+    iconUrl: row.iconUrl,
+    bannerUrl: row.bannerUrl,
     updates: [],
     breakdown: breakdownRows.map((b) => ({
       label: b.label,

@@ -197,9 +197,15 @@ export function AppNavbar({ isAdmin = false }: AppNavbarProps) {
                   <DropdownMenuLabel>My Account</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuGroup>
-                    <DropdownMenuItem>
-                      <HugeiconsIcon icon={UserIcon} size={14} />
-                      Profile
+                    <DropdownMenuItem asChild disabled={!session?.user.id}>
+                      <Link
+                        href={
+                          session?.user.id ? `/users/${session.user.id}` : "#"
+                        }
+                      >
+                        <HugeiconsIcon icon={UserIcon} size={14} />
+                        Profile
+                      </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem>
                       <HugeiconsIcon icon={Settings01Icon} size={14} />
@@ -311,13 +317,24 @@ export function AppNavbar({ isAdmin = false }: AppNavbarProps) {
                         </div>
                       </div>
                       <div className="mt-3 space-y-1">
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-2 px-1 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                        >
-                          <HugeiconsIcon icon={UserIcon} size={14} />
-                          Profile
-                        </button>
+                        {session?.user.id ? (
+                          <Link
+                            href={`/users/${session.user.id}`}
+                            className="flex w-full items-center gap-2 px-1 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                          >
+                            <HugeiconsIcon icon={UserIcon} size={14} />
+                            Profile
+                          </Link>
+                        ) : (
+                          <button
+                            type="button"
+                            className="flex w-full items-center gap-2 px-1 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                            disabled
+                          >
+                            <HugeiconsIcon icon={UserIcon} size={14} />
+                            Profile
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="flex w-full items-center gap-2 px-1 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
