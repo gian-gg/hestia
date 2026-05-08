@@ -3,12 +3,18 @@ import { redirect } from "next/navigation";
 
 import { NewOrganizationForm } from "@/components/dashboard/new-organization-form";
 import { auth } from "@/lib/auth";
+import { getOrganizationForUser } from "@/lib/organizations";
 
 export default async function NewOrganizationPage() {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) {
     redirect("/get-started");
+  }
+
+  const existing = await getOrganizationForUser(session.user.id);
+  if (existing) {
+    redirect("/app/my-campaigns");
   }
 
   return (

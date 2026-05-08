@@ -14,3 +14,4 @@ export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey, {
 });
 
 export const CAMPAIGN_BUCKET = "campaigns";
+export const ORGANIZATION_BUCKET = "organizations";

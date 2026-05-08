@@ -6,6 +6,16 @@ import { useEffect, useState, useTransition, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft02Icon } from "@hugeicons/core-free-icons";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -18,6 +28,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
+import { createOrganization } from "@/app/app/new-organization/actions";
 
 import { SectionBranding } from "./section-branding";
 import { newImage, type ImageItem } from "./types";
@@ -38,6 +50,7 @@ export function NewOrganizationForm() {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<ImageItem | null>(null);
@@ -85,6 +98,16 @@ export function NewOrganizationForm() {
       return;
     }
 
+    if (!icon) {
+      setSubmitError("Organization icon is required.");
+      return;
+    }
+
+    if (!banner) {
+      setSubmitError("Organization banner is required.");
+      return;
+    }
+
     const socials = { website, facebook, twitterX, instagram };
     for (const [key, value] of Object.entries(socials)) {
       if (!isValidUrl(value.trim())) {
@@ -94,22 +117,34 @@ export function NewOrganizationForm() {
     }
 
     setSubmitError(null);
+    setConfirmOpen(true);
+  }
 
-    const payload = {
-      name: trimmedName,
-      bio: bio.trim(),
-      website: website.trim(),
-      facebook: facebook.trim(),
-      twitterX: twitterX.trim(),
-      instagram: instagram.trim(),
-      hasIcon: Boolean(icon),
-      hasBanner: Boolean(banner),
-    };
+  function handleConfirm() {
+    if (!icon || !banner) return;
 
-    startTransition(() => {
-      // TODO(follow-up): persist via server action + upload icon/banner to supabase storage.
-      console.log("[new-organization] submit", payload);
-      router.push("/app/my-campaigns");
+    const formData = new FormData();
+    formData.append("name", name.trim());
+    formData.append("bio", bio.trim());
+    formData.append("website", website.trim());
+    formData.append("facebook", facebook.trim());
+    formData.append("twitterX", twitterX.trim());
+    formData.append("instagram", instagram.trim());
+    formData.append("icon", icon.file);
+    formData.append("banner", banner.file);
+
+    setConfirmOpen(false);
+    startTransition(async () => {
+      try {
+        await createOrganization(formData);
+        router.push("/app/my-campaigns");
+      } catch (error) {
+        setSubmitError(
+          error instanceof Error
+            ? error.message
+            : "Failed to create organization.",
+        );
+      }
     });
   }
 
@@ -288,6 +323,29 @@ export function NewOrganizationForm() {
           {isPending ? "Creating…" : "Create organization"}
         </Button>
       </div>
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Create this organization?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {`"${name.trim()}" will be created with verification status pending. You can submit verification documents to launch live campaigns.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                handleConfirm();
+              }}
+              disabled={isPending}
+            >
+              {isPending ? "Creating…" : "Create organization"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
