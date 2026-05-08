@@ -28,13 +28,21 @@ const STATUS_STYLES: Record<
     label: string;
   }
 > = {
+  pending: {
+    badgeClassName: "border-amber-500/25 bg-amber-500/10 text-amber-700",
+    label: "Pending",
+  },
   active: {
     badgeClassName: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     label: "Active",
   },
-  urgent: {
-    badgeClassName: "border-red-500/25 bg-red-500/10 text-red-600",
-    label: "Urgent",
+  inactive: {
+    badgeClassName: "border-border bg-background/70 text-muted-foreground",
+    label: "Inactive",
+  },
+  rejected: {
+    badgeClassName: "border-rose-500/25 bg-rose-500/10 text-rose-600",
+    label: "Rejected",
   },
   completed: {
     badgeClassName: "border-border bg-background/70 text-muted-foreground",
@@ -257,11 +265,9 @@ export function MyDonationDetailPage({
             <div className="mt-4 h-2.5 w-full overflow-hidden bg-border/60">
               <div
                 className={`h-full ${
-                  campaign.status === "completed"
-                    ? "bg-muted-foreground/40"
-                    : campaign.status === "urgent"
-                      ? "bg-gradient-to-r from-red-400 to-orange-400"
-                      : "bg-gradient-to-r from-primary/70 to-primary/50"
+                  campaign.status === "active"
+                    ? "bg-gradient-to-r from-primary/70 to-primary/50"
+                    : "bg-muted-foreground/40"
                 }`}
                 style={{ width: progressWidth }}
               />

@@ -1,7 +1,6 @@
 "use client";
 
 import { FieldDescription, FieldLegend, FieldSet } from "@/components/ui/field";
-import type { DonationStatus } from "@/constants/campaigns";
 import { cn } from "@/lib/utils";
 
 import {
@@ -17,7 +16,6 @@ type StepReviewProps = {
   longDescription: string;
   location: string;
   category: CampaignCategory;
-  status: DonationStatus;
   targetAmount: string;
   startDate: string;
   endDate: string;
@@ -35,7 +33,6 @@ export function StepReview({
   longDescription,
   location,
   category,
-  status,
   targetAmount,
   startDate,
   endDate,
@@ -92,12 +89,6 @@ export function StepReview({
               Category
             </p>
             <p className="mt-1">{category}</p>
-          </div>
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-              Status
-            </p>
-            <p className="mt-1 capitalize">{status}</p>
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">

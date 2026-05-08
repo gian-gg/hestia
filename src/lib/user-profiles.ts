@@ -8,9 +8,11 @@ import type {
 } from "@/types/user-profile";
 
 const CAMPAIGN_STATUS_ORDER: Record<ActiveDonation["status"], number> = {
-  urgent: 0,
+  pending: 0,
   active: 1,
-  completed: 2,
+  inactive: 2,
+  rejected: 3,
+  completed: 4,
 };
 
 const PUBLIC_PROFILE_LOOKUP = new Map(

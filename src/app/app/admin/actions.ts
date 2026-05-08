@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { organization } from "@/db/schema";
+import { campaign, organization } from "@/db/schema";
+import { getCampaignByIdForAdmin } from "@/lib/admin-campaigns";
 import { isAdminEmail } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 import { getOrganizationById } from "@/lib/organizations";
@@ -55,4 +56,44 @@ export async function approveOrganization(formData: FormData): Promise<void> {
 
 export async function rejectOrganization(formData: FormData): Promise<void> {
   await setStatus(formData, "rejected");
+}
+
+async function setCampaignStatus(
+  formData: FormData,
+  next: "active" | "rejected",
+): Promise<void> {
+  await requireAdmin();
+
+  const id = formData.get("campaignId");
+  if (typeof id !== "string" || !id) {
+    throw new Error("Missing campaign id.");
+  }
+
+  const existing = await getCampaignByIdForAdmin(id);
+  if (!existing) {
+    throw new Error("Campaign not found.");
+  }
+
+  if (existing.status !== "pending") {
+    throw new Error(
+      `Cannot ${next === "active" ? "approve" : "reject"} a campaign with status "${existing.status}".`,
+    );
+  }
+
+  await db
+    .update(campaign)
+    .set({ status: next, updatedAt: new Date() })
+    .where(eq(campaign.id, id));
+
+  revalidatePath("/app/admin");
+  revalidatePath(`/app/admin/campaigns/${id}`);
+  revalidatePath("/app/my-campaigns");
+}
+
+export async function approveCampaign(formData: FormData): Promise<void> {
+  await setCampaignStatus(formData, "active");
+}
+
+export async function rejectCampaign(formData: FormData): Promise<void> {
+  await setCampaignStatus(formData, "rejected");
 }

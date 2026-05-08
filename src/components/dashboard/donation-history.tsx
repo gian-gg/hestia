@@ -38,24 +38,32 @@ type ResolvedDonationHistoryItem = {
 };
 
 const STATUS_BADGE_CLASSNAMES: Record<DonationStatus, string> = {
+  pending: "border-amber-500/25 bg-amber-500/10 text-amber-700",
   active: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
-  urgent: "border-red-500/25 bg-red-500/10 text-red-600",
+  inactive: "border-border bg-background/70 text-muted-foreground",
+  rejected: "border-rose-500/25 bg-rose-500/10 text-rose-600",
   completed: "border-border bg-background/70 text-muted-foreground",
 };
 
 const DONATION_ITEM_CLASSNAMES: Record<DonationStatus, string> = {
+  pending:
+    "border-amber-300/40 bg-[linear-gradient(140deg,rgba(245,158,11,0.10),rgba(255,255,255,0.96)_60%)] hover:border-amber-300/55 hover:bg-[linear-gradient(140deg,rgba(245,158,11,0.16),rgba(255,255,255,0.99)_64%)]",
   active:
     "border-primary/18 bg-[linear-gradient(140deg,rgba(234,64,52,0.08),rgba(255,255,255,0.95)_58%)] hover:border-primary/35 hover:bg-[linear-gradient(140deg,rgba(234,64,52,0.12),rgba(255,255,255,0.98)_62%)]",
-  urgent:
-    "border-orange-300/40 bg-[linear-gradient(140deg,rgba(255,140,66,0.15),rgba(255,255,255,0.95)_58%)] hover:border-red-300/45 hover:bg-[linear-gradient(140deg,rgba(255,140,66,0.2),rgba(255,255,255,0.98)_62%)]",
+  inactive:
+    "border-border/50 bg-[linear-gradient(140deg,rgba(115,115,115,0.06),rgba(255,255,255,0.96)_60%)] hover:border-border/70 hover:bg-[linear-gradient(140deg,rgba(115,115,115,0.10),rgba(255,255,255,0.99)_64%)]",
+  rejected:
+    "border-rose-300/40 bg-[linear-gradient(140deg,rgba(244,63,94,0.10),rgba(255,255,255,0.96)_60%)] hover:border-rose-300/55 hover:bg-[linear-gradient(140deg,rgba(244,63,94,0.16),rgba(255,255,255,0.99)_64%)]",
   completed:
     "border-rose-200/40 bg-[linear-gradient(140deg,rgba(255,107,157,0.08),rgba(255,255,255,0.96)_60%)] hover:border-rose-300/45 hover:bg-[linear-gradient(140deg,rgba(255,107,157,0.12),rgba(255,255,255,0.99)_64%)]",
 };
 
 const DONATION_STATUS_OPTIONS: readonly { label: string; value: string }[] = [
   { label: "All Statuses", value: "all" },
-  { label: "Urgent", value: "urgent" },
+  { label: "Pending", value: "pending" },
   { label: "Active", value: "active" },
+  { label: "Inactive", value: "inactive" },
+  { label: "Rejected", value: "rejected" },
   { label: "Completed", value: "completed" },
 ] as const;
 

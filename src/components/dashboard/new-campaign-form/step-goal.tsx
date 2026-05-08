@@ -16,22 +16,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { DonationStatus } from "@/constants/campaigns";
 
-import {
-  CATEGORY_OPTIONS,
-  STATUS_OPTIONS,
-  type CampaignCategory,
-} from "./types";
+import { CATEGORY_OPTIONS, type CampaignCategory } from "./types";
 
 type StepGoalProps = {
   category: CampaignCategory;
-  status: DonationStatus;
   targetAmount: string;
   startDate: string;
   endDate: string;
   onCategoryChange: (value: CampaignCategory) => void;
-  onStatusChange: (value: DonationStatus) => void;
   onTargetAmountChange: (value: string) => void;
   onStartDateChange: (value: string) => void;
   onEndDateChange: (value: string) => void;
@@ -39,12 +32,10 @@ type StepGoalProps = {
 
 export function StepGoal({
   category,
-  status,
   targetAmount,
   startDate,
   endDate,
   onCategoryChange,
-  onStatusChange,
   onTargetAmountChange,
   onStartDateChange,
   onEndDateChange,
@@ -58,7 +49,7 @@ export function StepGoal({
 
       <FieldGroup className="mt-4">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field>
+          <Field className="sm:col-span-2">
             <FieldLabel htmlFor="category">Category</FieldLabel>
             <Select
               value={category}
@@ -71,25 +62,6 @@ export function StepGoal({
                 {CATEGORY_OPTIONS.map((opt) => (
                   <SelectItem key={opt} value={opt}>
                     {opt}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor="status">Status</FieldLabel>
-            <Select
-              value={status}
-              onValueChange={(v) => onStatusChange(v as DonationStatus)}
-            >
-              <SelectTrigger id="status" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {STATUS_OPTIONS.map((opt) => (
-                  <SelectItem key={opt.value} value={opt.value}>
-                    {opt.label}
                   </SelectItem>
                 ))}
               </SelectContent>

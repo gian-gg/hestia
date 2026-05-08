@@ -16,10 +16,19 @@ import {
   CheckmarkCircle02Icon,
 } from "@hugeicons/core-free-icons";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
-import type { DonationStatus } from "@/constants/campaigns";
 
 import { createCampaign } from "@/app/app/my-campaigns/new/actions";
 
@@ -43,6 +52,7 @@ export function NewCampaignForm() {
   const [isPending, startTransition] = useTransition();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isCreated, setIsCreated] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (!isCreated) return;
@@ -64,7 +74,6 @@ export function NewCampaignForm() {
   const [longDescription, setLongDescription] = useState("");
   const [location, setLocation] = useState("");
   const [category, setCategory] = useState<CampaignCategory>("Education");
-  const [status, setStatus] = useState<DonationStatus>("active");
   const [targetAmount, setTargetAmount] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
@@ -195,13 +204,19 @@ export function NewCampaignForm() {
       return;
     }
 
+    setSubmitError(null);
+    setConfirmOpen(true);
+  }
+
+  function handleConfirm() {
+    if (!banner || !icon) return;
+
     const formData = new FormData();
     formData.append("title", title);
     formData.append("description", shortDescription);
     formData.append("longDescription", longDescription);
     formData.append("location", location);
     formData.append("category", category);
-    formData.append("status", status);
     formData.append("targetAmount", String(Number(targetAmount) || 0));
     formData.append("startDate", startDate);
     formData.append("endDate", endDate);
@@ -217,7 +232,7 @@ export function NewCampaignForm() {
     formData.append("banner", banner.file);
     formData.append("icon", icon.file);
 
-    setSubmitError(null);
+    setConfirmOpen(false);
     startTransition(async () => {
       try {
         await createCampaign(formData);
@@ -300,12 +315,10 @@ export function NewCampaignForm() {
               {currentStep.id === "goal" && (
                 <StepGoal
                   category={category}
-                  status={status}
                   targetAmount={targetAmount}
                   startDate={startDate}
                   endDate={endDate}
                   onCategoryChange={setCategory}
-                  onStatusChange={setStatus}
                   onTargetAmountChange={setTargetAmount}
                   onStartDateChange={setStartDate}
                   onEndDateChange={setEndDate}
@@ -331,7 +344,6 @@ export function NewCampaignForm() {
                   longDescription={longDescription}
                   location={location}
                   category={category}
-                  status={status}
                   targetAmount={targetAmount}
                   startDate={startDate}
                   endDate={endDate}
@@ -397,6 +409,29 @@ export function NewCampaignForm() {
           </div>
         </>
       )}
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Create this campaign?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {`"${title.trim()}" will be published to your organization. You can keep editing details later.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                handleConfirm();
+              }}
+              disabled={isPending}
+            >
+              {isPending ? "Creating…" : "Create campaign"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </form>
   );
 }
