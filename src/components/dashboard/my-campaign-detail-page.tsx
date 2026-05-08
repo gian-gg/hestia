@@ -2,6 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowLeft02Icon,
+  MoreHorizontalIcon,
+  Share05Icon,
+  Edit02Icon,
+  CheckmarkCircle02Icon,
+  PencilEdit02Icon,
+  ArrowUpRight01Icon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
@@ -9,6 +19,13 @@ import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates
 import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overview-tab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { ActiveDonation } from "@/constants/campaigns";
 import {
   formatCompactIdentifier,
@@ -23,99 +40,39 @@ type MyCampaignDetailPageProps = {
 
 type CampaignDetailTab = "overview" | "activity" | "donors" | "transparency";
 
-type ActionNotice = {
-  title: string;
-  description: string;
-};
-
 const STATUS_STYLES: Record<
   ActiveDonation["status"],
   {
     badgeClassName: string;
     label: string;
+    dotClassName: string;
   }
 > = {
   active: {
     badgeClassName: "border-emerald-500/25 bg-emerald-500/10 text-emerald-700",
     label: "Active",
+    dotClassName: "bg-emerald-500",
   },
   urgent: {
     badgeClassName: "border-red-500/25 bg-red-500/10 text-red-600",
     label: "Urgent",
+    dotClassName: "bg-red-500",
   },
   completed: {
     badgeClassName: "border-border bg-background/70 text-muted-foreground",
     label: "Completed",
+    dotClassName: "bg-muted-foreground",
   },
 };
 
-const TAB_COPY: Record<
-  CampaignDetailTab,
-  {
-    eyebrow: string;
-    title: string;
-    countLabel: string;
-  }
-> = {
-  overview: {
-    eyebrow: "Overview",
-    title: "Campaign Summary",
-    countLabel: "Analytics and fund plan",
-  },
-  activity: {
-    eyebrow: "Activity",
-    title: "Campaign Timeline",
-    countLabel: "Operational updates",
-  },
-  donors: {
-    eyebrow: "Donors",
-    title: "Supporter Activity",
-    countLabel: "Recent donor list",
-  },
-  transparency: {
-    eyebrow: "Transparency",
-    title: "Proof and Audit Trail",
-    countLabel: "Public proof records",
-  },
+const ACTION_MESSAGES: Record<"edit" | "update" | "complete", string> = {
+  edit: "Editing flow is staged here — fields are still fixture-backed.",
+  update: "Update composer will open here once persistence is wired in.",
+  complete: "Completion workflow is staged — no status change applied yet.",
 };
 
 function formatCurrency(value: number): string {
   return `₱${value.toLocaleString()}`;
-}
-
-function buildActionNotice(
-  action: "edit" | "update" | "complete",
-  campaign: ActiveDonation,
-): ActionNotice {
-  if (action === "edit") {
-    return {
-      title: "Campaign editing is staged here",
-      description:
-        "The detail page now has a dedicated edit entry point, but campaign fields are still fixture-backed and were not changed.",
-    };
-  }
-
-  if (action === "update") {
-    return {
-      title: "Update posting is staged here",
-      description:
-        "This is where operational updates will be published from the app once persistence is wired in. No new update was posted.",
-    };
-  }
-
-  if (campaign.status === "completed") {
-    return {
-      title: "Campaign already marked complete",
-      description:
-        "This campaign is already in a completed state. The management control is visible here, but no status change was applied.",
-    };
-  }
-
-  return {
-    title: "Completion controls are staged here",
-    description:
-      "The completion workflow entry point is now in place on the detail page, but it is UI-only in this version and did not change campaign status.",
-  };
 }
 
 export function MyCampaignDetailPage({
@@ -124,19 +81,14 @@ export function MyCampaignDetailPage({
 }: MyCampaignDetailPageProps) {
   const web3Preview = getCampaignWeb3Preview(campaign.id);
   const [activeTab, setActiveTab] = useState<CampaignDetailTab>("overview");
-  const [shareFeedback, setShareFeedback] = useState<string | null>(null);
-  const [actionNotice, setActionNotice] = useState<ActionNotice | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   const tabItems: readonly {
     id: CampaignDetailTab;
     label: string;
-    count: string;
+    count: string | null;
   }[] = [
-    {
-      id: "overview",
-      label: "Overview",
-      count: "1",
-    },
+    { id: "overview", label: "Overview", count: null },
     {
       id: "activity",
       label: "Activity",
@@ -147,26 +99,22 @@ export function MyCampaignDetailPage({
       label: "Donors",
       count: campaign.donorCount.toLocaleString(),
     },
-    {
-      id: "transparency",
-      label: "Transparency",
-      count: "1",
-    },
+    { id: "transparency", label: "Transparency", count: null },
   ] as const;
 
   useEffect(() => {
-    if (!shareFeedback) {
+    if (!feedback) {
       return undefined;
     }
 
     const timeoutId = window.setTimeout(() => {
-      setShareFeedback(null);
-    }, 2500);
+      setFeedback(null);
+    }, 2800);
 
     return () => {
       window.clearTimeout(timeoutId);
     };
-  }, [shareFeedback]);
+  }, [feedback]);
 
   const getPublicCampaignUrl = (): string =>
     new URL(`/campaigns/${campaign.id}`, window.location.origin).toString();
@@ -191,72 +139,102 @@ export function MyCampaignDetailPage({
 
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setShareFeedback("Public campaign link copied.");
+      setFeedback("Public campaign link copied to clipboard.");
     } catch {
-      setShareFeedback("Could not share this campaign.");
+      setFeedback("Could not share this campaign.");
     }
   };
 
   const statusStyle = STATUS_STYLES[campaign.status];
   const progressWidth = `${String(analytics.progressPercentage)}%`;
-  const activeTabCopy = TAB_COPY[activeTab];
+  const isCompleted = campaign.status === "completed";
+
+  const heroKpis: readonly { label: string; value: string; hint?: string }[] = [
+    {
+      label: "Donors",
+      value: campaign.donorCount.toLocaleString(),
+      hint: `${analytics.donorVelocity}/day`,
+    },
+    {
+      label: isCompleted ? "Status" : "Days Left",
+      value: isCompleted ? "Done" : String(campaign.daysLeft),
+    },
+    {
+      label: "Avg. Donation",
+      value: formatCurrency(analytics.averageDonation),
+    },
+    {
+      label: "Proof Coverage",
+      value: `${analytics.proofCoverage}%`,
+    },
+  ];
 
   return (
     <section className="mx-auto w-full max-w-[92rem] px-4 py-6 sm:px-10 sm:py-8">
-      <div className="space-y-8">
+      <div className="space-y-6">
         <Link
           href="/app/my-campaigns"
           className="group inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          <span className="transition-transform group-hover:-translate-x-0.5">
-            ←
-          </span>
+          <HugeiconsIcon
+            icon={ArrowLeft02Icon}
+            size={14}
+            className="transition-transform group-hover:-translate-x-0.5"
+          />
           Back to my campaigns
         </Link>
 
-        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-          <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge
-                variant="outline"
-                className="text-[10px] uppercase tracking-[0.18em]"
-              >
-                Workspace
+        <header className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-7">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge
+              className={`${statusStyle.badgeClassName} inline-flex items-center gap-1.5`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClassName}`}
+                aria-hidden
+              />
+              {statusStyle.label}
+            </Badge>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              {campaign.category}
+            </span>
+            <span className="text-muted-foreground/40">·</span>
+            <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+              {campaign.location}
+            </span>
+            {web3Preview.walletDonationEnabled && (
+              <Badge className="ml-1 border-primary/20 bg-primary/10 text-primary">
+                Wallet · {web3Preview.network}
               </Badge>
-              <Badge className={statusStyle.badgeClassName}>
-                {statusStyle.label}
-              </Badge>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {campaign.category}
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                {campaign.location}
-              </span>
-              {web3Preview.walletDonationEnabled && (
-                <>
-                  <Badge className="border-primary/20 bg-primary/10 text-primary">
-                    Wallet Available
-                  </Badge>
-                  <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
-                    {web3Preview.network}
-                  </span>
-                </>
-              )}
+            )}
+          </div>
+
+          <div className="mt-4 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
+                {campaign.title}
+              </h1>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Organized by{" "}
+                <span className="text-foreground/80">
+                  {campaign.organizer.name}
+                </span>{" "}
+                · Started {formatCampaignDate(campaign.createdAt)} · Last
+                activity {formatCampaignDate(analytics.latestActivityDate)}
+              </p>
             </div>
 
-            <h1 className="mt-4 text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              {campaign.title}
-            </h1>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-              Organized by {campaign.organizer.name} · Started{" "}
-              {formatCampaignDate(campaign.createdAt)} · Latest activity{" "}
-              {formatCampaignDate(analytics.latestActivityDate)}
-            </p>
-
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Button asChild variant="outline" className="rounded-none">
-                <Link href={`/campaigns/${campaign.id}`}>View Public Page</Link>
-              </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              {!isCompleted && (
+                <Button
+                  type="button"
+                  className="rounded-none"
+                  onClick={() => setFeedback(ACTION_MESSAGES.update)}
+                >
+                  <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
+                  Post Update
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -265,90 +243,91 @@ export function MyCampaignDetailPage({
                   void handleShare();
                 }}
               >
+                <HugeiconsIcon icon={Share05Icon} size={14} />
                 Share
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-none"
-                onClick={() => {
-                  setActionNotice(buildActionNotice("edit", campaign));
-                }}
-              >
-                Edit Campaign
+              <Button asChild variant="outline" className="rounded-none">
+                <Link href={`/campaigns/${campaign.id}`}>
+                  <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} />
+                  View Public
+                </Link>
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-none"
-                onClick={() => {
-                  setActionNotice(buildActionNotice("update", campaign));
-                }}
-              >
-                Post Update
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-none"
-                onClick={() => {
-                  setActionNotice(buildActionNotice("complete", campaign));
-                }}
-              >
-                Mark Complete
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    className="rounded-none"
+                    aria-label="More actions"
+                  >
+                    <HugeiconsIcon icon={MoreHorizontalIcon} size={16} />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="rounded-none">
+                  <DropdownMenuItem
+                    onSelect={() => setFeedback(ACTION_MESSAGES.edit)}
+                  >
+                    <HugeiconsIcon icon={Edit02Icon} size={14} />
+                    Edit campaign
+                  </DropdownMenuItem>
+                  {!isCompleted && (
+                    <>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onSelect={() => setFeedback(ACTION_MESSAGES.complete)}
+                      >
+                        <HugeiconsIcon icon={CheckmarkCircle02Icon} size={14} />
+                        Mark complete
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-
-            {shareFeedback && (
-              <p className="mt-3 text-xs font-medium text-primary">
-                {shareFeedback}
-              </p>
-            )}
-
-            {actionNotice && (
-              <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border border-border/70 bg-background/65 p-4">
-                <div>
-                  <p className="text-xs font-semibold text-foreground">
-                    {actionNotice.title}
-                  </p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {actionNotice.description}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  className="rounded-none"
-                  onClick={() => {
-                    setActionNotice(null);
-                  }}
-                >
-                  Dismiss
-                </Button>
-              </div>
-            )}
           </div>
 
-          <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary/80">
-                  Summary
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold tracking-[-0.03em]">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mt-3 text-xs font-medium text-primary transition-opacity duration-200 ${
+              feedback ? "opacity-100" : "h-0 overflow-hidden opacity-0"
+            }`}
+          >
+            {feedback}
+          </div>
+
+          <div className="mt-7 border-t border-border/40 pt-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <div className="flex items-baseline gap-3">
+                <span className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                   {formatCurrency(campaign.raisedAmount)}
-                </h2>
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  raised of {formatCurrency(campaign.targetAmount)}
+                </span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                of {formatCurrency(campaign.targetAmount)} target
-              </p>
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-semibold tabular-nums tracking-[-0.02em]">
+                  {analytics.progressPercentage}%
+                </span>
+                <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                  to goal
+                </span>
+              </div>
             </div>
 
-            <div className="mt-4 h-2.5 w-full overflow-hidden bg-border/60">
+            <div
+              className="mt-3 h-2 w-full overflow-hidden bg-border/60"
+              role="progressbar"
+              aria-valuenow={analytics.progressPercentage}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Funding progress"
+            >
               <div
-                className={`h-full ${
-                  campaign.status === "completed"
+                className={`h-full transition-[width] duration-500 ${
+                  isCompleted
                     ? "bg-muted-foreground/40"
                     : campaign.status === "urgent"
                       ? "bg-gradient-to-r from-red-400 to-orange-400"
@@ -358,160 +337,97 @@ export function MyCampaignDetailPage({
               />
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-2">
-              <div className="border border-border/45 bg-background/65 p-3">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Donors
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {campaign.donorCount.toLocaleString()}
-                </p>
-              </div>
-              <div className="border border-border/45 bg-background/65 p-3">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Progress
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {analytics.progressPercentage}%
-                </p>
-              </div>
-              <div className="border border-border/45 bg-background/65 p-3">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  {campaign.status === "completed" ? "Status" : "Days Left"}
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {campaign.status === "completed"
-                    ? "Done"
-                    : String(campaign.daysLeft)}
-                </p>
-              </div>
-              <div className="border border-border/45 bg-background/65 p-3">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Proof Coverage
-                </p>
-                <p className="mt-1 text-lg font-semibold">
-                  {analytics.proofCoverage}%
-                </p>
-              </div>
-            </div>
-
-            {web3Preview.walletDonationEnabled && (
-              <div className="mt-4 grid gap-2 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.98))] p-4 sm:grid-cols-2">
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
-                    Wallet Support
-                  </p>
-                  <p className="mt-1 text-sm font-semibold text-foreground">
-                    {web3Preview.walletRaisedAmount.toLocaleString()} raised
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {web3Preview.walletDonorCount} donors on{" "}
-                    {web3Preview.network}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-[10px] uppercase tracking-[0.16em] text-primary/80">
-                    Registry + Treasury
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-foreground">
-                    {formatCompactIdentifier(web3Preview.registryAddress)}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Treasury{" "}
-                    {formatCompactIdentifier(web3Preview.treasuryAddress)}
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-          {[
-            {
-              label: "Amount Remaining",
-              value: formatCurrency(analytics.amountRemaining),
-            },
-            {
-              label: "Average Donation",
-              value: formatCurrency(analytics.averageDonation),
-            },
-            {
-              label: "Biggest Donation",
-              value: formatCurrency(analytics.biggestDonation),
-            },
-            {
-              label: "Donor Velocity",
-              value: `${analytics.donorVelocity}/day`,
-            },
-            {
-              label: "Funding Velocity",
-              value: `${formatCurrency(analytics.fundingVelocity)}/day`,
-            },
-            {
-              label: "Active Days",
-              value: analytics.activeDays.toLocaleString(),
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm"
-            >
-              <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                {stat.label}
-              </p>
-              <p className="mt-2 text-xl font-semibold tracking-[-0.03em]">
-                {stat.value}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <section className="space-y-4">
-          <div className="inline-flex w-fit border border-border/70 bg-background/72 p-1.5 backdrop-blur-sm">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {tabItems.map((tabItem) => {
-                const isActive = activeTab === tabItem.id;
-
-                return (
-                  <Button
-                    key={tabItem.id}
-                    type="button"
-                    variant="ghost"
-                    onClick={() => setActiveTab(tabItem.id)}
-                    className={`h-auto min-w-[8.5rem] justify-between rounded-none border px-3 py-2 text-left ${
-                      isActive
-                        ? "border-primary/40 bg-primary/10 text-foreground"
-                        : "border-transparent bg-transparent text-muted-foreground hover:bg-background/65 hover:text-foreground"
-                    }`}
-                  >
-                    <span className="text-[10px] font-medium uppercase tracking-[0.16em]">
-                      {tabItem.label}
+            <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
+              {heroKpis.map((kpi) => (
+                <div key={kpi.label}>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+                    {kpi.label}
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2">
+                    <span className="text-lg font-semibold tabular-nums tracking-[-0.02em]">
+                      {kpi.value}
                     </span>
-                    <span className="text-[10px] font-semibold">
-                      {tabItem.count}
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
+                    {kpi.hint && (
+                      <span className="text-[11px] text-muted-foreground">
+                        {kpi.hint}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
-          <div className="space-y-4">
-            <div className="flex items-baseline justify-between gap-3">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-primary/80">
-                  {activeTabCopy.eyebrow}
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold tracking-[-0.02em]">
-                  {activeTabCopy.title}
-                </h2>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {activeTabCopy.countLabel}
+          {web3Preview.walletDonationEnabled && (
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border border-primary/15 bg-primary/[0.04] px-4 py-3 text-xs">
+              <span className="font-semibold uppercase tracking-[0.16em] text-primary/80">
+                Wallet
+              </span>
+              <span className="text-foreground">
+                <span className="font-semibold tabular-nums">
+                  {web3Preview.walletRaisedAmount.toLocaleString()}
+                </span>{" "}
+                raised on-chain
+              </span>
+              <span className="text-muted-foreground">
+                {web3Preview.walletDonorCount} donors · {web3Preview.network}
+              </span>
+              <span className="text-muted-foreground">
+                Treasury{" "}
+                <span className="font-medium text-foreground/70">
+                  {formatCompactIdentifier(web3Preview.treasuryAddress)}
+                </span>
               </span>
             </div>
+          )}
+        </header>
 
+        <section>
+          <div
+            role="tablist"
+            aria-label="Campaign sections"
+            className="flex flex-wrap items-center gap-1 border-b border-border/60"
+          >
+            {tabItems.map((tabItem) => {
+              const isActive = activeTab === tabItem.id;
+
+              return (
+                <button
+                  key={tabItem.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveTab(tabItem.id)}
+                  className={`relative inline-flex items-center gap-2 px-4 py-3 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tabItem.label}
+                  {tabItem.count && (
+                    <span
+                      className={`min-w-[1.25rem] border px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? "border-primary/30 bg-primary/10 text-primary"
+                          : "border-border/60 bg-background/65 text-muted-foreground"
+                      }`}
+                    >
+                      {tabItem.count}
+                    </span>
+                  )}
+                  {isActive && (
+                    <span
+                      className="absolute inset-x-0 -bottom-px h-0.5 bg-primary"
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-6">
             {activeTab === "overview" && (
               <MyCampaignOverviewTab
                 campaign={campaign}

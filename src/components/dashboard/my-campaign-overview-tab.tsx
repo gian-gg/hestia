@@ -72,7 +72,7 @@ export function MyCampaignOverviewTab({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               Amount Remaining
@@ -98,6 +98,33 @@ export function MyCampaignOverviewTab({
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {analytics.topAllocationLabel}
+            </p>
+          </div>
+          <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              Biggest Donation
+            </p>
+            <p className="mt-2 text-lg font-semibold tracking-[-0.02em]">
+              {formatCurrency(analytics.biggestDonation)}
+            </p>
+          </div>
+          <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              Funding Velocity
+            </p>
+            <p className="mt-2 text-lg font-semibold tracking-[-0.02em]">
+              {formatCurrency(analytics.fundingVelocity)}
+              <span className="ml-1 text-xs font-normal text-muted-foreground">
+                /day
+              </span>
+            </p>
+          </div>
+          <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+              Active Days
+            </p>
+            <p className="mt-2 text-lg font-semibold tracking-[-0.02em]">
+              {analytics.activeDays.toLocaleString()}
             </p>
           </div>
         </div>
