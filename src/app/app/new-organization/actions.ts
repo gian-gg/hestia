@@ -143,6 +143,7 @@ export async function createOrganization(
     facebook: socials.facebook || null,
     twitterX: socials.twitterX || null,
     instagram: socials.instagram || null,
+    verificationStatus: "not-started",
   });
 
   revalidatePath("/app/my-campaigns");

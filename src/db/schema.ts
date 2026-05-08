@@ -66,7 +66,7 @@ export const verification = pgTable("verification", {
 
 export const organizationVerificationStatus = pgEnum(
   "organization_verification_status",
-  ["pending", "approved", "rejected"],
+  ["not-started", "pending", "approved", "rejected"],
 );
 
 export const organization = pgTable(
@@ -86,7 +86,7 @@ export const organization = pgTable(
     instagram: text("instagram"),
     verificationStatus: organizationVerificationStatus("verification_status")
       .notNull()
-      .default("pending"),
+      .default("not-started"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
