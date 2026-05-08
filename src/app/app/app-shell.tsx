@@ -7,15 +7,16 @@ import { Footer } from "@/components/landing/footer";
 
 type AppShellProps = Readonly<{
   children: React.ReactNode;
+  isAdmin?: boolean;
 }>;
 
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ children, isAdmin = false }: AppShellProps) {
   return (
     <MotionPage className="relative flex h-screen flex-col bg-background text-foreground">
       <AnimatedGradientBackground variant="community" />
 
       <div className="relative z-10">
-        <AppNavbar />
+        <AppNavbar isAdmin={isAdmin} />
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col overflow-y-auto">
