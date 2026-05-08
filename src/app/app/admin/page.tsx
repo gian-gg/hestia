@@ -2,7 +2,11 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowRight01Icon, ShieldUserIcon } from "@hugeicons/core-free-icons";
+import {
+  ArrowRight01Icon,
+  Megaphone01Icon,
+  ShieldUserIcon,
+} from "@hugeicons/core-free-icons";
 
 import { StatusBadge } from "@/components/dashboard/admin/status-badge";
 import { Card } from "@/components/ui/card";
@@ -14,7 +18,14 @@ import {
 } from "@/lib/organizations";
 import { cn } from "@/lib/utils";
 
-const TABS: readonly { label: string; value: VerificationFilter }[] = [
+type InboxType = "organizations" | "campaigns";
+
+const TYPE_TABS: readonly { label: string; value: InboxType }[] = [
+  { label: "Organizations", value: "organizations" },
+  { label: "Campaigns", value: "campaigns" },
+] as const;
+
+const STATUS_TABS: readonly { label: string; value: VerificationFilter }[] = [
   { label: "Pending", value: "pending" },
   { label: "Not started", value: "not-started" },
   { label: "Approved", value: "approved" },
@@ -22,7 +33,10 @@ const TABS: readonly { label: string; value: VerificationFilter }[] = [
   { label: "All", value: "all" },
 ] as const;
 
-const VALID_FILTERS: ReadonlySet<string> = new Set(TABS.map((t) => t.value));
+const VALID_TYPES: ReadonlySet<string> = new Set(TYPE_TABS.map((t) => t.value));
+const VALID_STATUSES: ReadonlySet<string> = new Set(
+  STATUS_TABS.map((t) => t.value),
+);
 
 function formatDate(value: Date | string): string {
   const d = typeof value === "string" ? new Date(value) : value;
@@ -36,7 +50,7 @@ function formatDate(value: Date | string): string {
 }
 
 type AdminPageProps = {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ type?: string; status?: string }>;
 };
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
@@ -46,13 +60,20 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     notFound();
   }
 
-  const { status } = await searchParams;
-  const filter: VerificationFilter =
-    status && VALID_FILTERS.has(status)
+  const { type, status } = await searchParams;
+
+  const activeType: InboxType =
+    type && VALID_TYPES.has(type) ? (type as InboxType) : "organizations";
+
+  const activeStatus: VerificationFilter =
+    status && VALID_STATUSES.has(status)
       ? (status as VerificationFilter)
       : "pending";
 
-  const orgs = await listOrganizationsByStatus(filter);
+  const orgs =
+    activeType === "organizations"
+      ? await listOrganizationsByStatus(activeStatus)
+      : [];
 
   return (
     <section className="mx-auto flex w-full max-w-[92rem] flex-1 flex-col px-4 py-6 sm:px-10 sm:py-8">
@@ -64,25 +85,26 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           Verification Inbox
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Review verification requests from organizations. Approve to unlock
-          live campaigns, or reject to send them back for resubmission.
+          Review verification requests across organizations and campaigns.
+          Approve to unlock live participation, or reject to send them back for
+          resubmission.
         </p>
       </div>
 
-      {/* Tabs */}
-      <div className="mt-6 flex flex-wrap items-center gap-1.5 border-b border-border/60 pb-1">
-        {TABS.map((tab) => {
-          const isActive = tab.value === filter;
+      {/* Type tabs (top-level) */}
+      <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-border/60">
+        {TYPE_TABS.map((tab) => {
+          const isActive = tab.value === activeType;
           const href =
-            tab.value === "pending"
+            tab.value === "organizations"
               ? "/app/admin"
-              : `/app/admin?status=${tab.value}`;
+              : "/app/admin?type=campaigns";
           return (
             <Link
               key={tab.value}
               href={href}
               className={cn(
-                "relative px-3 py-1.5 text-xs font-medium tracking-[-0.01em] transition-colors",
+                "relative px-4 py-2.5 text-sm font-semibold tracking-[-0.01em] transition-colors",
                 isActive
                   ? "text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -92,7 +114,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               {isActive ? (
                 <span
                   aria-hidden
-                  className="absolute inset-x-2 -bottom-1 h-0.5 bg-primary"
+                  className="absolute inset-x-3 -bottom-px h-0.5 bg-primary"
                 />
               ) : null}
             </Link>
@@ -100,8 +122,63 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         })}
       </div>
 
+      {/* Status sub-tabs (only for organizations) */}
+      {activeType === "organizations" ? (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5 border-b border-border/60 pb-1">
+          {STATUS_TABS.map((tab) => {
+            const isActive = tab.value === activeStatus;
+            const href =
+              tab.value === "pending"
+                ? "/app/admin"
+                : `/app/admin?status=${tab.value}`;
+            return (
+              <Link
+                key={tab.value}
+                href={href}
+                className={cn(
+                  "relative px-3 py-1.5 text-xs font-medium tracking-[-0.01em] transition-colors",
+                  isActive
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {tab.label}
+                {isActive ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-2 -bottom-1 h-0.5 bg-primary"
+                  />
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div className="mt-6">
-        {orgs.length === 0 ? (
+        {activeType === "campaigns" ? (
+          <Card className="flex flex-col items-center gap-3 p-10 text-center">
+            <div
+              aria-hidden
+              className="flex size-10 items-center justify-center border border-border/60 bg-background/60 text-muted-foreground"
+            >
+              <HugeiconsIcon
+                icon={Megaphone01Icon}
+                size={20}
+                strokeWidth={1.6}
+              />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-semibold">
+                Campaign verification — coming soon
+              </p>
+              <p className="max-w-md text-xs text-muted-foreground">
+                Once campaigns require admin approval before going public,
+                you&apos;ll review them here. Today this tab is empty.
+              </p>
+            </div>
+          </Card>
+        ) : orgs.length === 0 ? (
           <Card className="flex flex-col items-center gap-3 p-10 text-center">
             <div
               aria-hidden
