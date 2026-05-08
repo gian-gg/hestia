@@ -22,7 +22,7 @@ export function AuthCard() {
     try {
       await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/app/my-campaigns",
+        callbackURL: "/app/my-donations",
       });
     } catch {
       setIsPending(false);
