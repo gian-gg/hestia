@@ -1,4 +1,15 @@
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  date,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/* ─── Better Auth ────────────────────────────────────────────────────────── */
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -48,4 +59,64 @@ export const verification = pgTable("verification", {
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+/* ─── Campaigns ──────────────────────────────────────────────────────────── */
+
+export const campaignCategory = pgEnum("campaign_category", [
+  "Education",
+  "Medical",
+  "Relief",
+  "Livelihood",
+  "Infrastructure",
+]);
+
+export const campaignStatus = pgEnum("campaign_status", [
+  "active",
+  "urgent",
+  "completed",
+]);
+
+export const campaign = pgTable("campaign", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizerId: text("organizer_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  longDescription: text("long_description").notNull(),
+  location: text("location").notNull(),
+  category: campaignCategory("category").notNull(),
+  status: campaignStatus("status").notNull().default("active"),
+  targetAmount: integer("target_amount").notNull(),
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date").notNull(),
+  bannerUrl: text("banner_url"),
+  iconUrl: text("icon_url"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const campaignBreakdown = pgTable("campaign_breakdown", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaign.id, { onDelete: "cascade" }),
+  label: text("label").notNull(),
+  amount: integer("amount").notNull(),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const campaignUpdate = pgTable("campaign_update", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaign.id, { onDelete: "cascade" }),
+  authorId: text("author_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });

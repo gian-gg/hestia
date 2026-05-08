@@ -8,6 +8,13 @@
       "when": 1778252488904,
       "tag": "0000_small_praxagora",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1778255376554,
+      "tag": "0001_chemical_mathemanic",
+      "breakpoints": true
     }
   ]
 }
