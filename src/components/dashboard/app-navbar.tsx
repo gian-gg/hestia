@@ -47,7 +47,13 @@ function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function AppNavbar() {
+type AppNavbarProps = {
+  isAdmin?: boolean;
+};
+
+const ADMIN_NAV_ITEM = { label: "Admin", href: "/app/admin" } as const;
+
+export function AppNavbar({ isAdmin = false }: AppNavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
@@ -134,6 +140,26 @@ export function AppNavbar() {
 
           {/* Right — actions */}
           <div className="flex items-center gap-2">
+            {/* Admin entry — only for admins, desktop */}
+            {isAdmin ? (
+              <div className="hidden sm:block">
+                <MotionPress>
+                  <Button
+                    asChild
+                    variant="ghost"
+                    className={cn(
+                      "rounded-none px-3 text-xs",
+                      (pathname === ADMIN_NAV_ITEM.href ||
+                        pathname.startsWith(`${ADMIN_NAV_ITEM.href}/`)) &&
+                        "text-primary",
+                    )}
+                  >
+                    <Link href={ADMIN_NAV_ITEM.href}>Admin</Link>
+                  </Button>
+                </MotionPress>
+              </div>
+            ) : null}
+
             {/* Account dropdown — desktop */}
             <div className="hidden sm:block">
               <DropdownMenu>
@@ -223,8 +249,13 @@ export function AppNavbar() {
                       <p className="mb-2 px-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-muted-foreground/50">
                         Menu
                       </p>
-                      {SIDEBAR_NAV.map((item) => {
-                        const isActive = pathname === item.href;
+                      {[
+                        ...SIDEBAR_NAV,
+                        ...(isAdmin ? [ADMIN_NAV_ITEM] : []),
+                      ].map((item) => {
+                        const isActive =
+                          pathname === item.href ||
+                          pathname.startsWith(`${item.href}/`);
 
                         return (
                           <Link

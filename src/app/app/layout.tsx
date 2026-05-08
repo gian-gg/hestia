@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { isAdminEmail } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 
 import { AppShell } from "./app-shell";
@@ -16,5 +17,7 @@ export default async function AppLayout({
     redirect("/get-started");
   }
 
-  return <AppShell>{children}</AppShell>;
+  const isAdmin = isAdminEmail(session.user.email);
+
+  return <AppShell isAdmin={isAdmin}>{children}</AppShell>;
 }
