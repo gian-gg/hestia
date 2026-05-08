@@ -2,14 +2,26 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  useTransition,
+  type FormEvent,
+} from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { ArrowLeft02Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft02Icon,
+  ArrowRight01Icon,
+  CheckmarkCircle02Icon,
+} from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FieldGroup } from "@/components/ui/field";
 import type { DonationStatus } from "@/constants/campaigns";
+
+import { createCampaign } from "@/app/app/my-campaigns/new/actions";
 
 import { StepBasics } from "./step-basics";
 import { StepBreakdown } from "./step-breakdown";
@@ -28,6 +40,19 @@ import {
 
 export function NewCampaignForm() {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isCreated, setIsCreated] = useState(false);
+
+  useEffect(() => {
+    if (!isCreated) return;
+    const timer = window.setTimeout(() => {
+      router.push("/app/my-campaigns");
+    }, 1800);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [isCreated, router]);
 
   const [stepIndex, setStepIndex] = useState(0);
   const currentStep = STEPS[stepIndex];
@@ -165,25 +190,44 @@ export function NewCampaignForm() {
       return;
     }
 
-    const payload = {
-      title,
-      description: shortDescription,
-      longDescription,
-      location,
-      category,
-      status,
-      targetAmount: Number(targetAmount) || 0,
-      startDate: startDate || null,
-      endDate: endDate || null,
-      breakdown: validBreakdownRows.map((row) => ({
-        label: row.label.trim(),
-        amount: Number(row.amount) || 0,
-      })),
-      banner: banner?.file.name ?? null,
-      icon: icon?.file.name ?? null,
-    };
-    console.log("[NewCampaignForm] submit", payload);
-    router.push("/app/my-campaigns");
+    if (!banner || !icon) {
+      setSubmitError("Banner and icon are required.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("description", shortDescription);
+    formData.append("longDescription", longDescription);
+    formData.append("location", location);
+    formData.append("category", category);
+    formData.append("status", status);
+    formData.append("targetAmount", String(Number(targetAmount) || 0));
+    formData.append("startDate", startDate);
+    formData.append("endDate", endDate);
+    formData.append(
+      "breakdown",
+      JSON.stringify(
+        validBreakdownRows.map((row) => ({
+          label: row.label.trim(),
+          amount: Number(row.amount) || 0,
+        })),
+      ),
+    );
+    formData.append("banner", banner.file);
+    formData.append("icon", icon.file);
+
+    setSubmitError(null);
+    startTransition(async () => {
+      try {
+        await createCampaign(formData);
+        setIsCreated(true);
+      } catch (error) {
+        setSubmitError(
+          error instanceof Error ? error.message : "Failed to create campaign.",
+        );
+      }
+    });
   }
 
   return (
@@ -204,117 +248,155 @@ export function NewCampaignForm() {
 
       <Stepper currentIndex={stepIndex} />
 
-      <Card className="gap-0 p-5 sm:p-7">
-        <FieldGroup className="gap-8">
-          {currentStep.id === "basics" && (
-            <StepBasics
-              title={title}
-              shortDescription={shortDescription}
-              longDescription={longDescription}
-              location={location}
-              onTitleChange={setTitle}
-              onShortDescriptionChange={setShortDescription}
-              onLongDescriptionChange={setLongDescription}
-              onLocationChange={setLocation}
+      {isCreated ? (
+        <Card className="flex flex-col items-center gap-4 p-8 text-center sm:p-12">
+          <div
+            aria-hidden
+            className="flex size-12 items-center justify-center border border-primary/30 bg-gradient-to-br from-primary/60 to-primary/20 text-primary-foreground"
+          >
+            <HugeiconsIcon
+              icon={CheckmarkCircle02Icon}
+              size={24}
+              strokeWidth={1.8}
             />
-          )}
+          </div>
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold tracking-[-0.01em]">
+              Campaign created
+            </h2>
+            <p className="text-xs text-muted-foreground">
+              You&apos;ll be redirected back in a few moments.
+            </p>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <Card className="gap-0 p-5 sm:p-7">
+            <FieldGroup className="gap-8">
+              {currentStep.id === "basics" && (
+                <StepBasics
+                  title={title}
+                  shortDescription={shortDescription}
+                  longDescription={longDescription}
+                  location={location}
+                  onTitleChange={setTitle}
+                  onShortDescriptionChange={setShortDescription}
+                  onLongDescriptionChange={setLongDescription}
+                  onLocationChange={setLocation}
+                />
+              )}
 
-          {currentStep.id === "media" && (
-            <StepMedia
-              banner={banner}
-              icon={icon}
-              onBannerChange={handleBannerChange}
-              onClearBanner={clearBanner}
-              onIconChange={handleIconChange}
-              onClearIcon={clearIcon}
-            />
-          )}
+              {currentStep.id === "media" && (
+                <StepMedia
+                  banner={banner}
+                  icon={icon}
+                  onBannerChange={handleBannerChange}
+                  onClearBanner={clearBanner}
+                  onIconChange={handleIconChange}
+                  onClearIcon={clearIcon}
+                />
+              )}
 
-          {currentStep.id === "goal" && (
-            <StepGoal
-              category={category}
-              status={status}
-              targetAmount={targetAmount}
-              startDate={startDate}
-              endDate={endDate}
-              onCategoryChange={setCategory}
-              onStatusChange={setStatus}
-              onTargetAmountChange={setTargetAmount}
-              onStartDateChange={setStartDate}
-              onEndDateChange={setEndDate}
-            />
-          )}
+              {currentStep.id === "goal" && (
+                <StepGoal
+                  category={category}
+                  status={status}
+                  targetAmount={targetAmount}
+                  startDate={startDate}
+                  endDate={endDate}
+                  onCategoryChange={setCategory}
+                  onStatusChange={setStatus}
+                  onTargetAmountChange={setTargetAmount}
+                  onStartDateChange={setStartDate}
+                  onEndDateChange={setEndDate}
+                />
+              )}
 
-          {currentStep.id === "breakdown" && (
-            <StepBreakdown
-              rows={breakdown}
-              total={breakdownTotal}
-              target={target}
-              targetMismatch={targetMismatch}
-              onUpdateRow={updateRow}
-              onAddRow={addRow}
-              onRemoveRow={removeRow}
-            />
-          )}
+              {currentStep.id === "breakdown" && (
+                <StepBreakdown
+                  rows={breakdown}
+                  total={breakdownTotal}
+                  target={target}
+                  targetMismatch={targetMismatch}
+                  onUpdateRow={updateRow}
+                  onAddRow={addRow}
+                  onRemoveRow={removeRow}
+                />
+              )}
 
-          {currentStep.id === "review" && (
-            <StepReview
-              title={title}
-              shortDescription={shortDescription}
-              longDescription={longDescription}
-              location={location}
-              category={category}
-              status={status}
-              targetAmount={targetAmount}
-              startDate={startDate}
-              endDate={endDate}
-              banner={banner}
-              icon={icon}
-              breakdownRows={validBreakdownRows}
-              breakdownTotal={breakdownTotal}
-              target={target}
-              targetMismatch={targetMismatch}
-            />
-          )}
-        </FieldGroup>
-      </Card>
+              {currentStep.id === "review" && (
+                <StepReview
+                  title={title}
+                  shortDescription={shortDescription}
+                  longDescription={longDescription}
+                  location={location}
+                  category={category}
+                  status={status}
+                  targetAmount={targetAmount}
+                  startDate={startDate}
+                  endDate={endDate}
+                  banner={banner}
+                  icon={icon}
+                  breakdownRows={validBreakdownRows}
+                  breakdownTotal={breakdownTotal}
+                  target={target}
+                  targetMismatch={targetMismatch}
+                />
+              )}
+            </FieldGroup>
+          </Card>
 
-      <div className="mt-5 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={goBack}
-          disabled={isFirstStep}
-          className="gap-1.5"
-        >
-          <HugeiconsIcon icon={ArrowLeft02Icon} size={14} strokeWidth={2.2} />
-          Back
-        </Button>
-
-        <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
-          <Button asChild variant="ghost">
-            <Link href="/app/my-campaigns">Cancel</Link>
-          </Button>
-          {isLastStep ? (
-            <Button type="submit" className="px-5">
-              Create campaign
-            </Button>
-          ) : (
-            <Button
-              type="submit"
-              className="gap-1.5 px-5"
-              disabled={!canAdvance}
+          {submitError && (
+            <p
+              role="alert"
+              className="mt-4 border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive"
             >
-              Continue
+              {submitError}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={goBack}
+              disabled={isFirstStep}
+              className="gap-1.5"
+            >
               <HugeiconsIcon
-                icon={ArrowRight01Icon}
+                icon={ArrowLeft02Icon}
                 size={14}
                 strokeWidth={2.2}
               />
+              Back
             </Button>
-          )}
-        </div>
-      </div>
+
+            <div className="flex flex-col-reverse items-stretch gap-2 sm:flex-row sm:items-center">
+              <Button asChild variant="ghost">
+                <Link href="/app/my-campaigns">Cancel</Link>
+              </Button>
+              {isLastStep ? (
+                <Button type="submit" className="px-5" disabled={isPending}>
+                  {isPending ? "Creating…" : "Create campaign"}
+                </Button>
+              ) : (
+                <Button
+                  type="submit"
+                  className="gap-1.5 px-5"
+                  disabled={!canAdvance}
+                >
+                  Continue
+                  <HugeiconsIcon
+                    icon={ArrowRight01Icon}
+                    size={14}
+                    strokeWidth={2.2}
+                  />
+                </Button>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </form>
   );
 }

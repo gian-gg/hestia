@@ -120,6 +120,12 @@ export function StepGoal({
             />
           </Field>
 
+          {startDate && endDate && new Date(startDate) >= new Date(endDate) && (
+            <p role="alert" className="text-xs text-destructive sm:col-span-2">
+              End date must be after the start date.
+            </p>
+          )}
+
           <div className="sm:col-span-2">
             <Field>
               <FieldLabel htmlFor="target-amount">

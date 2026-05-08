@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Cancel01Icon, ImageUploadIcon } from "@hugeicons/core-free-icons";
 
@@ -15,6 +15,9 @@ import {
 } from "@/components/ui/field";
 
 import type { ImageItem } from "./types";
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_LABEL = "5MB";
 
 type StepMediaProps = {
   banner: ImageItem | null;
@@ -35,6 +38,21 @@ export function StepMedia({
 }: StepMediaProps) {
   const bannerInputRef = useRef<HTMLInputElement>(null);
   const iconInputRef = useRef<HTMLInputElement>(null);
+  const [bannerError, setBannerError] = useState<string | null>(null);
+  const [iconError, setIconError] = useState<string | null>(null);
+
+  function handleSelected(
+    file: File,
+    accept: (file: File) => void,
+    setError: (msg: string | null) => void,
+  ) {
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError(`File is too large. Max ${MAX_IMAGE_LABEL}.`);
+      return;
+    }
+    setError(null);
+    accept(file);
+  }
 
   return (
     <FieldSet>
@@ -56,7 +74,7 @@ export function StepMedia({
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) onIconChange(file);
+              if (file) handleSelected(file, onIconChange, setIconError);
               event.target.value = "";
             }}
           />
@@ -111,6 +129,11 @@ export function StepMedia({
               </button>
             )}
           </div>
+          {iconError && (
+            <p role="alert" className="text-xs text-destructive">
+              {iconError}
+            </p>
+          )}
         </Field>
 
         <Field>
@@ -125,7 +148,7 @@ export function StepMedia({
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) onBannerChange(file);
+              if (file) handleSelected(file, onBannerChange, setBannerError);
               event.target.value = "";
             }}
           />
@@ -182,6 +205,11 @@ export function StepMedia({
               </span>
               <span className="text-[11px]">PNG or JPEG · up to 5MB</span>
             </button>
+          )}
+          {bannerError && (
+            <p role="alert" className="text-xs text-destructive">
+              {bannerError}
+            </p>
           )}
         </Field>
       </FieldGroup>
