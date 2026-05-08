@@ -163,7 +163,16 @@ export function DonationCard({
 
             {!hideOrganizer && (
               <div className="relative z-[2] flex items-center gap-2 border-t border-border/40 pt-3">
-                <div className="h-6 w-6 shrink-0 rounded-full bg-gradient-to-br from-primary/60 to-primary/20" />
+                <div className="size-6 shrink-0 overflow-hidden rounded-full bg-gradient-to-br from-primary/60 to-primary/20">
+                  {donation.organizer.iconUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={donation.organizer.iconUrl}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  ) : null}
+                </div>
                 <div>
                   <p className="text-xs font-medium leading-none">
                     {donation.organizer.name}

@@ -37,6 +37,7 @@ export type DonationOrganizer = {
   profileId: string;
   name: string;
   type: string;
+  iconUrl?: string | null;
 };
 
 export type ActiveDonation = {

@@ -1,9 +1,9 @@
 import "server-only";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign } from "@/db/schema";
+import { campaign, campaignBreakdown, organization } from "@/db/schema";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
@@ -13,22 +13,15 @@ function daysUntil(endDate: string): number {
   return Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 }
 
-export async function getActiveCampaignsForOrganization(
-  organizationId: string,
-  organizationName: string,
-): Promise<readonly ActiveDonation[]> {
-  const rows = await db
-    .select()
-    .from(campaign)
-    .where(
-      and(
-        eq(campaign.organizationId, organizationId),
-        eq(campaign.status, "active"),
-      ),
-    )
-    .orderBy(desc(campaign.createdAt));
+type CampaignRow = typeof campaign.$inferSelect;
 
-  return rows.map<ActiveDonation>((row) => ({
+function toActiveDonation(
+  row: CampaignRow,
+  organizerName: string,
+  organizerIconUrl: string | null,
+  breakdown: { label: string; amount: number }[] = [],
+): ActiveDonation {
+  return {
     id: row.id,
     title: row.title,
     description: row.description,
@@ -42,12 +35,87 @@ export async function getActiveCampaignsForOrganization(
     status: row.status,
     category: row.category,
     organizer: {
-      profileId: organizationId,
-      name: organizationName,
+      profileId: row.organizationId,
+      name: organizerName,
       type: "Organization",
+      iconUrl: organizerIconUrl,
     },
     updates: [],
-    breakdown: [],
+    breakdown,
     donors: [],
-  }));
+  };
+}
+
+export async function getActiveCampaignsForOrganization(
+  organizationId: string,
+  organizationName: string,
+  organizationIconUrl: string | null = null,
+): Promise<readonly ActiveDonation[]> {
+  const rows = await db
+    .select()
+    .from(campaign)
+    .where(
+      and(
+        eq(campaign.organizationId, organizationId),
+        eq(campaign.status, "active"),
+      ),
+    )
+    .orderBy(desc(campaign.createdAt));
+
+  return rows.map((row) =>
+    toActiveDonation(row, organizationName, organizationIconUrl),
+  );
+}
+
+export async function listActiveCampaigns(): Promise<
+  readonly ActiveDonation[]
+> {
+  const rows = await db
+    .select({
+      campaign: campaign,
+      organizationName: organization.name,
+      organizationIconUrl: organization.iconUrl,
+    })
+    .from(campaign)
+    .innerJoin(organization, eq(organization.id, campaign.organizationId))
+    .where(eq(campaign.status, "active"))
+    .orderBy(desc(campaign.createdAt));
+
+  return rows.map((row) =>
+    toActiveDonation(
+      row.campaign,
+      row.organizationName,
+      row.organizationIconUrl,
+    ),
+  );
+}
+
+export async function getActiveCampaignById(
+  id: string,
+): Promise<ActiveDonation | null> {
+  const [row] = await db
+    .select({
+      campaign: campaign,
+      organizationName: organization.name,
+      organizationIconUrl: organization.iconUrl,
+    })
+    .from(campaign)
+    .innerJoin(organization, eq(organization.id, campaign.organizationId))
+    .where(and(eq(campaign.id, id), eq(campaign.status, "active")))
+    .limit(1);
+
+  if (!row) return null;
+
+  const breakdownRows = await db
+    .select()
+    .from(campaignBreakdown)
+    .where(eq(campaignBreakdown.campaignId, id))
+    .orderBy(asc(campaignBreakdown.position));
+
+  return toActiveDonation(
+    row.campaign,
+    row.organizationName,
+    row.organizationIconUrl,
+    breakdownRows.map((b) => ({ label: b.label, amount: b.amount })),
+  );
 }

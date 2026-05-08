@@ -29,6 +29,7 @@ export default async function MyCampaignDetailRoute({
   const campaign = await getCampaignByIdForOrganization(id, {
     id: org.id,
     name: org.name,
+    iconUrl: org.iconUrl,
   });
 
   if (!campaign) {

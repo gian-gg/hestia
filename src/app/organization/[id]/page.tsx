@@ -21,6 +21,7 @@ export default async function OrganizationProfilePage({
   const campaigns = await getActiveCampaignsForOrganization(
     id,
     organization.name,
+    organization.iconUrl,
   );
 
   return (

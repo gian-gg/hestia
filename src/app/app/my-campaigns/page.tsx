@@ -34,6 +34,7 @@ export default async function MyCampaignsPage() {
       ? await getCampaignsForOrganization({
           id: org.id,
           name: org.name,
+          iconUrl: org.iconUrl,
         })
       : [];
 
