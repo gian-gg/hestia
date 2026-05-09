@@ -92,15 +92,26 @@ export function DonorsList({ donors, totalDonorCount }: DonorsListProps) {
                   }
                 >
                   {/* Avatar */}
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/50 to-primary/15 text-[10px] font-semibold text-primary-foreground">
-                    {donor.name === "Anonymous"
-                      ? "?"
-                      : donor.name
-                          .split(" ")
-                          .map((w) => w[0])
-                          .slice(0, 2)
-                          .join("")}
-                  </div>
+                  {donor.iconUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={donor.iconUrl}
+                      alt={donor.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-7 w-7 shrink-0 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/50 to-primary/15 text-[10px] font-semibold text-primary-foreground">
+                      {donor.name === "Anonymous"
+                        ? "?"
+                        : donor.name
+                            .split(" ")
+                            .map((w) => w[0])
+                            .slice(0, 2)
+                            .join("")}
+                    </div>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     {donor.profileId ? (

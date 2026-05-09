@@ -50,6 +50,7 @@ export type Donor = {
   amount: number;
   date: string;
   message: string;
+  iconUrl?: string | null;
 };
 
 export type DonationOrganizer = {

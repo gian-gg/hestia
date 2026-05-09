@@ -73,6 +73,7 @@ async function getDonorsForCampaign(
       message: donation.message,
       createdAt: donation.createdAt,
       userName: user.name,
+      userImage: user.image,
     })
     .from(donation)
     .leftJoin(user, eq(user.id, donation.userId))
@@ -86,6 +87,7 @@ async function getDonorsForCampaign(
     amount: row.amount,
     date: row.createdAt.toISOString(),
     message: row.message ?? "",
+    iconUrl: row.userImage,
   }));
 }
 
