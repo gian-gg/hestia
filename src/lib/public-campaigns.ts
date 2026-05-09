@@ -35,7 +35,7 @@ type CampaignAggregate = {
 
 const ZERO_AGGREGATE: CampaignAggregate = { raisedAmount: 0, donorCount: 0 };
 
-async function getAggregatesByCampaign(
+export async function getAggregatesByCampaign(
   campaignIds: readonly string[],
 ): Promise<Map<string, CampaignAggregate>> {
   if (campaignIds.length === 0) {
@@ -60,7 +60,7 @@ async function getAggregatesByCampaign(
   );
 }
 
-async function getDonorsForCampaign(
+export async function getDonorsForCampaign(
   campaignId: string,
   limit = 50,
 ): Promise<Donor[]> {

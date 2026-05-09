@@ -117,6 +117,8 @@ export async function submitDonation(
     if (result.success) {
       revalidatePath("/campaigns");
       revalidatePath(`/campaigns/${input.campaignId}`);
+      revalidatePath("/app/my-campaigns");
+      revalidatePath(`/app/my-campaigns/${input.campaignId}`);
     }
 
     return result;

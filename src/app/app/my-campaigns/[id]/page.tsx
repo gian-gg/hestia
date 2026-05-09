@@ -7,6 +7,8 @@ import { getCampaignAnalytics } from "@/lib/campaigns";
 import { getCampaignByIdForOrganization } from "@/lib/my-campaigns-query";
 import { getOrganizationForUser } from "@/lib/organizations";
 
+export const dynamic = "force-dynamic";
+
 type MyCampaignDetailRouteProps = {
   params: Promise<{ id: string }>;
 };
