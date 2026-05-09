@@ -27,7 +27,11 @@ export type CampaignMilestoneType =
   | "started"
   | "verified"
   | "completed"
-  | "edited";
+  | "edited"
+  | "goal-25"
+  | "goal-50"
+  | "goal-75"
+  | "goal-100";
 
 export type CampaignMilestone = {
   id: string;

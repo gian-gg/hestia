@@ -148,6 +148,10 @@ export const campaignMilestoneType = pgEnum("campaign_milestone_type", [
   "verified",
   "completed",
   "edited",
+  "goal-25",
+  "goal-50",
+  "goal-75",
+  "goal-100",
 ]);
 
 export const campaignTimeline = pgTable(

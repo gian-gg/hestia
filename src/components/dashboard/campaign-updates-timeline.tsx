@@ -28,6 +28,10 @@ const MILESTONE_LABEL: Record<CampaignMilestoneType, string> = {
   verified: "Verified by Hestia",
   completed: "Campaign completed",
   edited: "Campaign details updated",
+  "goal-25": "25% of goal raised",
+  "goal-50": "Halfway to the goal",
+  "goal-75": "75% of goal raised",
+  "goal-100": "Goal reached",
 };
 
 function formatTimelineDate(date: string): string {

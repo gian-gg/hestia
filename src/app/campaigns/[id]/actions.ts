@@ -1,12 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign } from "@/db/schema";
+import { campaign, donation } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { createDonation } from "@/lib/donations";
+import { recordCampaignMilestone } from "@/lib/campaign-milestones";
+import { getCrossedGoalMilestones } from "@/lib/donations";
 import type { DonationPaymentMode } from "@/types/donation-flow";
 
 const ALLOWED_PAYMENT_MODES: readonly DonationPaymentMode[] = [
@@ -56,29 +57,62 @@ export async function submitDonation(
     return { success: false, error: "Guest donations require a name." };
   }
 
-  const [row] = await db
-    .select({ id: campaign.id })
-    .from(campaign)
-    .where(
-      and(eq(campaign.id, input.campaignId), eq(campaign.status, "active")),
-    )
-    .limit(1);
-
-  if (!row) {
-    return { success: false, error: "Campaign is not accepting donations." };
-  }
-
   try {
-    const { id } = await createDonation({
-      campaignId: input.campaignId,
-      userId,
-      guestName: userId ? null : trimmedGuestName,
-      amount: input.amount,
-      paymentMode: input.paymentMode,
-      message: trimmedMessage.length > 0 ? trimmedMessage : null,
+    const result = await db.transaction(async (tx) => {
+      const [campaignRow] = await tx
+        .select({
+          id: campaign.id,
+          targetAmount: campaign.targetAmount,
+        })
+        .from(campaign)
+        .where(
+          and(eq(campaign.id, input.campaignId), eq(campaign.status, "active")),
+        )
+        .limit(1);
+
+      if (!campaignRow) {
+        return {
+          success: false as const,
+          error: "Campaign is not accepting donations.",
+        };
+      }
+
+      const [priorRow] = await tx
+        .select({
+          total: sql<number>`coalesce(sum(${donation.amount}), 0)::int`,
+        })
+        .from(donation)
+        .where(eq(donation.campaignId, input.campaignId));
+
+      const prevRaised = priorRow?.total ?? 0;
+
+      const [inserted] = await tx
+        .insert(donation)
+        .values({
+          campaignId: input.campaignId,
+          userId,
+          guestName: userId ? null : trimmedGuestName,
+          amount: input.amount,
+          paymentMode: input.paymentMode,
+          message: trimmedMessage.length > 0 ? trimmedMessage : null,
+        })
+        .returning({ id: donation.id });
+
+      const newRaised = prevRaised + input.amount;
+      const crossed = getCrossedGoalMilestones(
+        prevRaised,
+        newRaised,
+        campaignRow.targetAmount,
+      );
+
+      for (const type of crossed) {
+        await recordCampaignMilestone(input.campaignId, type, tx);
+      }
+
+      return { success: true as const, id: inserted.id };
     });
 
-    return { success: true, id };
+    return result;
   } catch {
     return { success: false, error: "Could not save donation. Try again." };
   }

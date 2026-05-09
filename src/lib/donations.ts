@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/db";
 import { donation, donationPaymentMode } from "@/db/schema";
+import type { CampaignMilestoneType } from "@/lib/campaign-milestones";
 
 export type DonationPaymentMode =
   (typeof donationPaymentMode.enumValues)[number];
@@ -31,4 +32,26 @@ export async function createDonation(
     .returning({ id: donation.id });
 
   return row;
+}
+
+const GOAL_THRESHOLDS = [
+  { ratio: 0.25, type: "goal-25" },
+  { ratio: 0.5, type: "goal-50" },
+  { ratio: 0.75, type: "goal-75" },
+  { ratio: 1, type: "goal-100" },
+] as const satisfies readonly { ratio: number; type: CampaignMilestoneType }[];
+
+export function getCrossedGoalMilestones(
+  prevRaised: number,
+  newRaised: number,
+  targetAmount: number,
+): readonly CampaignMilestoneType[] {
+  if (targetAmount <= 0) {
+    return [];
+  }
+
+  return GOAL_THRESHOLDS.filter(({ ratio }) => {
+    const cutoff = ratio * targetAmount;
+    return prevRaised < cutoff && newRaised >= cutoff;
+  }).map((entry) => entry.type);
 }
