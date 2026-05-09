@@ -17,6 +17,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
 import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
+import { EditCampaignDialog } from "@/components/dashboard/edit-campaign-dialog";
 import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overview-tab";
 import { PostUpdateDialog } from "@/components/dashboard/post-update-dialog";
 import { Badge } from "@/components/ui/badge";
@@ -79,10 +80,6 @@ const STATUS_STYLES: Record<
   },
 };
 
-const ACTION_MESSAGES: Record<"edit", string> = {
-  edit: "Editing flow is staged here — fields are still fixture-backed.",
-};
-
 function formatCurrency(value: number): string {
   return `₱${value.toLocaleString()}`;
 }
@@ -96,6 +93,7 @@ export function MyCampaignDetailPage({
   const [activeTab, setActiveTab] = useState<CampaignDetailTab>("overview");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
 
   const handleMarkComplete = async (): Promise<void> => {
@@ -334,7 +332,10 @@ export function MyCampaignDetailPage({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="rounded-none">
                   <DropdownMenuItem
-                    onSelect={() => setFeedback(ACTION_MESSAGES.edit)}
+                    onSelect={(event) => {
+                      event.preventDefault();
+                      setIsEditOpen(true);
+                    }}
                   >
                     <HugeiconsIcon icon={Edit02Icon} size={14} />
                     Edit campaign
@@ -614,6 +615,15 @@ export function MyCampaignDetailPage({
         open={isComposerOpen}
         onOpenChange={setIsComposerOpen}
         onSubmitted={() => setFeedback("Update posted to the campaign.")}
+      />
+
+      <EditCampaignDialog
+        campaign={campaign}
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        onSubmitted={() =>
+          setFeedback("Campaign updated (persistence coming soon).")
+        }
       />
     </section>
   );
