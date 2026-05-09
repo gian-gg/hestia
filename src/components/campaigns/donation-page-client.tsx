@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import confetti from "canvas-confetti";
 
 import { authClient } from "@/lib/auth-client";
 import { DonationFlowDialog } from "@/components/campaigns/flow/donation-flow-dialog";
@@ -66,6 +67,42 @@ function generateReceiptId(): string {
     .toUpperCase();
 
   return `HST-${hex}`;
+}
+
+function fireConfetti(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const colors = ["#FF8C42", "#FF3E3E", "#FF6B9D", "#10B981", "#FACC15"];
+  const defaults = { colors, ticks: 200, scalar: 1, zIndex: 100 };
+
+  confetti({
+    ...defaults,
+    particleCount: 90,
+    spread: 70,
+    startVelocity: 45,
+    origin: { x: 0.5, y: 0.6 },
+  });
+
+  window.setTimeout(() => {
+    confetti({
+      ...defaults,
+      particleCount: 60,
+      angle: 60,
+      spread: 55,
+      startVelocity: 50,
+      origin: { x: 0, y: 0.7 },
+    });
+    confetti({
+      ...defaults,
+      particleCount: 60,
+      angle: 120,
+      spread: 55,
+      startVelocity: 50,
+      origin: { x: 1, y: 0.7 },
+    });
+  }, 180);
 }
 
 function buildInitialDraft(): DonationFlowDraft {
@@ -145,6 +182,10 @@ export function DonationPageClient({
     setIsDonationDialogOpen(false);
     setIsSuccessDialogOpen(true);
     resetFlow();
+
+    if (!shouldReduceMotion) {
+      fireConfetti();
+    }
   }
 
   function updateDraft(patch: Partial<DonationFlowDraft>): void {
