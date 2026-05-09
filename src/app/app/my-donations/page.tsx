@@ -1,10 +1,29 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+
 import { DonationHistory } from "@/components/dashboard/donation-history";
 import { MyDonationsOverview } from "@/components/dashboard/my-donations-overview";
-import { MY_DONATIONS } from "@/constants/dashboard";
+import { auth } from "@/lib/auth";
 import { getMyDonationsAnalytics } from "@/lib/my-donations";
+import { listDonationsForUser } from "@/lib/my-donations-server";
+import { getActiveCampaignsByIds } from "@/lib/public-campaigns";
 
-export default function MyDonationsPage() {
-  const analytics = getMyDonationsAnalytics(MY_DONATIONS);
+export const dynamic = "force-dynamic";
+
+export default async function MyDonationsPage() {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    redirect("/get-started");
+  }
+
+  const donations = await listDonationsForUser(session.user.id);
+  const uniqueCampaignIds = Array.from(
+    new Set(donations.map((donation) => donation.campaignId)),
+  );
+  const campaignsMap = await getActiveCampaignsByIds(uniqueCampaignIds);
+  const campaigns = Array.from(campaignsMap.values());
+  const analytics = getMyDonationsAnalytics(donations, campaignsMap);
 
   return (
     <section className="relative overflow-hidden">
@@ -14,7 +33,7 @@ export default function MyDonationsPage() {
         </div>
 
         <div className="mt-8">
-          <DonationHistory donations={MY_DONATIONS} />
+          <DonationHistory donations={donations} campaigns={campaigns} />
         </div>
       </div>
     </section>

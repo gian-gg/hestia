@@ -16,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  ACTIVE_DONATIONS,
   type ActiveDonation,
   type DonationStatus,
 } from "@/constants/campaigns";
@@ -28,6 +27,7 @@ import {
 
 type DonationHistoryProps = {
   donations: readonly MyDonationHistoryItem[];
+  campaigns: readonly ActiveDonation[];
 };
 
 type DonationHistorySortKey = "newest" | "oldest" | "amountHigh" | "amountLow";
@@ -85,14 +85,15 @@ const SORT_OPTIONS: readonly {
   { label: "Amount Low to High", value: "amountLow" },
 ] as const;
 
-function getCampaignLookup(): ReadonlyMap<string, ActiveDonation> {
-  return new Map(
-    ACTIVE_DONATIONS.map((campaign) => [campaign.id, campaign] as const),
+export function DonationHistory({
+  donations,
+  campaigns,
+}: DonationHistoryProps) {
+  const campaignLookup = useMemo(
+    () =>
+      new Map(campaigns.map((campaign) => [campaign.id, campaign] as const)),
+    [campaigns],
   );
-}
-
-export function DonationHistory({ donations }: DonationHistoryProps) {
-  const campaignLookup = getCampaignLookup();
   const [searchQuery, setSearchQuery] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");

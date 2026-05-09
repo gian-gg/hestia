@@ -1,11 +1,6 @@
 import type { MyDonationHistoryItem } from "@/constants/dashboard";
-import { MY_DONATIONS } from "@/constants/dashboard";
-import { ACTIVE_DONATIONS, type ActiveDonation } from "@/constants/campaigns";
-import {
-  formatCompactIdentifier,
-  getCampaignWeb3Preview,
-  getWalletDonationPreview,
-} from "@/constants/web3-preview";
+import type { ActiveDonation } from "@/constants/campaigns";
+import { formatCompactIdentifier } from "@/constants/web3-preview";
 import type { MyDonationsAnalytics } from "@/types/my-donations";
 import {
   DONATION_PAYMENT_MODE_LABELS,
@@ -26,16 +21,15 @@ export type ResolvedMyDonationDetail = {
   walletPreview?: WalletDonationPreview;
 };
 
-function toUtcDate(date: string): Date {
-  return new Date(`${date}T00:00:00Z`);
-}
-
 export function formatDonationHistoryDate(date: string): string {
+  const parsed = date.includes("T")
+    ? new Date(date)
+    : new Date(`${date}T00:00:00Z`);
   return new Intl.DateTimeFormat("en-PH", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(toUtcDate(date));
+  }).format(parsed);
 }
 
 export function getDonationPaymentModeLabel(
@@ -50,52 +44,13 @@ export function getDonationPaymentRailLabel(
   return paymentMode === "wallet" ? "Onchain Receipt" : "Standard Checkout";
 }
 
-export function getMyDonationById(
-  id: string,
-): MyDonationHistoryItem | undefined {
-  return MY_DONATIONS.find((donation) => donation.id === id);
-}
-
-export function getCampaignForMyDonation(
-  donation: MyDonationHistoryItem,
-): ActiveDonation | undefined {
-  return ACTIVE_DONATIONS.find(
-    (campaign) => campaign.id === donation.campaignId,
-  );
-}
-
-export function resolveMyDonationDetail(
-  id: string,
-): ResolvedMyDonationDetail | undefined {
-  const donation = getMyDonationById(id);
-
-  if (!donation) {
-    return undefined;
-  }
-
-  const campaign = getCampaignForMyDonation(donation);
-
-  if (!campaign) {
-    return undefined;
-  }
-
-  return {
-    donation,
-    campaign,
-    formattedDonatedAt: formatDonationHistoryDate(donation.donatedAt),
-    paymentModeLabel: getDonationPaymentModeLabel(donation.paymentMode),
-    paymentRailLabel: getDonationPaymentRailLabel(donation.paymentMode),
-    campaignWeb3Preview: getCampaignWeb3Preview(campaign.id),
-    walletPreview: getWalletDonationPreview(donation.id),
-  };
-}
-
 export function formatCompactWalletReference(value: string): string {
   return formatCompactIdentifier(value);
 }
 
 export function getMyDonationsAnalytics(
   donations: readonly MyDonationHistoryItem[],
+  campaignsById?: ReadonlyMap<string, ActiveDonation>,
 ): MyDonationsAnalytics {
   if (donations.length === 0) {
     return {
@@ -121,20 +76,19 @@ export function getMyDonationsAnalytics(
       donation.donatedAt > latest ? donation.donatedAt : latest,
     donations[0]?.donatedAt ?? null,
   );
-  const supportedCampaigns = new Map<string, ActiveDonation>();
 
-  donations.forEach((donation) => {
-    const campaign = getCampaignForMyDonation(donation);
-
-    if (campaign) {
-      supportedCampaigns.set(campaign.id, campaign);
-    }
-  });
+  const campaignsSupported = campaignsById
+    ? new Set(
+        donations
+          .map((d) => d.campaignId)
+          .filter((id) => campaignsById.has(id)),
+      ).size
+    : new Set(donations.map((d) => d.campaignId)).size;
 
   return {
     totalDonated,
     donationCount: donations.length,
-    campaignsSupported: supportedCampaigns.size,
+    campaignsSupported,
     averageDonation: Math.round(totalDonated / donations.length),
     largestDonation,
     latestDonationDate,

@@ -353,11 +353,7 @@ export function MyDonationDetailPage({
             },
             {
               label: walletPreview ? "Tx Status" : "Updates",
-              value: walletPreview
-                ? walletPreview.chainStatus
-                : donation.notificationEnabled
-                  ? "Enabled"
-                  : "Off",
+              value: walletPreview ? walletPreview.chainStatus : "Enabled",
             },
             {
               label: walletPreview ? "Network" : "Latest Activity",

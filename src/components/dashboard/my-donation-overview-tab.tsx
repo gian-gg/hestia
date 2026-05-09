@@ -61,9 +61,7 @@ export function MyDonationOverviewTab({
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground">Campaign Updates</span>
-              <span className="font-medium">
-                {donation.notificationEnabled ? "Enabled" : "Off"}
-              </span>
+              <span className="font-medium">Enabled</span>
             </div>
           </div>
         </div>
