@@ -20,11 +20,13 @@ import { MotionPage } from "@/components/motion/primitives";
 import { Navbar } from "@/components/shared/navbar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PublicDonationActivity } from "@/components/users/public-donation-activity";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 
 import type { Organization } from "@/lib/organizations";
 import type { PublicUser } from "@/lib/users";
+import type { PublicDonationActivity as PublicDonationActivityItem } from "@/types/user-profile";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
@@ -43,9 +45,14 @@ function formatJoined(date: Date): string {
 type PublicUserPageProps = {
   user: PublicUser;
   organization: Organization | null;
+  donations: readonly PublicDonationActivityItem[];
 };
 
-export function PublicUserPage({ user, organization }: PublicUserPageProps) {
+export function PublicUserPage({
+  user,
+  organization,
+  donations,
+}: PublicUserPageProps) {
   const [copied, setCopied] = useState(false);
 
   const showOrgLink =
@@ -257,21 +264,29 @@ export function PublicUserPage({ user, organization }: PublicUserPageProps) {
               </h2>
             </div>
 
-            <Card className="flex flex-col items-center gap-3 p-10 text-center">
-              <div
-                aria-hidden
-                className="flex size-10 items-center justify-center border border-border/60 bg-background/60 text-muted-foreground"
-              >
-                <HugeiconsIcon icon={CharityIcon} size={20} strokeWidth={1.6} />
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm font-semibold">No donations yet</p>
-                <p className="max-w-md text-xs text-muted-foreground">
-                  Donations made by {user.name} will appear here once the
-                  donation system is live.
-                </p>
-              </div>
-            </Card>
+            {donations.length === 0 ? (
+              <Card className="flex flex-col items-center gap-3 p-10 text-center">
+                <div
+                  aria-hidden
+                  className="flex size-10 items-center justify-center border border-border/60 bg-background/60 text-muted-foreground"
+                >
+                  <HugeiconsIcon
+                    icon={CharityIcon}
+                    size={20}
+                    strokeWidth={1.6}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold">No donations yet</p>
+                  <p className="max-w-md text-xs text-muted-foreground">
+                    Donations made by {user.name} will appear here as soon as
+                    they happen.
+                  </p>
+                </div>
+              </Card>
+            ) : (
+              <PublicDonationActivity donations={donations} />
+            )}
           </div>
 
           {/* Tiny back link */}
