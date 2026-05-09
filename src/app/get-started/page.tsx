@@ -65,7 +65,7 @@ export default async function GetStartedPage() {
 
         {/* Right — Auth card */}
         <div className="flex flex-1 items-center justify-center px-4 py-16 sm:px-10 lg:max-w-xl">
-          <AuthCard />
+          <AuthCard showDemoButton={Boolean(process.env.DEMO_USER_ID)} />
         </div>
 
         {/* Mobile: background image shown as a subtle header strip */}

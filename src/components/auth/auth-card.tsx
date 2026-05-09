@@ -9,8 +9,13 @@ import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced
 import { GoogleLogo } from "@/components/auth/google-logo";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import { signInAsDemo } from "@/app/get-started/actions";
 
-export function AuthCard() {
+interface AuthCardProps {
+  showDemoButton?: boolean;
+}
+
+export function AuthCard({ showDemoButton = false }: AuthCardProps) {
   const isReduced = usePrefersReducedMotion();
   const [isPending, setIsPending] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -147,14 +152,26 @@ export function AuthCard() {
           <span className="h-px flex-1 bg-border/50" />
         </div>
 
-        {/* Explore link */}
-        <Button
-          asChild
-          variant="ghost"
-          className="mt-4 text-xs text-muted-foreground hover:text-foreground"
-        >
-          <Link href="/campaigns">Browse Active Campaigns →</Link>
-        </Button>
+        {/* Demo sign-in or browse link */}
+        {showDemoButton ? (
+          <form action={signInAsDemo} className="mt-4 w-full">
+            <Button
+              type="submit"
+              variant="ghost"
+              className="w-full text-xs text-muted-foreground hover:text-foreground"
+            >
+              Sign in as Demo User →
+            </Button>
+          </form>
+        ) : (
+          <Button
+            asChild
+            variant="ghost"
+            className="mt-4 text-xs text-muted-foreground hover:text-foreground"
+          >
+            <Link href="/campaigns">Browse Active Campaigns →</Link>
+          </Button>
+        )}
 
         {/* Footer note */}
         <p className="mt-14 max-w-xs text-center text-[10px] leading-relaxed text-muted-foreground/50">
