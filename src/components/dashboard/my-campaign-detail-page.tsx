@@ -39,7 +39,7 @@ type MyCampaignDetailPageProps = {
   analytics: CampaignAnalytics;
 };
 
-type CampaignDetailTab = "overview" | "activity" | "donors" | "transparency";
+type CampaignDetailTab = "overview" | "activity" | "transparency";
 
 const STATUS_STYLES: Record<
   ActiveDonation["status"],
@@ -101,7 +101,6 @@ export function MyCampaignDetailPage({
   }[] = [
     { id: "overview", label: "Overview", count: null },
     { id: "activity", label: "Activity", count: null },
-    { id: "donors", label: "Donors", count: null },
     { id: "transparency", label: "Transparency", count: null },
   ] as const;
 
@@ -481,14 +480,77 @@ export function MyCampaignDetailPage({
             )}
 
             {activeTab === "activity" && (
-              <CampaignUpdatesTimeline updates={campaign.updates} />
-            )}
+              <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+                <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary/80">
+                        Updates
+                      </p>
+                      <h3 className="mt-1 text-lg font-semibold tracking-[-0.02em]">
+                        From {campaign.organizer.name}
+                      </h3>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {campaign.updates.length} post
+                      {campaign.updates.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
 
-            {activeTab === "donors" && (
-              <DonorsList
-                donors={campaign.donors}
-                totalDonorCount={campaign.donorCount}
-              />
+                  {campaign.updates.length === 0 ? (
+                    <div className="mt-6 flex flex-col items-center justify-center border border-dashed border-border/60 px-6 py-12 text-center">
+                      <div
+                        aria-hidden
+                        className="mb-4 flex h-14 w-14 items-center justify-center border border-border/60 bg-background/60 text-muted-foreground/60"
+                      >
+                        <HugeiconsIcon
+                          icon={PencilEdit02Icon}
+                          size={26}
+                          strokeWidth={1.4}
+                        />
+                      </div>
+                      <p className="text-sm font-medium text-muted-foreground">
+                        No updates yet
+                      </p>
+                      <p className="mt-1 max-w-xs text-xs text-muted-foreground/60">
+                        Post an update to keep donors in the loop on milestones
+                        and proof of spend.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="mt-5 space-y-4">
+                      {campaign.updates.map((update, index) => (
+                        <article
+                          key={`${update.date}-${index}`}
+                          className="border border-border/60 bg-background/60 p-4"
+                        >
+                          <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                            {formatCampaignDate(update.date)}
+                            <span className="mx-1.5 text-muted-foreground/40">
+                              ·
+                            </span>
+                            {campaign.organizer.name}
+                          </p>
+                          <p className="mt-2 text-xs leading-relaxed text-foreground/85">
+                            {update.text}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-6">
+                  <CampaignUpdatesTimeline
+                    updates={campaign.updates}
+                    createdAt={campaign.createdAt}
+                  />
+                  <DonorsList
+                    donors={campaign.donors}
+                    totalDonorCount={campaign.donorCount}
+                  />
+                </div>
+              </div>
             )}
 
             {activeTab === "transparency" && (

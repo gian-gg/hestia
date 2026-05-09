@@ -9,6 +9,13 @@ import type { DonationUpdate } from "@/constants/campaigns";
 
 type CampaignUpdatesTimelineProps = {
   updates: readonly DonationUpdate[];
+  createdAt?: string;
+};
+
+type TimelineEntry = {
+  date: string;
+  text: string;
+  isOrigin?: boolean;
 };
 
 function formatTimelineDate(date: string): string {
@@ -21,8 +28,16 @@ function formatTimelineDate(date: string): string {
 
 export function CampaignUpdatesTimeline({
   updates,
+  createdAt,
 }: CampaignUpdatesTimelineProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
+
+  const entries: readonly TimelineEntry[] = createdAt
+    ? [
+        ...updates.map((update) => ({ date: update.date, text: update.text })),
+        { date: createdAt, text: "Campaign started", isOrigin: true },
+      ]
+    : updates.map((update) => ({ date: update.date, text: update.text }));
 
   return (
     <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
@@ -40,7 +55,7 @@ export function CampaignUpdatesTimeline({
         </span>
       </div>
 
-      {updates.length === 0 ? (
+      {entries.length === 0 ? (
         <div className="mt-6 flex flex-col items-center justify-center border border-dashed border-border/60 px-6 py-12 text-center">
           <div
             aria-hidden
@@ -63,9 +78,9 @@ export function CampaignUpdatesTimeline({
             className="absolute bottom-1 left-[5px] top-1 w-px bg-border/70"
           />
 
-          {updates.map((update, index) => (
+          {entries.map((entry, index) => (
             <motion.div
-              key={`${update.date}-${update.text}`}
+              key={`${entry.date}-${entry.text}-${index}`}
               className="relative flex gap-3 pb-5 last:pb-0"
               initial={
                 shouldReduceMotion
@@ -88,17 +103,24 @@ export function CampaignUpdatesTimeline({
                   className={`h-[7px] w-[7px] rounded-full ${
                     index === 0
                       ? "bg-primary ring-2 ring-primary/20"
-                      : "bg-border"
+                      : entry.isOrigin
+                        ? "bg-muted-foreground/60 ring-1 ring-border"
+                        : "bg-border"
                   }`}
                 />
               </div>
 
               <div>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  {formatTimelineDate(update.date)}
+                  {formatTimelineDate(entry.date)}
+                  {entry.isOrigin ? (
+                    <span className="ml-2 text-muted-foreground/60">
+                      · Origin
+                    </span>
+                  ) : null}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-foreground/86">
-                  {update.text}
+                  {entry.text}
                 </p>
               </div>
             </motion.div>
