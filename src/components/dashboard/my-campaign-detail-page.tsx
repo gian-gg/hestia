@@ -520,21 +520,43 @@ export function MyCampaignDetailPage({
                     </div>
                   ) : (
                     <div className="mt-5 space-y-4">
-                      {campaign.updates.map((update, index) => (
+                      {campaign.updates.map((update) => (
                         <article
-                          key={`${update.date}-${index}`}
+                          key={update.id}
                           className="border border-border/60 bg-background/60 p-4"
                         >
                           <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                            {formatCampaignDate(update.date)}
+                            {formatCampaignDate(update.createdAt)}
                             <span className="mx-1.5 text-muted-foreground/40">
                               ·
                             </span>
                             {campaign.organizer.name}
                           </p>
-                          <p className="mt-2 text-xs leading-relaxed text-foreground/85">
-                            {update.text}
-                          </p>
+                          <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground">
+                            {update.title}
+                          </h3>
+                          {update.body ? (
+                            <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-foreground/85">
+                              {update.body}
+                            </p>
+                          ) : null}
+                          {update.mediaUrls.length > 0 ? (
+                            <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                              {update.mediaUrls.map((url, i) => (
+                                <div
+                                  key={url}
+                                  className="relative aspect-square overflow-hidden border border-border/60 bg-background/60"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={url}
+                                    alt={`${update.title} attachment ${String(i + 1)}`}
+                                    className="h-full w-full object-cover"
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          ) : null}
                         </article>
                       ))}
                     </div>
@@ -562,12 +584,11 @@ export function MyCampaignDetailPage({
       </div>
 
       <PostUpdateDialog
+        campaignId={campaign.id}
         organizerName={campaign.organizer.name}
         open={isComposerOpen}
         onOpenChange={setIsComposerOpen}
-        onSubmitted={() =>
-          setFeedback("Update saved (persistence coming soon).")
-        }
+        onSubmitted={() => setFeedback("Update posted to the campaign.")}
       />
     </section>
   );

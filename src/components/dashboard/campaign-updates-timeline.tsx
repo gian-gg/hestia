@@ -19,11 +19,14 @@ type TimelineEntry = {
 };
 
 function formatTimelineDate(date: string): string {
+  const parsed = date.includes("T")
+    ? new Date(date)
+    : new Date(`${date}T00:00:00Z`);
   return new Intl.DateTimeFormat("en-PH", {
     month: "short",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(parsed);
 }
 
 export function CampaignUpdatesTimeline({
@@ -34,10 +37,13 @@ export function CampaignUpdatesTimeline({
 
   const entries: readonly TimelineEntry[] = createdAt
     ? [
-        ...updates.map((update) => ({ date: update.date, text: update.text })),
+        ...updates.map((update) => ({
+          date: update.createdAt,
+          text: update.title,
+        })),
         { date: createdAt, text: "Campaign started", isOrigin: true },
       ]
-    : updates.map((update) => ({ date: update.date, text: update.text }));
+    : updates.map((update) => ({ date: update.createdAt, text: update.title }));
 
   return (
     <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">

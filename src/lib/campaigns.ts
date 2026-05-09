@@ -19,13 +19,13 @@ export type CampaignAnalytics = {
 };
 
 function toUtcDate(date: string): Date {
-  return new Date(`${date}T00:00:00Z`);
+  return date.includes("T") ? new Date(date) : new Date(`${date}T00:00:00Z`);
 }
 
 function getLatestActivityDate(campaign: ActiveDonation): string {
   const activityDates = [
     campaign.createdAt,
-    ...campaign.updates.map((update) => update.date),
+    ...campaign.updates.map((update) => update.createdAt),
     ...campaign.donors.map((donor) => donor.date),
   ];
 

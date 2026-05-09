@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Cancel01Icon,
@@ -31,12 +32,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { postCampaignUpdate } from "@/app/app/my-campaigns/[id]/actions";
 
 const TITLE_MAX = 120;
 const BODY_MAX = 4000;
 const MAX_IMAGES = 4;
 
 type PostUpdateDialogProps = {
+  campaignId: string;
   organizerName: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -44,11 +47,13 @@ type PostUpdateDialogProps = {
 };
 
 export function PostUpdateDialog({
+  campaignId,
   organizerName,
   open,
   onOpenChange,
   onSubmitted,
 }: PostUpdateDialogProps) {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -136,8 +141,14 @@ export function PostUpdateDialog({
     setError(null);
 
     try {
-      // Stub: persistence wires in here later.
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      const fd = new FormData();
+      fd.set("title", trimmedTitle);
+      fd.set("body", trimmedBody);
+      for (const file of files) {
+        fd.append("media", file);
+      }
+      await postCampaignUpdate(campaignId, fd);
+      router.refresh();
       onSubmitted?.();
       onOpenChange(false);
       resetState();

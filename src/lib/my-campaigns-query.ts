@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign, campaignBreakdown } from "@/db/schema";
+import { campaign, campaignBreakdown, campaignUpdate } from "@/db/schema";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
@@ -76,6 +76,12 @@ export async function getCampaignByIdForOrganization(
     .where(eq(campaignBreakdown.campaignId, row.id))
     .orderBy(asc(campaignBreakdown.position));
 
+  const updateRows = await db
+    .select()
+    .from(campaignUpdate)
+    .where(eq(campaignUpdate.campaignId, row.id))
+    .orderBy(desc(campaignUpdate.createdAt));
+
   return {
     id: row.id,
     title: row.title,
@@ -97,7 +103,13 @@ export async function getCampaignByIdForOrganization(
     },
     iconUrl: row.iconUrl,
     bannerUrl: row.bannerUrl,
-    updates: [],
+    updates: updateRows.map((u) => ({
+      id: u.id,
+      title: u.title,
+      body: u.body,
+      mediaUrls: u.mediaUrls,
+      createdAt: u.createdAt.toISOString(),
+    })),
     breakdown: breakdownRows.map((b) => ({
       label: b.label,
       amount: b.amount,

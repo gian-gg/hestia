@@ -43,7 +43,7 @@ function createPseudoHash(input: string): string {
 function createTransparencyEvents(
   donation: ActiveDonation,
 ): ReadonlyArray<DonationTransparencyEvent> {
-  const latestUpdateDate = donation.updates[0]?.date ?? donation.createdAt;
+  const latestUpdateDate = donation.updates[0]?.createdAt ?? donation.createdAt;
   const latestDonationDate = donation.donors[0]?.date ?? latestUpdateDate;
 
   const baseEvents: readonly DonationTransparencyEvent[] = [
@@ -95,7 +95,7 @@ function createTransparencyEvents(
 export function getDonationTransparency(
   donation: ActiveDonation,
 ): DonationTransparency {
-  const lastAnchoredAt = donation.updates[0]?.date ?? donation.createdAt;
+  const lastAnchoredAt = donation.updates[0]?.createdAt ?? donation.createdAt;
   const batchId = `HST-${donation.createdAt.replaceAll("-", "")}-${donation.id
     .slice(-3)
     .toUpperCase()}`;

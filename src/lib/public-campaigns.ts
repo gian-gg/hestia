@@ -3,8 +3,13 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign, campaignBreakdown, organization } from "@/db/schema";
-import type { ActiveDonation } from "@/constants/campaigns";
+import {
+  campaign,
+  campaignBreakdown,
+  campaignUpdate,
+  organization,
+} from "@/db/schema";
+import type { ActiveDonation, DonationUpdate } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
   const end = new Date(endDate);
@@ -20,6 +25,7 @@ function toActiveDonation(
   organizerName: string,
   organizerIconUrl: string | null,
   breakdown: { label: string; amount: number }[] = [],
+  updates: DonationUpdate[] = [],
 ): ActiveDonation {
   return {
     id: row.id,
@@ -40,7 +46,7 @@ function toActiveDonation(
       type: "Organization",
       iconUrl: organizerIconUrl,
     },
-    updates: [],
+    updates,
     breakdown,
     donors: [],
     iconUrl: row.iconUrl,
@@ -114,10 +120,23 @@ export async function getActiveCampaignById(
     .where(eq(campaignBreakdown.campaignId, id))
     .orderBy(asc(campaignBreakdown.position));
 
+  const updateRows = await db
+    .select()
+    .from(campaignUpdate)
+    .where(eq(campaignUpdate.campaignId, id))
+    .orderBy(desc(campaignUpdate.createdAt));
+
   return toActiveDonation(
     row.campaign,
     row.organizationName,
     row.organizationIconUrl,
     breakdownRows.map((b) => ({ label: b.label, amount: b.amount })),
+    updateRows.map((u) => ({
+      id: u.id,
+      title: u.title,
+      body: u.body,
+      mediaUrls: u.mediaUrls,
+      createdAt: u.createdAt.toISOString(),
+    })),
   );
 }

@@ -16,8 +16,11 @@ export type DonationCategory =
   | "Infrastructure";
 
 export type DonationUpdate = {
-  date: string;
-  text: string;
+  id: string;
+  title: string;
+  body: string;
+  mediaUrls: readonly string[];
+  createdAt: string;
 };
 
 export type DonationBreakdown = {
@@ -93,20 +96,34 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-28",
-        text: "85% of school kits have been assembled and are ready for distribution.",
+        id: "2026-02-28",
+        title:
+          "85% of school kits have been assembled and are ready for distribution.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-28",
       },
       {
-        date: "2026-02-22",
-        text: "Bulk purchase of notebooks and bags completed at partner suppliers.",
+        id: "2026-02-22",
+        title:
+          "Bulk purchase of notebooks and bags completed at partner suppliers.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-22",
       },
       {
-        date: "2026-02-14",
-        text: "Student roster finalized with local school administrators.",
+        id: "2026-02-14",
+        title: "Student roster finalized with local school administrators.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-14",
       },
       {
-        date: "2026-02-10",
-        text: "Campaign launched — target: 120 student kits.",
+        id: "2026-02-10",
+        title: "Campaign launched — target: 120 student kits.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-10",
       },
     ],
     breakdown: [
@@ -186,20 +203,33 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-28",
-        text: "Third mobile medical team deployed to Sitio Panaon.",
+        id: "2026-02-28",
+        title: "Third mobile medical team deployed to Sitio Panaon.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-28",
       },
       {
-        date: "2026-02-27",
-        text: "200 first-aid kits distributed across 3 evacuation centers.",
+        id: "2026-02-27",
+        title: "200 first-aid kits distributed across 3 evacuation centers.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-27",
       },
       {
-        date: "2026-02-26",
-        text: "Initial medical supply shipment arrived in Tacloban staging area.",
+        id: "2026-02-26",
+        title:
+          "Initial medical supply shipment arrived in Tacloban staging area.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-26",
       },
       {
-        date: "2026-02-25",
-        text: "Emergency campaign launched after Category 4 typhoon landfall.",
+        id: "2026-02-25",
+        title: "Emergency campaign launched after Category 4 typhoon landfall.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-25",
       },
     ],
     breakdown: [
@@ -279,21 +309,40 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-20",
-        text: "Project complete — all 86 households now have clean water access.",
+        id: "2026-02-20",
+        title:
+          "Project complete — all 86 households now have clean water access.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-20",
       },
       {
-        date: "2026-02-14",
-        text: "Filtration unit installed and pressure tested successfully.",
-      },
-      { date: "2026-02-01", text: "Pipeline replacement 75% complete." },
-      {
-        date: "2026-01-20",
-        text: "Construction began with volunteer labor from the community.",
+        id: "2026-02-14",
+        title: "Filtration unit installed and pressure tested successfully.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-14",
       },
       {
-        date: "2026-01-15",
-        text: "Campaign launched and funded within 5 days.",
+        id: "2026-02-01",
+        title: "Pipeline replacement 75% complete.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-01",
+      },
+      {
+        id: "2026-01-20",
+        title: "Construction began with volunteer labor from the community.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-01-20",
+      },
+      {
+        id: "2026-01-15",
+        title: "Campaign launched and funded within 5 days.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-01-15",
       },
     ],
     breakdown: [
@@ -372,20 +421,33 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-27",
-        text: "15 refurbished bangkas delivered to families in Brgy. San Teodoro.",
+        id: "2026-02-27",
+        title:
+          "15 refurbished bangkas delivered to families in Brgy. San Teodoro.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-27",
       },
       {
-        date: "2026-02-18",
-        text: "Net fabrication in progress — 20 sets completed.",
+        id: "2026-02-18",
+        title: "Net fabrication in progress — 20 sets completed.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-18",
       },
       {
-        date: "2026-02-10",
-        text: "Boat refurbishment workshop started with local carpenters.",
+        id: "2026-02-10",
+        title: "Boat refurbishment workshop started with local carpenters.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-10",
       },
       {
-        date: "2026-02-05",
-        text: "Campaign launched after damage assessment of 45 families.",
+        id: "2026-02-05",
+        title: "Campaign launched after damage assessment of 45 families.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-05",
       },
     ],
     breakdown: [
@@ -469,20 +531,33 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-28",
-        text: "Antibiotics and prenatal supplements shipped — ETA 2 days.",
+        id: "2026-02-28",
+        title: "Antibiotics and prenatal supplements shipped — ETA 2 days.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-28",
       },
       {
-        date: "2026-02-25",
-        text: "Procurement of children's vitamins completed.",
+        id: "2026-02-25",
+        title: "Procurement of children's vitamins completed.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-25",
       },
       {
-        date: "2026-02-22",
-        text: "Medicine list finalized with health center staff.",
+        id: "2026-02-22",
+        title: "Medicine list finalized with health center staff.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-22",
       },
       {
-        date: "2026-02-20",
-        text: "Urgent campaign launched after stockout alert from the health center.",
+        id: "2026-02-20",
+        title:
+          "Urgent campaign launched after stockout alert from the health center.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-20",
       },
     ],
     breakdown: [
@@ -561,20 +636,32 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-26",
-        text: "12 of 18 scholars matched with mentors from alumni network.",
+        id: "2026-02-26",
+        title: "12 of 18 scholars matched with mentors from alumni network.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-26",
       },
       {
-        date: "2026-02-15",
-        text: "Entrance exam fees paid for all 18 students.",
+        id: "2026-02-15",
+        title: "Entrance exam fees paid for all 18 students.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-15",
       },
       {
-        date: "2026-02-05",
-        text: "Scholar selection finalized with partner schools.",
+        id: "2026-02-05",
+        title: "Scholar selection finalized with partner schools.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-05",
       },
       {
-        date: "2026-01-25",
-        text: "Campaign launched for the incoming academic year.",
+        id: "2026-01-25",
+        title: "Campaign launched for the incoming academic year.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-01-25",
       },
     ],
     breakdown: [
@@ -658,16 +745,26 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-28",
-        text: "320 food packs distributed — 180 remaining for tomorrow's delivery.",
+        id: "2026-02-28",
+        title:
+          "320 food packs distributed — 180 remaining for tomorrow's delivery.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-28",
       },
       {
-        date: "2026-02-27",
-        text: "Packing operations completed, trucks loaded for distribution.",
+        id: "2026-02-27",
+        title: "Packing operations completed, trucks loaded for distribution.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-27",
       },
       {
-        date: "2026-02-26",
-        text: "Emergency campaign launched — procurement of supplies started.",
+        id: "2026-02-26",
+        title: "Emergency campaign launched — procurement of supplies started.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-26",
       },
     ],
     breakdown: [
@@ -746,20 +843,33 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
     },
     updates: [
       {
-        date: "2026-02-25",
-        text: "Solar panel units procured — delivery scheduled for next week.",
+        id: "2026-02-25",
+        title: "Solar panel units procured — delivery scheduled for next week.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-25",
       },
       {
-        date: "2026-02-15",
-        text: "Roof structural assessment completed — approved for installation.",
+        id: "2026-02-15",
+        title:
+          "Roof structural assessment completed — approved for installation.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-15",
       },
       {
-        date: "2026-02-08",
-        text: "Community consultation held with 60+ residents attending.",
+        id: "2026-02-08",
+        title: "Community consultation held with 60+ residents attending.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-08",
       },
       {
-        date: "2026-02-01",
-        text: "Campaign launched in partnership with the barangay council.",
+        id: "2026-02-01",
+        title: "Campaign launched in partnership with the barangay council.",
+        body: "",
+        mediaUrls: [],
+        createdAt: "2026-02-01",
       },
     ],
     breakdown: [
