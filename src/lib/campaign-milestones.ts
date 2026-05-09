@@ -24,7 +24,5 @@ export async function recordCampaignMilestone(
   await tx
     .insert(campaignTimeline)
     .values({ campaignId, type })
-    .onConflictDoNothing({
-      target: [campaignTimeline.campaignId, campaignTimeline.type],
-    });
+    .onConflictDoNothing();
 }

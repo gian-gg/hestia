@@ -105,7 +105,7 @@ export function DonorsList({ donors, totalDonorCount }: DonorsListProps) {
                   <div className="min-w-0 flex-1">
                     {donor.profileId ? (
                       <Link
-                        href={`/user/${donor.profileId}`}
+                        href={`/users/${donor.profileId}`}
                         className="block truncate text-xs font-medium transition-colors hover:text-primary"
                       >
                         {donor.name}

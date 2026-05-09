@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 
 import { submitDonation } from "@/app/campaigns/[id]/actions";
@@ -115,6 +116,7 @@ export function DonationPageClient({
   currentUser,
 }: DonationPageClientProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
+  const router = useRouter();
   const initialStep: DonationFlowStep = "auth";
   const [isDonationDialogOpen, setIsDonationDialogOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState<DonationFlowStep>(initialStep);
@@ -204,6 +206,7 @@ export function DonationPageClient({
       setIsDonationDialogOpen(false);
       setIsSuccessDialogOpen(true);
       resetFlow();
+      router.refresh();
 
       if (!shouldReduceMotion) {
         fireConfetti();

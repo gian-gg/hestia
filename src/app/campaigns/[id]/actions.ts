@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { and, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -112,8 +113,14 @@ export async function submitDonation(
       return { success: true as const, id: inserted.id };
     });
 
+    if (result.success) {
+      revalidatePath("/campaigns");
+      revalidatePath(`/campaigns/${input.campaignId}`);
+    }
+
     return result;
-  } catch {
+  } catch (error) {
+    console.error("[submitDonation] failed", error);
     return { success: false, error: "Could not save donation. Try again." };
   }
 }

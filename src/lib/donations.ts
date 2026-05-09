@@ -50,8 +50,11 @@ export function getCrossedGoalMilestones(
     return [];
   }
 
-  return GOAL_THRESHOLDS.filter(({ ratio }) => {
+  const crossed = GOAL_THRESHOLDS.filter(({ ratio }) => {
     const cutoff = ratio * targetAmount;
     return prevRaised < cutoff && newRaised >= cutoff;
-  }).map((entry) => entry.type);
+  });
+
+  const highest = crossed.at(-1);
+  return highest ? [highest.type] : [];
 }
