@@ -3,7 +3,11 @@ import "server-only";
 import { db } from "@/db";
 import { campaignTimeline } from "@/db/schema";
 
-export type CampaignMilestoneType = "started" | "verified" | "completed";
+export type CampaignMilestoneType =
+  | "started"
+  | "verified"
+  | "completed"
+  | "edited";
 
 type DbOrTx = typeof db;
 

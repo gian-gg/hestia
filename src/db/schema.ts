@@ -147,6 +147,7 @@ export const campaignMilestoneType = pgEnum("campaign_milestone_type", [
   "started",
   "verified",
   "completed",
+  "edited",
 ]);
 
 export const campaignTimeline = pgTable(
@@ -161,10 +162,9 @@ export const campaignTimeline = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [
-    uniqueIndex("campaign_timeline_campaign_type_unique").on(
-      table.campaignId,
-      table.type,
-    ),
+    uniqueIndex("campaign_timeline_campaign_type_unique")
+      .on(table.campaignId, table.type)
+      .where(sql`${table.type} <> 'edited'`),
   ],
 );
 

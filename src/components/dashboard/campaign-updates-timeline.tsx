@@ -27,6 +27,7 @@ const MILESTONE_LABEL: Record<CampaignMilestoneType, string> = {
   started: "Campaign started",
   verified: "Verified by Hestia",
   completed: "Campaign completed",
+  edited: "Campaign details updated",
 };
 
 function formatTimelineDate(date: string): string {

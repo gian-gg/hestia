@@ -23,7 +23,11 @@ export type DonationUpdate = {
   createdAt: string;
 };
 
-export type CampaignMilestoneType = "started" | "verified" | "completed";
+export type CampaignMilestoneType =
+  | "started"
+  | "verified"
+  | "completed"
+  | "edited";
 
 export type CampaignMilestone = {
   id: string;

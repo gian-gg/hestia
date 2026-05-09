@@ -6,7 +6,12 @@ import { redirect } from "next/navigation";
 import { and, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign, campaignUpdate, type campaignCategory } from "@/db/schema";
+import {
+  campaign,
+  campaignTimeline,
+  campaignUpdate,
+  type campaignCategory,
+} from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { recordCampaignMilestone } from "@/lib/campaign-milestones";
 import { getOrganizationForUser } from "@/lib/organizations";
@@ -383,6 +388,8 @@ export async function updateCampaign(
   if (iconUrl !== undefined) updates.iconUrl = iconUrl;
 
   await db.update(campaign).set(updates).where(eq(campaign.id, campaignId));
+
+  await db.insert(campaignTimeline).values({ campaignId, type: "edited" });
 
   revalidatePath(`/app/my-campaigns/${campaignId}`);
   revalidatePath(`/campaigns/${campaignId}`);
