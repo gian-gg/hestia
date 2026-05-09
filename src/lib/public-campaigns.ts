@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -8,12 +8,15 @@ import {
   campaignBreakdown,
   campaignTimeline,
   campaignUpdate,
+  donation,
   organization,
+  user,
 } from "@/db/schema";
 import type {
   ActiveDonation,
   CampaignMilestone,
   DonationUpdate,
+  Donor,
 } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
@@ -25,6 +28,69 @@ function daysUntil(endDate: string): number {
 
 type CampaignRow = typeof campaign.$inferSelect;
 
+type CampaignAggregate = {
+  raisedAmount: number;
+  donorCount: number;
+};
+
+const ZERO_AGGREGATE: CampaignAggregate = { raisedAmount: 0, donorCount: 0 };
+
+export async function getAggregatesByCampaign(
+  campaignIds: readonly string[],
+): Promise<Map<string, CampaignAggregate>> {
+  if (campaignIds.length === 0) {
+    return new Map();
+  }
+
+  const rows = await db
+    .select({
+      campaignId: donation.campaignId,
+      raised: sql<number>`coalesce(sum(${donation.amount}), 0)::int`,
+      donors: sql<number>`count(distinct coalesce(${donation.userId}, ${donation.id}::text))::int`,
+    })
+    .from(donation)
+    .where(inArray(donation.campaignId, [...campaignIds]))
+    .groupBy(donation.campaignId);
+
+  return new Map(
+    rows.map((row) => [
+      row.campaignId,
+      { raisedAmount: row.raised, donorCount: row.donors },
+    ]),
+  );
+}
+
+export async function getDonorsForCampaign(
+  campaignId: string,
+  limit = 50,
+): Promise<Donor[]> {
+  const rows = await db
+    .select({
+      id: donation.id,
+      userId: donation.userId,
+      guestName: donation.guestName,
+      amount: donation.amount,
+      message: donation.message,
+      createdAt: donation.createdAt,
+      userName: user.name,
+      userImage: user.image,
+    })
+    .from(donation)
+    .leftJoin(user, eq(user.id, donation.userId))
+    .where(eq(donation.campaignId, campaignId))
+    .orderBy(desc(donation.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    profileId: row.userId ?? undefined,
+    name: row.userName ?? row.guestName ?? "Anonymous",
+    amount: row.amount,
+    date: row.createdAt.toISOString(),
+    message: row.message ?? "",
+    iconUrl: row.userImage,
+  }));
+}
+
 function toActiveDonation(
   row: CampaignRow,
   organizerName: string,
@@ -32,6 +98,8 @@ function toActiveDonation(
   breakdown: { label: string; amount: number }[] = [],
   updates: DonationUpdate[] = [],
   milestones: CampaignMilestone[] = [],
+  aggregate: CampaignAggregate = ZERO_AGGREGATE,
+  donors: readonly Donor[] = [],
 ): ActiveDonation {
   return {
     id: row.id,
@@ -43,8 +111,8 @@ function toActiveDonation(
     startDate: row.startDate,
     endDate: row.endDate,
     targetAmount: row.targetAmount,
-    raisedAmount: 0,
-    donorCount: 0,
+    raisedAmount: aggregate.raisedAmount,
+    donorCount: aggregate.donorCount,
     daysLeft: daysUntil(row.endDate),
     status: row.status,
     category: row.category,
@@ -57,7 +125,7 @@ function toActiveDonation(
     updates,
     milestones,
     breakdown,
-    donors: [],
+    donors,
     iconUrl: row.iconUrl,
     bannerUrl: row.bannerUrl,
   };
@@ -79,8 +147,18 @@ export async function getActiveCampaignsForOrganization(
     )
     .orderBy(desc(campaign.createdAt));
 
+  const aggregates = await getAggregatesByCampaign(rows.map((row) => row.id));
+
   return rows.map((row) =>
-    toActiveDonation(row, organizationName, organizationIconUrl),
+    toActiveDonation(
+      row,
+      organizationName,
+      organizationIconUrl,
+      [],
+      [],
+      [],
+      aggregates.get(row.id) ?? ZERO_AGGREGATE,
+    ),
   );
 }
 
@@ -98,18 +176,73 @@ export async function listActiveCampaigns(): Promise<
     .where(eq(campaign.status, "active"))
     .orderBy(desc(campaign.createdAt));
 
+  const aggregates = await getAggregatesByCampaign(
+    rows.map((row) => row.campaign.id),
+  );
+
   return rows.map((row) =>
     toActiveDonation(
       row.campaign,
       row.organizationName,
       row.organizationIconUrl,
+      [],
+      [],
+      [],
+      aggregates.get(row.campaign.id) ?? ZERO_AGGREGATE,
     ),
   );
 }
 
-export async function getActiveCampaignById(
+export async function getActiveCampaignsByIds(
+  ids: readonly string[],
+): Promise<ReadonlyMap<string, ActiveDonation>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const rows = await db
+    .select({
+      campaign: campaign,
+      organizationName: organization.name,
+      organizationIconUrl: organization.iconUrl,
+    })
+    .from(campaign)
+    .innerJoin(organization, eq(organization.id, campaign.organizationId))
+    .where(inArray(campaign.id, [...ids]))
+    .orderBy(desc(campaign.createdAt));
+
+  const aggregates = await getAggregatesByCampaign(
+    rows.map((row) => row.campaign.id),
+  );
+
+  return new Map(
+    rows.map((row) => [
+      row.campaign.id,
+      toActiveDonation(
+        row.campaign,
+        row.organizationName,
+        row.organizationIconUrl,
+        [],
+        [],
+        [],
+        aggregates.get(row.campaign.id) ?? ZERO_AGGREGATE,
+      ),
+    ]),
+  );
+}
+
+async function getCampaignBaseRow(
   id: string,
-): Promise<ActiveDonation | null> {
+  options: { activeOnly: boolean },
+): Promise<{
+  campaign: CampaignRow;
+  organizationName: string;
+  organizationIconUrl: string | null;
+} | null> {
+  const filters = options.activeOnly
+    ? and(eq(campaign.id, id), eq(campaign.status, "active"))
+    : eq(campaign.id, id);
+
   const [row] = await db
     .select({
       campaign: campaign,
@@ -118,28 +251,51 @@ export async function getActiveCampaignById(
     })
     .from(campaign)
     .innerJoin(organization, eq(organization.id, campaign.organizationId))
-    .where(and(eq(campaign.id, id), eq(campaign.status, "active")))
+    .where(filters)
     .limit(1);
 
+  return row ?? null;
+}
+
+export async function getCampaignByIdAnyStatus(
+  id: string,
+): Promise<ActiveDonation | null> {
+  return loadCampaignDetail(id, { activeOnly: false });
+}
+
+export async function getActiveCampaignById(
+  id: string,
+): Promise<ActiveDonation | null> {
+  return loadCampaignDetail(id, { activeOnly: true });
+}
+
+async function loadCampaignDetail(
+  id: string,
+  options: { activeOnly: boolean },
+): Promise<ActiveDonation | null> {
+  const row = await getCampaignBaseRow(id, options);
   if (!row) return null;
 
-  const breakdownRows = await db
-    .select()
-    .from(campaignBreakdown)
-    .where(eq(campaignBreakdown.campaignId, id))
-    .orderBy(asc(campaignBreakdown.position));
-
-  const updateRows = await db
-    .select()
-    .from(campaignUpdate)
-    .where(eq(campaignUpdate.campaignId, id))
-    .orderBy(desc(campaignUpdate.createdAt));
-
-  const milestoneRows = await db
-    .select()
-    .from(campaignTimeline)
-    .where(eq(campaignTimeline.campaignId, id))
-    .orderBy(desc(campaignTimeline.occurredAt));
+  const [breakdownRows, updateRows, milestoneRows, aggregates, donors] =
+    await Promise.all([
+      db
+        .select()
+        .from(campaignBreakdown)
+        .where(eq(campaignBreakdown.campaignId, id))
+        .orderBy(asc(campaignBreakdown.position)),
+      db
+        .select()
+        .from(campaignUpdate)
+        .where(eq(campaignUpdate.campaignId, id))
+        .orderBy(desc(campaignUpdate.createdAt)),
+      db
+        .select()
+        .from(campaignTimeline)
+        .where(eq(campaignTimeline.campaignId, id))
+        .orderBy(desc(campaignTimeline.occurredAt)),
+      getAggregatesByCampaign([id]),
+      getDonorsForCampaign(id),
+    ]);
 
   return toActiveDonation(
     row.campaign,
@@ -158,5 +314,7 @@ export async function getActiveCampaignById(
       type: m.type,
       occurredAt: m.occurredAt.toISOString(),
     })),
+    aggregates.get(id) ?? ZERO_AGGREGATE,
+    donors,
   );
 }

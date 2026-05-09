@@ -1,56 +1,78 @@
 "use client";
 
 import { GoogleLogo } from "@/components/auth/google-logo";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { DonationFlowDraft } from "@/types/donation-flow";
+import {
+  DONATION_GUEST_NAME_MAX_LENGTH,
+  type DonationFlowDraft,
+} from "@/types/donation-flow";
+
+type AuthStepCurrentUser = {
+  name: string;
+  email: string;
+};
 
 type AuthStepProps = {
   draft: DonationFlowDraft;
-  guestEmailError: string | null;
+  currentUser: AuthStepCurrentUser | null;
+  guestNameError: string | null;
+  isGoogleSignInPending: boolean;
+  googleSignInError: string | null;
   onSelectGoogle: () => void;
+  onSignInWithGoogle: () => void;
   onSelectGuest: () => void;
-  onToggleGuestNotifications: () => void;
-  onGuestEmailChange: (email: string) => void;
+  onGuestNameChange: (name: string) => void;
 };
 
 export function AuthStep({
   draft,
-  guestEmailError,
+  currentUser,
+  guestNameError,
+  isGoogleSignInPending,
+  googleSignInError,
   onSelectGoogle,
+  onSignInWithGoogle,
   onSelectGuest,
-  onToggleGuestNotifications,
-  onGuestEmailChange,
+  onGuestNameChange,
 }: AuthStepProps) {
-  const hasGuestNotifications =
-    draft.authMode === "guest" && draft.notificationsEnabled;
+  const isGuest = draft.authMode === "guest";
+  const isGoogle = draft.authMode === "google";
+  const handleGoogleClick = currentUser ? onSelectGoogle : onSignInWithGoogle;
+  const googleTitle = currentUser
+    ? `Continue as ${currentUser.name}`
+    : isGoogleSignInPending
+      ? "Redirecting…"
+      : "Continue with Google";
+  const googleSubtitle = currentUser
+    ? currentUser.email
+    : "Track your donations.";
 
   return (
     <div className="space-y-5">
       <div className="grid gap-2.5 sm:grid-cols-2">
         <button
           type="button"
-          className={`border p-4 text-left transition-colors ${
-            draft.authMode === "google"
+          disabled={isGoogleSignInPending}
+          className={`border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${
+            isGoogle
               ? "border-primary/40 bg-primary/12"
               : "border-border/55 bg-background/70 hover:border-primary/25"
           }`}
-          // TODO(auth): unify with real session when donation persistence lands
-          onClick={onSelectGoogle}
+          onClick={handleGoogleClick}
         >
           <p className="inline-flex items-center gap-2 text-sm font-semibold tracking-[-0.01em]">
             <GoogleLogo className="h-4 w-4" />
-            Continue with Google
+            {googleTitle}
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-            Track donations and updates.
+          <p className="mt-1.5 truncate text-xs text-muted-foreground">
+            {googleSubtitle}
           </p>
         </button>
 
         <button
           type="button"
           className={`border p-4 text-left transition-colors ${
-            draft.authMode === "guest"
+            isGuest
               ? "border-primary/40 bg-primary/12"
               : "border-border/55 bg-background/70 hover:border-primary/25"
           }`}
@@ -59,66 +81,43 @@ export function AuthStep({
           <p className="text-sm font-semibold tracking-[-0.01em]">
             Continue as guest
           </p>
-          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-1.5 text-xs text-muted-foreground">
             Donate without signing in.
           </p>
         </button>
       </div>
 
-      {draft.authMode === "google" && (
-        <div className="border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <p className="text-xs font-medium text-emerald-700">
-            Google connected
-          </p>
-          <p className="mt-1 text-[11px] text-emerald-700/90">
-            Notifications are enabled by default for this account path.
-          </p>
-        </div>
+      {googleSignInError && (
+        <p role="alert" className="text-destructive text-[11px]">
+          {googleSignInError}
+        </p>
       )}
 
-      {draft.authMode === "guest" && (
+      {isGuest && (
         <div className="space-y-3 border border-border/55 bg-background/70 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium">Get campaign updates</p>
-              <p className="text-[11px] text-muted-foreground">
-                Optional for guests.
-              </p>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant={draft.notificationsEnabled ? "default" : "outline"}
-              aria-pressed={draft.notificationsEnabled}
-              onClick={onToggleGuestNotifications}
+          <div className="space-y-2">
+            <label
+              htmlFor="guest-name"
+              className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
             >
-              {draft.notificationsEnabled ? "Enabled" : "Disabled"}
-            </Button>
+              Your name
+            </label>
+            <Input
+              id="guest-name"
+              type="text"
+              value={draft.guestName}
+              maxLength={DONATION_GUEST_NAME_MAX_LENGTH}
+              onChange={(event) => onGuestNameChange(event.target.value)}
+              placeholder="How should we credit you?"
+              aria-invalid={guestNameError ? true : undefined}
+            />
+            {guestNameError && (
+              <p className="text-destructive text-[11px]">{guestNameError}</p>
+            )}
           </div>
-
-          {hasGuestNotifications && (
-            <div className="space-y-2">
-              <label
-                htmlFor="guest-email"
-                className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground"
-              >
-                Notification Email
-              </label>
-              <Input
-                id="guest-email"
-                type="email"
-                value={draft.guestEmail}
-                onChange={(event) => onGuestEmailChange(event.target.value)}
-                placeholder="you@example.com"
-                aria-invalid={guestEmailError ? true : undefined}
-              />
-              {guestEmailError && (
-                <p className="text-destructive text-[11px]">
-                  {guestEmailError}
-                </p>
-              )}
-            </div>
-          )}
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Want campaign updates? Sign in with Google instead.
+          </p>
         </div>
       )}
     </div>

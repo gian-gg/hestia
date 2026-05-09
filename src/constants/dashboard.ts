@@ -1,11 +1,7 @@
 /* ─── Dashboard Constants ────────────────────────────────────────────────── */
 
 import type { DonationPaymentMode } from "@/types/donation-flow";
-import {
-  ACTIVE_DONATIONS,
-  DONATIONS_SUMMARY,
-  type ActiveDonation,
-} from "@/constants/campaigns";
+import { ACTIVE_DONATIONS, DONATIONS_SUMMARY } from "@/constants/campaigns";
 
 /* ─── User ───────────────────────────────────────────────────────────────── */
 
@@ -208,52 +204,10 @@ export const SIDEBAR_NAV: readonly SidebarNavItem[] = [
 
 /* ─── Personal Dashboard Data ───────────────────────────────────────────── */
 
-const MY_CAMPAIGN_ID_SET = new Set<string>(["don-001", "don-002"]);
-
-export const MY_CAMPAIGNS: readonly ActiveDonation[] = ACTIVE_DONATIONS.filter(
-  (campaign) => MY_CAMPAIGN_ID_SET.has(campaign.id),
-);
-
 export type MyDonationHistoryItem = {
   id: string;
   campaignId: string;
   amount: number;
   donatedAt: string;
   paymentMode: DonationPaymentMode;
-  notificationEnabled: boolean;
 };
-
-export const MY_DONATIONS: readonly MyDonationHistoryItem[] = [
-  {
-    id: "my-don-001",
-    campaignId: "don-002",
-    amount: 5000,
-    donatedAt: "2026-03-11",
-    paymentMode: "wallet",
-    notificationEnabled: true,
-  },
-  {
-    id: "my-don-002",
-    campaignId: "don-001",
-    amount: 1500,
-    donatedAt: "2026-03-08",
-    paymentMode: "card",
-    notificationEnabled: false,
-  },
-  {
-    id: "my-don-003",
-    campaignId: "don-003",
-    amount: 2000,
-    donatedAt: "2026-03-04",
-    paymentMode: "bank",
-    notificationEnabled: true,
-  },
-  {
-    id: "my-don-004",
-    campaignId: "don-002",
-    amount: 750,
-    donatedAt: "2026-02-28",
-    paymentMode: "ewallet",
-    notificationEnabled: true,
-  },
-] as const;

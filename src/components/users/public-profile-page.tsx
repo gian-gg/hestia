@@ -35,11 +35,14 @@ const PROFILE_AVATAR_STYLES = {
 } as const;
 
 function formatPublicDate(date: string): string {
+  const parsed = date.includes("T")
+    ? new Date(date)
+    : new Date(`${date}T00:00:00Z`);
   return new Intl.DateTimeFormat("en-PH", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(parsed);
 }
 
 function getStats(stats: PublicProfileStats) {

@@ -7,9 +7,14 @@ export type CampaignMilestoneType =
   | "started"
   | "verified"
   | "completed"
-  | "edited";
+  | "edited"
+  | "goal-25"
+  | "goal-50"
+  | "goal-75"
+  | "goal-100";
 
-type DbOrTx = typeof db;
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type DbOrTx = typeof db | Tx;
 
 export async function recordCampaignMilestone(
   campaignId: string,
@@ -19,7 +24,5 @@ export async function recordCampaignMilestone(
   await tx
     .insert(campaignTimeline)
     .values({ campaignId, type })
-    .onConflictDoNothing({
-      target: [campaignTimeline.campaignId, campaignTimeline.type],
-    });
+    .onConflictDoNothing();
 }

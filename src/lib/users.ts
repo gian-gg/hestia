@@ -1,9 +1,10 @@
 import "server-only";
 
-import { eq } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { user } from "@/db/schema";
+import { campaign, donation, user } from "@/db/schema";
+import type { PublicDonationActivity } from "@/types/user-profile";
 
 export type PublicUser = {
   id: string;
@@ -27,4 +28,35 @@ export async function getPublicUserById(
     .limit(1);
 
   return row ?? null;
+}
+
+export async function listPublicDonationsForUser(
+  userId: string,
+  limit = 50,
+): Promise<readonly PublicDonationActivity[]> {
+  const rows = await db
+    .select({
+      id: donation.id,
+      campaignId: donation.campaignId,
+      campaignTitle: campaign.title,
+      campaignStatus: campaign.status,
+      amount: donation.amount,
+      message: donation.message,
+      createdAt: donation.createdAt,
+    })
+    .from(donation)
+    .innerJoin(campaign, eq(campaign.id, donation.campaignId))
+    .where(eq(donation.userId, userId))
+    .orderBy(desc(donation.createdAt))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    id: row.id,
+    campaignId: row.campaignId,
+    campaignTitle: row.campaignTitle,
+    campaignStatus: row.campaignStatus,
+    amount: row.amount,
+    date: row.createdAt.toISOString(),
+    message: row.message ?? undefined,
+  }));
 }

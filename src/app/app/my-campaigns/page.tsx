@@ -11,6 +11,8 @@ import { auth } from "@/lib/auth";
 import { getCampaignsForOrganization } from "@/lib/my-campaigns-query";
 import { getOrganizationForUser } from "@/lib/organizations";
 
+export const dynamic = "force-dynamic";
+
 export default async function MyCampaignsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
 

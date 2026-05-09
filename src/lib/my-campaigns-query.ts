@@ -10,6 +10,10 @@ import {
   campaignUpdate,
 } from "@/db/schema";
 import type { ActiveDonation } from "@/constants/campaigns";
+import {
+  getAggregatesByCampaign,
+  getDonorsForCampaign,
+} from "@/lib/public-campaigns";
 
 function daysUntil(endDate: string): number {
   const end = new Date(endDate);
@@ -33,34 +37,39 @@ export async function getCampaignsForOrganization(
     .where(eq(campaign.organizationId, organization.id))
     .orderBy(desc(campaign.createdAt));
 
-  return rows.map<ActiveDonation>((row) => ({
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    longDescription: row.longDescription,
-    location: row.location,
-    createdAt: row.createdAt.toISOString().slice(0, 10),
-    startDate: row.startDate,
-    endDate: row.endDate,
-    targetAmount: row.targetAmount,
-    raisedAmount: 0,
-    donorCount: 0,
-    daysLeft: daysUntil(row.endDate),
-    status: row.status,
-    category: row.category,
-    organizer: {
-      profileId: organization.id,
-      name: organization.name,
-      type: "Organization",
-      iconUrl: organization.iconUrl ?? null,
-    },
-    iconUrl: row.iconUrl,
-    bannerUrl: row.bannerUrl,
-    updates: [],
-    milestones: [],
-    breakdown: [],
-    donors: [],
-  }));
+  const aggregates = await getAggregatesByCampaign(rows.map((row) => row.id));
+
+  return rows.map<ActiveDonation>((row) => {
+    const agg = aggregates.get(row.id) ?? { raisedAmount: 0, donorCount: 0 };
+    return {
+      id: row.id,
+      title: row.title,
+      description: row.description,
+      longDescription: row.longDescription,
+      location: row.location,
+      createdAt: row.createdAt.toISOString().slice(0, 10),
+      startDate: row.startDate,
+      endDate: row.endDate,
+      targetAmount: row.targetAmount,
+      raisedAmount: agg.raisedAmount,
+      donorCount: agg.donorCount,
+      daysLeft: daysUntil(row.endDate),
+      status: row.status,
+      category: row.category,
+      organizer: {
+        profileId: organization.id,
+        name: organization.name,
+        type: "Organization",
+        iconUrl: organization.iconUrl ?? null,
+      },
+      iconUrl: row.iconUrl,
+      bannerUrl: row.bannerUrl,
+      updates: [],
+      milestones: [],
+      breakdown: [],
+      donors: [],
+    };
+  });
 }
 
 export async function getCampaignByIdForOrganization(
@@ -78,23 +87,28 @@ export async function getCampaignByIdForOrganization(
     return null;
   }
 
-  const breakdownRows = await db
-    .select()
-    .from(campaignBreakdown)
-    .where(eq(campaignBreakdown.campaignId, row.id))
-    .orderBy(asc(campaignBreakdown.position));
+  const [breakdownRows, updateRows, milestoneRows, aggregates, donors] =
+    await Promise.all([
+      db
+        .select()
+        .from(campaignBreakdown)
+        .where(eq(campaignBreakdown.campaignId, row.id))
+        .orderBy(asc(campaignBreakdown.position)),
+      db
+        .select()
+        .from(campaignUpdate)
+        .where(eq(campaignUpdate.campaignId, row.id))
+        .orderBy(desc(campaignUpdate.createdAt)),
+      db
+        .select()
+        .from(campaignTimeline)
+        .where(eq(campaignTimeline.campaignId, row.id))
+        .orderBy(desc(campaignTimeline.occurredAt)),
+      getAggregatesByCampaign([row.id]),
+      getDonorsForCampaign(row.id),
+    ]);
 
-  const updateRows = await db
-    .select()
-    .from(campaignUpdate)
-    .where(eq(campaignUpdate.campaignId, row.id))
-    .orderBy(desc(campaignUpdate.createdAt));
-
-  const milestoneRows = await db
-    .select()
-    .from(campaignTimeline)
-    .where(eq(campaignTimeline.campaignId, row.id))
-    .orderBy(desc(campaignTimeline.occurredAt));
+  const agg = aggregates.get(row.id) ?? { raisedAmount: 0, donorCount: 0 };
 
   return {
     id: row.id,
@@ -106,8 +120,8 @@ export async function getCampaignByIdForOrganization(
     startDate: row.startDate,
     endDate: row.endDate,
     targetAmount: row.targetAmount,
-    raisedAmount: 0,
-    donorCount: 0,
+    raisedAmount: agg.raisedAmount,
+    donorCount: agg.donorCount,
     daysLeft: daysUntil(row.endDate),
     status: row.status,
     category: row.category,
@@ -135,6 +149,6 @@ export async function getCampaignByIdForOrganization(
       label: b.label,
       amount: b.amount,
     })),
-    donors: [],
+    donors,
   };
 }

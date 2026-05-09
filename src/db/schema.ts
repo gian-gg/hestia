@@ -148,6 +148,10 @@ export const campaignMilestoneType = pgEnum("campaign_milestone_type", [
   "verified",
   "completed",
   "edited",
+  "goal-25",
+  "goal-50",
+  "goal-75",
+  "goal-100",
 ]);
 
 export const campaignTimeline = pgTable(
@@ -182,5 +186,27 @@ export const campaignUpdate = pgTable("campaign_update", {
     .array()
     .notNull()
     .default(sql`'{}'::text[]`),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+/* ─── Donations ──────────────────────────────────────────────────────────── */
+
+export const donationPaymentMode = pgEnum("donation_payment_mode", [
+  "ewallet",
+  "card",
+  "bank",
+  "wallet",
+]);
+
+export const donation = pgTable("donation", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  campaignId: uuid("campaign_id")
+    .notNull()
+    .references(() => campaign.id, { onDelete: "cascade" }),
+  userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+  guestName: text("guest_name"),
+  amount: integer("amount").notNull(),
+  paymentMode: donationPaymentMode("payment_mode").notNull(),
+  message: text("message"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

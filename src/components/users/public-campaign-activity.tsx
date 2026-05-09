@@ -16,11 +16,14 @@ const STATUS_BADGE_CLASSNAMES: Record<ActiveDonation["status"], string> = {
 };
 
 function formatPublicDate(date: string): string {
+  const parsed = date.includes("T")
+    ? new Date(date)
+    : new Date(`${date}T00:00:00Z`);
   return new Intl.DateTimeFormat("en-PH", {
     day: "numeric",
     month: "short",
     year: "numeric",
-  }).format(new Date(`${date}T00:00:00Z`));
+  }).format(parsed);
 }
 
 export function PublicCampaignActivity({
