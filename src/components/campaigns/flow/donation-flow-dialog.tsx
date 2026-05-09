@@ -41,6 +41,8 @@ type DonationFlowDialogProps = {
   guestNameError: string | null;
   isGoogleSignInPending: boolean;
   googleSignInError: string | null;
+  isSubmittingDonation: boolean;
+  submitError: string | null;
   onSelectGoogle: () => void;
   onSignInWithGoogle: () => void;
   onSelectGuest: () => void;
@@ -187,6 +189,8 @@ export function DonationFlowDialog({
   guestNameError,
   isGoogleSignInPending,
   googleSignInError,
+  isSubmittingDonation,
+  submitError,
   onSelectGoogle,
   onSignInWithGoogle,
   onSelectGuest,
@@ -215,7 +219,10 @@ export function DonationFlowDialog({
       (draft.authMode === "guest" && !guestNameError));
   const canContinueFromAmount = draft.amount !== null && draft.amount > 0;
   const canContinueFromPayment = draft.paymentMode !== null;
-  const primaryActionLabel = getPrimaryActionLabel(currentStep);
+  const primaryActionLabel =
+    currentStep === "review" && isSubmittingDonation
+      ? "Confirming…"
+      : getPrimaryActionLabel(currentStep);
 
   function handleBack(): void {
     if (currentStep === "amount") {
@@ -265,10 +272,10 @@ export function DonationFlowDialog({
       return !canContinueFromPayment;
     }
 
-    return false;
+    return isSubmittingDonation;
   }
 
-  const isBackDisabled = currentStep === "auth";
+  const isBackDisabled = currentStep === "auth" || isSubmittingDonation;
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -403,6 +410,7 @@ export function DonationFlowDialog({
                   donation={donation}
                   draft={draft}
                   currentUser={currentUser}
+                  submitError={submitError}
                 />
               )}
             </div>

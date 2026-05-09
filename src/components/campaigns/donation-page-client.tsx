@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
 import confetti from "canvas-confetti";
 
+import { submitDonation } from "@/app/campaigns/[id]/actions";
 import { authClient } from "@/lib/auth-client";
 import { DonationFlowDialog } from "@/components/campaigns/flow/donation-flow-dialog";
 import type { DonationReceipt } from "@/components/campaigns/flow/donation-success-card";
@@ -128,6 +129,8 @@ export function DonationPageClient({
   const [googleSignInError, setGoogleSignInError] = useState<string | null>(
     null,
   );
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmittingDonation, startSubmitTransition] = useTransition();
 
   const guestNameError = useMemo(() => {
     if (currentUser || flowDraft.authMode !== "guest") {
@@ -153,6 +156,7 @@ export function DonationPageClient({
   function handleOpenDialog(): void {
     setIsSuccessDialogOpen(false);
     setSuccessReceipt(null);
+    setSubmitError(null);
     resetFlow();
     setIsDonationDialogOpen(true);
   }
@@ -162,30 +166,49 @@ export function DonationPageClient({
       return;
     }
 
+    const amount = flowDraft.amount;
+    const paymentMode = flowDraft.paymentMode;
+    const message = flowDraft.message;
+    const guestName = flowDraft.guestName;
     const donorName =
       flowDraft.authMode === "google" && currentUser
         ? currentUser.name
-        : flowDraft.guestName.trim() || "Friend";
+        : guestName.trim() || "Friend";
 
-    const receipt: DonationReceipt = {
-      receiptId: generateReceiptId(),
-      donorName,
-      campaignTitle: donation.title,
-      amount: flowDraft.amount,
-      paymentMode: flowDraft.paymentMode,
-      message: flowDraft.message,
-    };
+    setSubmitError(null);
 
-    // TODO(donation-persist): submit donation through server action so this
-    // shows up in campaign aggregates and the donor's dashboard.
-    setSuccessReceipt(receipt);
-    setIsDonationDialogOpen(false);
-    setIsSuccessDialogOpen(true);
-    resetFlow();
+    startSubmitTransition(async () => {
+      const result = await submitDonation({
+        campaignId: donation.id,
+        amount,
+        paymentMode,
+        message,
+        guestName,
+      });
 
-    if (!shouldReduceMotion) {
-      fireConfetti();
-    }
+      if (!result.success) {
+        setSubmitError(result.error);
+        return;
+      }
+
+      const receipt: DonationReceipt = {
+        receiptId: generateReceiptId(),
+        donorName,
+        campaignTitle: donation.title,
+        amount,
+        paymentMode,
+        message,
+      };
+
+      setSuccessReceipt(receipt);
+      setIsDonationDialogOpen(false);
+      setIsSuccessDialogOpen(true);
+      resetFlow();
+
+      if (!shouldReduceMotion) {
+        fireConfetti();
+      }
+    });
   }
 
   function updateDraft(patch: Partial<DonationFlowDraft>): void {
@@ -242,6 +265,8 @@ export function DonationPageClient({
         guestNameError={guestNameError}
         isGoogleSignInPending={isGoogleSignInPending}
         googleSignInError={googleSignInError}
+        isSubmittingDonation={isSubmittingDonation}
+        submitError={submitError}
         onSelectGoogle={() => {
           updateDraft({ authMode: "google" });
         }}

@@ -19,6 +19,7 @@ type ReviewStepProps = {
   donation: ActiveDonation;
   draft: DonationFlowDraft;
   currentUser: ReviewStepCurrentUser | null;
+  submitError: string | null;
 };
 
 function getDonorLabel(
@@ -44,7 +45,12 @@ function getNotificationSummary(
   return "Guest — no updates.";
 }
 
-export function ReviewStep({ donation, draft, currentUser }: ReviewStepProps) {
+export function ReviewStep({
+  donation,
+  draft,
+  currentUser,
+  submitError,
+}: ReviewStepProps) {
   const web3Preview = getCampaignWeb3Preview(donation.id);
   const amountLabel = draft.amount
     ? `₱${draft.amount.toLocaleString()}`
@@ -56,6 +62,17 @@ export function ReviewStep({ donation, draft, currentUser }: ReviewStepProps) {
 
   return (
     <div className="space-y-4">
+      {submitError && (
+        <div
+          role="alert"
+          className="border border-destructive/40 bg-destructive/10 p-3 text-[11px] leading-relaxed text-destructive"
+        >
+          <span className="font-semibold uppercase tracking-[0.14em]">
+            Couldn&apos;t save ·
+          </span>{" "}
+          {submitError}
+        </div>
+      )}
       <div className="border border-amber-500/30 bg-amber-500/10 p-3 text-[11px] leading-relaxed text-amber-800">
         <span className="font-semibold uppercase tracking-[0.14em]">
           Simulated donation ·
