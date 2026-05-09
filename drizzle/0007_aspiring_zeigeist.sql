@@ -1,0 +1,1 @@
+ALTER TABLE "campaign_update" ADD COLUMN "media_urls" text[] DEFAULT '{}'::text[] NOT NULL;
