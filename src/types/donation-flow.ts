@@ -18,35 +18,38 @@ export const DONATION_PAYMENT_MODE_LABELS: Record<DonationPaymentMode, string> =
     wallet: "Wallet Donation",
   };
 
+export const DONATION_MESSAGE_MAX_LENGTH = 280;
+export const DONATION_GUEST_NAME_MAX_LENGTH = 60;
+
 export type DonationFlowDraft = {
   authMode: DonationAuthMode | null;
-  notificationsEnabled: boolean;
-  guestEmail: string;
+  guestName: string;
   amount: number | null;
   paymentMode: DonationPaymentMode | null;
+  message: string;
 };
 
 export const INITIAL_DONATION_FLOW_DRAFT: DonationFlowDraft = {
   authMode: null,
-  notificationsEnabled: false,
-  guestEmail: "",
+  guestName: "",
   amount: null,
   paymentMode: null,
+  message: "",
 };
 
 export const DONATION_FLOW_STEP_LABELS: Record<DonationFlowStep, string> = {
   auth: "Access",
   amount: "Amount",
-  payment: "Payment",
+  payment: "Method",
   review: "Review",
 };
 
 export const DONATION_FLOW_STEP_DESCRIPTIONS: Record<DonationFlowStep, string> =
   {
-    auth: "Choose how you want to proceed with this donation.",
+    auth: "Tell us how you'd like to be credited for this donation.",
     amount: "Pick an amount that you want to contribute.",
     payment:
-      "Choose a standard checkout method or wallet payment if available.",
+      "Tag this donation with a method. No real payment is processed in this demo.",
     review: "Review everything before final confirmation.",
   };
 
@@ -54,14 +57,9 @@ export function isDonationFlowStep(value: string): value is DonationFlowStep {
   return DONATION_FLOW_STEPS.includes(value as DonationFlowStep);
 }
 
-export function isGuestEmailRequired(draft: DonationFlowDraft): boolean {
-  return draft.authMode === "guest" && draft.notificationsEnabled;
-}
-
-export function isGuestEmailValid(email: string): boolean {
-  const trimmedEmail = email.trim();
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(trimmedEmail);
+export function isGuestNameValid(name: string): boolean {
+  const trimmed = name.trim();
+  return trimmed.length > 0 && trimmed.length <= DONATION_GUEST_NAME_MAX_LENGTH;
 }
 
 export function getNextDonationFlowStep(

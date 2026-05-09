@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 
+import { authClient } from "@/lib/auth-client";
 import { DonationFlowDialog } from "@/components/campaigns/flow/donation-flow-dialog";
+import {
+  DonationSuccessCard,
+  type DonationReceipt,
+} from "@/components/campaigns/flow/donation-success-card";
 import { MotionPage } from "@/components/motion/primitives";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
@@ -10,18 +15,24 @@ import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/landing/footer";
 import { DonationHero } from "@/components/campaigns/donation-hero";
 import { DonationDetail } from "@/components/campaigns/donation-detail";
-import { Button } from "@/components/ui/button";
 import type { ActiveDonation } from "@/constants/campaigns";
 import {
   INITIAL_DONATION_FLOW_DRAFT,
-  isGuestEmailRequired,
-  isGuestEmailValid,
+  isGuestNameValid,
   type DonationFlowDraft,
   type DonationFlowStep,
+  type DonationPaymentMode,
 } from "@/types/donation-flow";
+
+type DonationPageCurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+};
 
 type DonationPageClientProps = {
   donation: ActiveDonation;
+  currentUser: DonationPageCurrentUser | null;
 };
 
 function parseAmountInput(value: string): number | null {
@@ -40,30 +51,125 @@ function parseAmountInput(value: string): number | null {
   return Math.round(parsedValue);
 }
 
-export function DonationPageClient({ donation }: DonationPageClientProps) {
-  const shouldReduceMotion = usePrefersReducedMotion();
-  const [isDonationDialogOpen, setIsDonationDialogOpen] = useState(false);
-  const [currentStep, setCurrentStep] = useState<DonationFlowStep>("auth");
-  const [flowDraft, setFlowDraft] = useState<DonationFlowDraft>(
-    INITIAL_DONATION_FLOW_DRAFT,
-  );
-  const [showPreviewNotice, setShowPreviewNotice] = useState(false);
+function generateReceiptId(): string {
+  const random =
+    typeof crypto !== "undefined" && "getRandomValues" in crypto
+      ? crypto.getRandomValues(new Uint8Array(4))
+      : new Uint8Array([
+          Math.floor(Math.random() * 256),
+          Math.floor(Math.random() * 256),
+          Math.floor(Math.random() * 256),
+          Math.floor(Math.random() * 256),
+        ]);
 
-  const guestEmailError = useMemo(() => {
-    if (!isGuestEmailRequired(flowDraft)) {
+  const hex = Array.from(random)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
+
+  return `HST-${hex}`;
+}
+
+function buildInitialDraft(): DonationFlowDraft {
+  return { ...INITIAL_DONATION_FLOW_DRAFT };
+}
+
+export function DonationPageClient({
+  donation,
+  currentUser,
+}: DonationPageClientProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
+  const initialStep: DonationFlowStep = "auth";
+  const [isDonationDialogOpen, setIsDonationDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState<DonationFlowStep>(initialStep);
+  const [flowDraft, setFlowDraft] = useState<DonationFlowDraft>(() =>
+    buildInitialDraft(),
+  );
+  const [successReceipt, setSuccessReceipt] = useState<DonationReceipt | null>(
+    null,
+  );
+  const [isGoogleSignInPending, setIsGoogleSignInPending] = useState(false);
+  const [googleSignInError, setGoogleSignInError] = useState<string | null>(
+    null,
+  );
+
+  const guestNameError = useMemo(() => {
+    if (currentUser || flowDraft.authMode !== "guest") {
       return null;
     }
 
-    if (!flowDraft.guestEmail.trim()) {
-      return "Email is required when guest updates are enabled.";
+    if (!flowDraft.guestName.trim()) {
+      return "Enter your name to continue.";
     }
 
-    if (!isGuestEmailValid(flowDraft.guestEmail)) {
-      return "Enter a valid email address.";
+    if (!isGuestNameValid(flowDraft.guestName)) {
+      return "Name must be 60 characters or fewer.";
     }
 
     return null;
-  }, [flowDraft]);
+  }, [currentUser, flowDraft.authMode, flowDraft.guestName]);
+
+  function resetFlow(): void {
+    setCurrentStep(initialStep);
+    setFlowDraft(buildInitialDraft());
+  }
+
+  function handleOpenDialog(): void {
+    setSuccessReceipt(null);
+    resetFlow();
+    setIsDonationDialogOpen(true);
+  }
+
+  function handleConfirmDonation(): void {
+    if (!flowDraft.amount || !flowDraft.paymentMode) {
+      return;
+    }
+
+    const donorName =
+      flowDraft.authMode === "google" && currentUser
+        ? currentUser.name
+        : flowDraft.guestName.trim() || "Friend";
+
+    const receipt: DonationReceipt = {
+      receiptId: generateReceiptId(),
+      donorName,
+      campaignTitle: donation.title,
+      amount: flowDraft.amount,
+      paymentMode: flowDraft.paymentMode,
+      message: flowDraft.message,
+    };
+
+    // TODO(donation-persist): submit donation through server action so this
+    // shows up in campaign aggregates and the donor's dashboard.
+    setSuccessReceipt(receipt);
+    setIsDonationDialogOpen(false);
+    resetFlow();
+  }
+
+  function updateDraft(patch: Partial<DonationFlowDraft>): void {
+    setFlowDraft((current) => ({ ...current, ...patch }));
+  }
+
+  async function handleSignInWithGoogle(): Promise<void> {
+    if (isGoogleSignInPending) {
+      return;
+    }
+
+    setGoogleSignInError(null);
+    setIsGoogleSignInPending(true);
+    updateDraft({ authMode: "google" });
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: `/campaigns/${donation.id}`,
+      });
+    } catch {
+      setIsGoogleSignInPending(false);
+      setGoogleSignInError("Could not start Google sign-in. Try again.");
+      updateDraft({ authMode: null });
+    }
+  }
 
   return (
     <MotionPage className="relative flex min-h-screen flex-col bg-background text-foreground">
@@ -75,29 +181,17 @@ export function DonationPageClient({ donation }: DonationPageClientProps) {
           <DonationHero
             donation={donation}
             shouldReduceMotion={shouldReduceMotion}
-            onDonateNow={() => {
-              setShowPreviewNotice(false);
-              setIsDonationDialogOpen(true);
-            }}
+            onDonateNow={handleOpenDialog}
           />
-          {showPreviewNotice && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-500/30 bg-emerald-500/10 p-3 sm:p-4">
-              <div>
-                <p className="text-xs font-semibold text-emerald-700">
-                  Donation confirmed.
-                </p>
-              </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setShowPreviewNotice(false);
-                }}
-              >
-                Dismiss
-              </Button>
-            </div>
+          <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+            Donations on this prototype are simulated.
+          </p>
+          {successReceipt && (
+            <DonationSuccessCard
+              receipt={successReceipt}
+              onDonateAgain={handleOpenDialog}
+              onDismiss={() => setSuccessReceipt(null)}
+            />
           )}
           <DonationDetail donation={donation} />
         </div>
@@ -109,62 +203,42 @@ export function DonationPageClient({ donation }: DonationPageClientProps) {
         donation={donation}
         currentStep={currentStep}
         draft={flowDraft}
-        guestEmailError={guestEmailError}
+        currentUser={currentUser}
+        guestNameError={guestNameError}
+        isGoogleSignInPending={isGoogleSignInPending}
+        googleSignInError={googleSignInError}
         onSelectGoogle={() => {
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            authMode: "google",
-            notificationsEnabled: true,
-            guestEmail: "",
-          }));
+          updateDraft({ authMode: "google" });
+        }}
+        onSignInWithGoogle={() => {
+          void handleSignInWithGoogle();
         }}
         onSelectGuest={() => {
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            authMode: "guest",
-            notificationsEnabled: false,
-            guestEmail: "",
-          }));
+          updateDraft({ authMode: "guest" });
         }}
-        onToggleGuestNotifications={() => {
-          setFlowDraft((currentDraft) => {
-            const nextNotificationsEnabled = !currentDraft.notificationsEnabled;
-
-            return {
-              ...currentDraft,
-              notificationsEnabled: nextNotificationsEnabled,
-              guestEmail: nextNotificationsEnabled
-                ? currentDraft.guestEmail
-                : "",
-            };
-          });
-        }}
-        onGuestEmailChange={(email) => {
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            guestEmail: email,
-          }));
+        onGuestNameChange={(name) => {
+          updateDraft({ guestName: name });
         }}
         onContinueFromAuth={() => {
-          if (!flowDraft.authMode || guestEmailError) {
+          const isGoogleReady =
+            flowDraft.authMode === "google" && currentUser !== null;
+          const isGuestReady =
+            flowDraft.authMode === "guest" && !guestNameError;
+
+          if (!isGoogleReady && !isGuestReady) {
             return;
           }
 
           setCurrentStep("amount");
         }}
         onSelectAmount={(amount) => {
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            amount,
-          }));
+          updateDraft({ amount });
         }}
         onCustomAmountChange={(value) => {
-          const parsedAmount = parseAmountInput(value);
-
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            amount: parsedAmount,
-          }));
+          updateDraft({ amount: parseAmountInput(value) });
+        }}
+        onMessageChange={(value) => {
+          updateDraft({ message: value });
         }}
         onBackFromAmount={() => {
           setCurrentStep("auth");
@@ -176,11 +250,8 @@ export function DonationPageClient({ donation }: DonationPageClientProps) {
 
           setCurrentStep("payment");
         }}
-        onSelectPaymentMode={(paymentMode) => {
-          setFlowDraft((currentDraft) => ({
-            ...currentDraft,
-            paymentMode,
-          }));
+        onSelectPaymentMode={(paymentMode: DonationPaymentMode) => {
+          updateDraft({ paymentMode });
         }}
         onBackFromPayment={() => {
           setCurrentStep("amount");
@@ -195,14 +266,7 @@ export function DonationPageClient({ donation }: DonationPageClientProps) {
         onBackFromReview={() => {
           setCurrentStep("payment");
         }}
-        onConfirmPreview={() => {
-          setShowPreviewNotice(true);
-          setIsDonationDialogOpen(false);
-          setCurrentStep("auth");
-          setFlowDraft({
-            ...INITIAL_DONATION_FLOW_DRAFT,
-          });
-        }}
+        onConfirmDonation={handleConfirmDonation}
       />
 
       <Footer />

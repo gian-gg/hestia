@@ -25,27 +25,37 @@ import {
 } from "@/types/donation-flow";
 import { getCampaignWeb3Preview } from "@/constants/web3-preview";
 
+type DialogCurrentUser = {
+  id: string;
+  name: string;
+  email: string;
+};
+
 type DonationFlowDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   donation: ActiveDonation;
   currentStep: DonationFlowStep;
   draft: DonationFlowDraft;
-  guestEmailError: string | null;
+  currentUser: DialogCurrentUser | null;
+  guestNameError: string | null;
+  isGoogleSignInPending: boolean;
+  googleSignInError: string | null;
   onSelectGoogle: () => void;
+  onSignInWithGoogle: () => void;
   onSelectGuest: () => void;
-  onToggleGuestNotifications: () => void;
-  onGuestEmailChange: (email: string) => void;
+  onGuestNameChange: (name: string) => void;
   onContinueFromAuth: () => void;
   onSelectAmount: (amount: number) => void;
   onCustomAmountChange: (value: string) => void;
+  onMessageChange: (value: string) => void;
   onBackFromAmount: () => void;
   onContinueFromAmount: () => void;
   onSelectPaymentMode: (paymentMode: DonationPaymentMode) => void;
   onBackFromPayment: () => void;
   onContinueFromPayment: () => void;
   onBackFromReview: () => void;
-  onConfirmPreview: () => void;
+  onConfirmDonation: () => void;
 };
 
 function getPrimaryActionLabel(currentStep: DonationFlowStep): string {
@@ -54,7 +64,7 @@ function getPrimaryActionLabel(currentStep: DonationFlowStep): string {
   }
 
   if (currentStep === "amount") {
-    return "Continue to Payment";
+    return "Continue to Method";
   }
 
   if (currentStep === "payment") {
@@ -64,12 +74,22 @@ function getPrimaryActionLabel(currentStep: DonationFlowStep): string {
   return "Confirm Donation";
 }
 
-function StepProgress({ currentStep }: { currentStep: DonationFlowStep }) {
-  const currentStepIndex = DONATION_FLOW_STEPS.indexOf(currentStep);
+function StepProgress({
+  visibleSteps,
+  currentStep,
+}: {
+  visibleSteps: readonly DonationFlowStep[];
+  currentStep: DonationFlowStep;
+}) {
+  const currentStepIndex = visibleSteps.indexOf(currentStep);
+  const columnsClass =
+    visibleSteps.length === 4 ? "grid-cols-4" : "grid-cols-3";
 
   return (
-    <ol className="grid grid-cols-4 gap-1.5 text-[10px] uppercase tracking-[0.14em]">
-      {DONATION_FLOW_STEPS.map((step, index) => {
+    <ol
+      className={`grid ${columnsClass} gap-1.5 text-[10px] uppercase tracking-[0.14em]`}
+    >
+      {visibleSteps.map((step, index) => {
         const isActive = step === currentStep;
         const isCompleted = index < currentStepIndex;
 
@@ -163,28 +183,36 @@ export function DonationFlowDialog({
   donation,
   currentStep,
   draft,
-  guestEmailError,
+  currentUser,
+  guestNameError,
+  isGoogleSignInPending,
+  googleSignInError,
   onSelectGoogle,
+  onSignInWithGoogle,
   onSelectGuest,
-  onToggleGuestNotifications,
-  onGuestEmailChange,
+  onGuestNameChange,
   onContinueFromAuth,
   onSelectAmount,
   onCustomAmountChange,
+  onMessageChange,
   onBackFromAmount,
   onContinueFromAmount,
   onSelectPaymentMode,
   onBackFromPayment,
   onContinueFromPayment,
   onBackFromReview,
-  onConfirmPreview,
+  onConfirmDonation,
 }: DonationFlowDialogProps) {
   const web3Preview = getCampaignWeb3Preview(donation.id);
   const raisedPercent = Math.min(
     (donation.raisedAmount / donation.targetAmount) * 100,
     100,
   );
-  const canContinueFromAuth = draft.authMode !== null && !guestEmailError;
+  const visibleSteps = DONATION_FLOW_STEPS;
+  const canContinueFromAuth =
+    !isGoogleSignInPending &&
+    ((draft.authMode === "google" && currentUser !== null) ||
+      (draft.authMode === "guest" && !guestNameError));
   const canContinueFromAmount = draft.amount !== null && draft.amount > 0;
   const canContinueFromPayment = draft.paymentMode !== null;
   const primaryActionLabel = getPrimaryActionLabel(currentStep);
@@ -221,7 +249,7 @@ export function DonationFlowDialog({
       return;
     }
 
-    onConfirmPreview();
+    onConfirmDonation();
   }
 
   function isPrimaryActionDisabled(): boolean {
@@ -240,13 +268,15 @@ export function DonationFlowDialog({
     return false;
   }
 
+  const isBackDisabled = currentStep === "auth";
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent
         size="wide"
         className="w-[min(96vw,72rem)] overflow-hidden p-0"
       >
-        <div className="grid max-h-[88vh] overflow-hidden lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+        <div className="grid h-[min(88vh,44rem)] overflow-hidden lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
           <aside className="hidden overflow-y-auto border-r border-border/60 bg-[linear-gradient(180deg,rgba(255,140,66,0.1),rgba(255,62,62,0.04)_48%,transparent)] p-6 lg:block">
             <p className="text-[10px] tracking-[0.18em] uppercase text-primary/80">
               Donation Flow
@@ -255,9 +285,8 @@ export function DonationFlowDialog({
               {donation.title}
             </p>
             <p className="mt-2 max-w-[34ch] text-xs leading-relaxed text-muted-foreground">
-              Complete your donation in four short steps. Standard checkout
-              stays primary, with wallet payments available for eligible
-              campaigns.
+              Complete your donation in a few short steps. This prototype
+              simulates the donation — no real payment is processed.
             </p>
 
             <div className="mt-5">
@@ -267,16 +296,19 @@ export function DonationFlowDialog({
               />
             </div>
 
-            <div className="mt-5 border border-border/50 bg-background/70 p-4">
-              <p className="text-[10px] tracking-[0.14em] uppercase text-muted-foreground">
-                Why This Step Matters
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-foreground/80">
-                Choose your access mode, set the amount, pick a payment method,
-                then confirm your donation. Closing the dialog keeps your
-                progress until the page is refreshed.
-              </p>
-            </div>
+            {currentUser && (
+              <div className="mt-5 border border-emerald-500/25 bg-emerald-500/8 p-4">
+                <p className="text-[10px] tracking-[0.14em] uppercase text-emerald-700/80">
+                  Signed in
+                </p>
+                <p className="mt-1 text-sm font-medium text-foreground">
+                  {currentUser.name}
+                </p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                  {currentUser.email}
+                </p>
+              </div>
+            )}
 
             {web3Preview.walletDonationEnabled && (
               <div className="mt-5 border border-primary/20 bg-[linear-gradient(145deg,rgba(255,62,62,0.08),rgba(255,140,66,0.08),rgba(255,255,255,0.96))] p-4">
@@ -284,11 +316,11 @@ export function DonationFlowDialog({
                   Wallet Available
                 </p>
                 <p className="mt-2 text-xs font-medium text-foreground">
-                  {web3Preview.network} wallet donations are enabled for this
+                  {web3Preview.network} wallet donations are tagged for this
                   campaign.
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-                  Fiat remains the default path. Wallet donors can use{" "}
+                  In the live product, wallet donors would use{" "}
                   {web3Preview.acceptedTokens.join(", ")} and receive an onchain
                   receipt.
                 </p>
@@ -300,8 +332,8 @@ export function DonationFlowDialog({
             <div className="flex items-start justify-between gap-4 border-b border-border/60 p-5 sm:p-6">
               <div className="min-w-0">
                 <p className="text-[10px] tracking-[0.16em] uppercase text-muted-foreground">
-                  Step {DONATION_FLOW_STEPS.indexOf(currentStep) + 1} of{" "}
-                  {DONATION_FLOW_STEPS.length}
+                  Step {visibleSteps.indexOf(currentStep) + 1} of{" "}
+                  {visibleSteps.length}
                 </p>
                 <AlertDialogTitle className="mt-1 text-lg font-semibold tracking-[-0.02em] sm:text-xl">
                   {donation.title}
@@ -327,26 +359,34 @@ export function DonationFlowDialog({
             </div>
 
             <div className="border-b border-border/60 px-5 py-4 sm:px-6">
-              <StepProgress currentStep={currentStep} />
+              <StepProgress
+                visibleSteps={visibleSteps}
+                currentStep={currentStep}
+              />
             </div>
 
-            <div className="min-h-0 overflow-y-auto p-5 sm:p-6">
+            <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
               {currentStep === "auth" && (
                 <AuthStep
                   draft={draft}
-                  guestEmailError={guestEmailError}
+                  currentUser={currentUser}
+                  guestNameError={guestNameError}
+                  isGoogleSignInPending={isGoogleSignInPending}
+                  googleSignInError={googleSignInError}
                   onSelectGoogle={onSelectGoogle}
+                  onSignInWithGoogle={onSignInWithGoogle}
                   onSelectGuest={onSelectGuest}
-                  onToggleGuestNotifications={onToggleGuestNotifications}
-                  onGuestEmailChange={onGuestEmailChange}
+                  onGuestNameChange={onGuestNameChange}
                 />
               )}
 
               {currentStep === "amount" && (
                 <AmountStep
                   amount={draft.amount}
+                  message={draft.message}
                   onSelectAmount={onSelectAmount}
                   onCustomAmountChange={onCustomAmountChange}
+                  onMessageChange={onMessageChange}
                 />
               )}
 
@@ -359,16 +399,12 @@ export function DonationFlowDialog({
               )}
 
               {currentStep === "review" && (
-                <ReviewStep donation={donation} draft={draft} />
-              )}
-
-              <div className="mt-6 lg:hidden">
-                <CampaignSnapshot
+                <ReviewStep
                   donation={donation}
-                  raisedPercent={raisedPercent}
-                  compact
+                  draft={draft}
+                  currentUser={currentUser}
                 />
-              </div>
+              )}
             </div>
 
             <div className="sticky bottom-0 border-t border-border/60 bg-background/98 px-5 py-4 backdrop-blur-sm sm:px-6">
@@ -377,7 +413,7 @@ export function DonationFlowDialog({
                   type="button"
                   variant="outline"
                   onClick={handleBack}
-                  disabled={currentStep === "auth"}
+                  disabled={isBackDisabled}
                 >
                   Back
                 </Button>
