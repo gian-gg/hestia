@@ -66,9 +66,12 @@ export function getCampaignAnalytics(
     0,
     ...campaign.donors.map((donor) => donor.amount),
   );
-  const topAllocation = campaign.breakdown.reduce((largest, entry) =>
-    entry.amount > largest.amount ? entry : largest,
-  );
+  const topAllocation =
+    campaign.breakdown.length > 0
+      ? campaign.breakdown.reduce((largest, entry) =>
+          entry.amount > largest.amount ? entry : largest,
+        )
+      : { label: "Not allocated yet", amount: 0 };
   const transparency = getDonationTransparency(campaign);
 
   return {
