@@ -17,6 +17,7 @@ import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
 import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
 import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overview-tab";
+import { PostUpdateDialog } from "@/components/dashboard/post-update-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -76,9 +77,8 @@ const STATUS_STYLES: Record<
   },
 };
 
-const ACTION_MESSAGES: Record<"edit" | "update" | "complete", string> = {
+const ACTION_MESSAGES: Record<"edit" | "complete", string> = {
   edit: "Editing flow is staged here — fields are still fixture-backed.",
-  update: "Update composer will open here once persistence is wired in.",
   complete: "Completion workflow is staged — no status change applied yet.",
 };
 
@@ -93,6 +93,7 @@ export function MyCampaignDetailPage({
   const web3Preview = getCampaignWeb3Preview(campaign.id);
   const [activeTab, setActiveTab] = useState<CampaignDetailTab>("overview");
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isComposerOpen, setIsComposerOpen] = useState(false);
 
   const tabItems: readonly {
     id: CampaignDetailTab;
@@ -275,7 +276,7 @@ export function MyCampaignDetailPage({
                 <Button
                   type="button"
                   className="rounded-none"
-                  onClick={() => setFeedback(ACTION_MESSAGES.update)}
+                  onClick={() => setIsComposerOpen(true)}
                 >
                   <HugeiconsIcon icon={PencilEdit02Icon} size={14} />
                   Post Update
@@ -559,6 +560,15 @@ export function MyCampaignDetailPage({
           </div>
         </section>
       </div>
+
+      <PostUpdateDialog
+        organizerName={campaign.organizer.name}
+        open={isComposerOpen}
+        onOpenChange={setIsComposerOpen}
+        onSubmitted={() =>
+          setFeedback("Update saved (persistence coming soon).")
+        }
+      />
     </section>
   );
 }
