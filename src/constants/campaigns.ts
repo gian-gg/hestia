@@ -58,6 +58,8 @@ export type ActiveDonation = {
   longDescription: string;
   location: string;
   createdAt: string;
+  startDate: string;
+  endDate: string;
   targetAmount: number;
   raisedAmount: number;
   donorCount: number;
@@ -92,6 +94,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "As the new school year approaches, 120 students in Barangay Rosario face the reality of attending classes without basic supplies. Many families in this community earn below the poverty threshold, making school essentials a significant financial burden. This campaign provides each student with a complete kit: notebooks, ballpoint pens, pencils, rulers, a school bag, and basic art supplies. Gawad Kalinga volunteers will personally distribute the kits during a community day event, ensuring every child is ready for the first day of school.",
     location: "Barangay Rosario, Cavite",
     createdAt: "2026-02-10",
+    startDate: "2026-02-10",
+    endDate: "2026-04-11",
     targetAmount: 85000,
     raisedAmount: 72450,
     donorCount: 148,
@@ -200,6 +204,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "Typhoon Ondoy devastated Southern Leyte, displacing over 340 families and destroying local health infrastructure. Evacuation centers are overwhelmed and medical supplies are critically low. The Philippine Red Cross is mobilizing emergency medical kits containing antibiotics, wound care supplies, oral rehydration salts, and basic medications. Mobile medical teams are being deployed to reach isolated communities cut off by flooding and landslides. Every hour counts — families need immediate access to clean wound dressings and life-saving medications.",
     location: "Southern Leyte",
     createdAt: "2026-02-25",
+    startDate: "2026-02-25",
+    endDate: "2026-04-26",
     targetAmount: 250000,
     raisedAmount: 198000,
     donorCount: 412,
@@ -307,6 +313,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "The water distribution system serving Sitio Maligaya was severely damaged during the flooding season, leaving 86 households without reliable access to clean water. Families have been relying on rainwater collection and distant springs, putting children and elderly residents at risk of waterborne diseases. Habitat for Humanity PH partnered with local engineers to design a repair plan that includes replacing 400 meters of damaged pipeline, installing a new filtration unit, and reinforcing vulnerable sections against future flooding. The project has been completed successfully.",
     location: "Sitio Maligaya, Rizal",
     createdAt: "2026-01-15",
+    startDate: "2026-01-15",
+    endDate: "2026-03-16",
     targetAmount: 180000,
     raisedAmount: 180000,
     donorCount: 267,
@@ -420,6 +428,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "The monsoon season destroyed critical fishing equipment for 45 families along the coastal barangays of Mindoro. Without boats and nets, these families have lost their primary source of food and income. Bayan Academy is coordinating a recovery program that provides each family with a refurbished bangka (outrigger boat), complete fishing net sets, and essential gear like hooks, lines, and floats. The program also includes a 2-day training workshop on sustainable fishing practices and basic boat maintenance to build long-term resilience.",
     location: "Coastal Barangays, Mindoro",
     createdAt: "2026-02-05",
+    startDate: "2026-02-05",
+    endDate: "2026-04-06",
     targetAmount: 320000,
     raisedAmount: 156800,
     donorCount: 203,
@@ -531,6 +541,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "The sole health center serving Barangays Sta. Cruz, San Isidro, and Buenlag has run critically low on essential medications. With a patient population of over 2,800 residents, the center handles everything from prenatal care to childhood vaccinations and acute infections. Remote Area Medical PH is coordinating an emergency restock of antibiotics, children's vitamins, prenatal supplements, anti-hypertensives, and diabetes medications. The restocking will cover an estimated 4 months of patient needs and includes cold-chain medications that require specialized transport.",
     location: "Brgy. Sta. Cruz, Pangasinan",
     createdAt: "2026-02-20",
+    startDate: "2026-02-20",
+    endDate: "2026-04-21",
     targetAmount: 120000,
     raisedAmount: 108600,
     donorCount: 189,
@@ -637,6 +649,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "Eighteen outstanding senior high school graduates from low-income families in Quezon City are at risk of not continuing to college despite their academic excellence. The Ayala Foundation scholarship fund covers college entrance exam fees, first-semester tuition at partner state universities, a modest monthly stipend for transportation and meals, and essential textbooks. Each scholar is paired with a mentor from the Foundation's alumni network. This investment in education creates a ripple effect — scholarship recipients historically return to support their communities upon graduating.",
     location: "Quezon City, Metro Manila",
     createdAt: "2026-01-25",
+    startDate: "2026-01-25",
+    endDate: "2026-03-26",
     targetAmount: 450000,
     raisedAmount: 247500,
     donorCount: 326,
@@ -747,6 +761,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "Five hundred families are currently sheltering across four evacuation centers in Tacloban City following widespread flooding. DSWD Region VIII is assembling three-day family food packs containing rice, canned goods, noodles, coffee, sugar, and powdered milk. Each pack feeds a family of five for 72 hours. Packing operations are underway at the regional warehouse, with volunteer teams from local universities handling assembly. Distribution is being prioritized to centers with the highest concentration of children under 5 and elderly residents.",
     location: "Tacloban City, Leyte",
     createdAt: "2026-02-26",
+    startDate: "2026-02-26",
+    endDate: "2026-04-27",
     targetAmount: 200000,
     raisedAmount: 167000,
     donorCount: 358,
@@ -846,6 +862,8 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
       "Barangay San Vicente relies on an unstable grid connection that frequently leaves the community hall without power for 8–12 hours daily. This disrupts essential services like health consultations, community meetings, and emergency communications. WWF Philippines is sponsoring the installation of a 5kW solar panel system with battery storage, providing reliable power for the barangay hall and a community charging station where residents can charge phones and emergency radios. The project also serves as a demonstration site for renewable energy adoption across neighboring barangays.",
     location: "Brgy. San Vicente, Palawan",
     createdAt: "2026-02-01",
+    startDate: "2026-02-01",
+    endDate: "2026-04-02",
     targetAmount: 280000,
     raisedAmount: 89600,
     donorCount: 97,

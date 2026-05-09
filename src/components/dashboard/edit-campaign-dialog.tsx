@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   Edit02Icon,
@@ -40,6 +41,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CATEGORY_OPTIONS } from "@/components/dashboard/new-campaign-form/types";
 import type { ActiveDonation } from "@/constants/campaigns";
 import { GRAIN_TEXTURE } from "@/constants/landing";
+import { updateCampaign } from "@/app/app/my-campaigns/[id]/actions";
 
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 280;
@@ -94,6 +96,7 @@ export function EditCampaignDialog({
   onOpenChange,
   onSubmitted,
 }: EditCampaignDialogProps) {
+  const router = useRouter();
   const initialStartDate = toDateInputValue(startDate ?? campaign.createdAt);
   const initialEndDate = toDateInputValue(
     endDate ?? addDays(initialStartDate, 30),
@@ -218,8 +221,19 @@ export function EditCampaignDialog({
     setError(null);
 
     try {
-      // Stub: persistence wires in here later.
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      const fd = new FormData();
+      fd.set("title", trimmedTitle);
+      fd.set("description", trimmedDescription);
+      fd.set("longDescription", trimmedLongDescription);
+      fd.set("location", trimmedLocation);
+      fd.set("category", category);
+      fd.set("startDate", start);
+      fd.set("endDate", end);
+      if (bannerFile) fd.set("banner", bannerFile);
+      if (iconFile) fd.set("icon", iconFile);
+
+      await updateCampaign(campaign.id, fd);
+      router.refresh();
       onSubmitted?.();
       onOpenChange(false);
       resetState();

@@ -40,6 +40,8 @@ function toActiveDonation(
     longDescription: row.longDescription,
     location: row.location,
     createdAt: row.createdAt.toISOString().slice(0, 10),
+    startDate: row.startDate,
+    endDate: row.endDate,
     targetAmount: row.targetAmount,
     raisedAmount: 0,
     donorCount: 0,

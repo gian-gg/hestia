@@ -619,11 +619,11 @@ export function MyCampaignDetailPage({
 
       <EditCampaignDialog
         campaign={campaign}
+        startDate={campaign.startDate}
+        endDate={campaign.endDate}
         open={isEditOpen}
         onOpenChange={setIsEditOpen}
-        onSubmitted={() =>
-          setFeedback("Campaign updated (persistence coming soon).")
-        }
+        onSubmitted={() => setFeedback("Campaign details updated.")}
       />
     </section>
   );
