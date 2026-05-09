@@ -4,10 +4,8 @@ import { useMemo, useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { DonationFlowDialog } from "@/components/campaigns/flow/donation-flow-dialog";
-import {
-  DonationSuccessCard,
-  type DonationReceipt,
-} from "@/components/campaigns/flow/donation-success-card";
+import type { DonationReceipt } from "@/components/campaigns/flow/donation-success-card";
+import { DonationSuccessDialog } from "@/components/campaigns/flow/donation-success-dialog";
 import { MotionPage } from "@/components/motion/primitives";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
@@ -88,6 +86,7 @@ export function DonationPageClient({
   const [successReceipt, setSuccessReceipt] = useState<DonationReceipt | null>(
     null,
   );
+  const [isSuccessDialogOpen, setIsSuccessDialogOpen] = useState(false);
   const [isGoogleSignInPending, setIsGoogleSignInPending] = useState(false);
   const [googleSignInError, setGoogleSignInError] = useState<string | null>(
     null,
@@ -115,6 +114,7 @@ export function DonationPageClient({
   }
 
   function handleOpenDialog(): void {
+    setIsSuccessDialogOpen(false);
     setSuccessReceipt(null);
     resetFlow();
     setIsDonationDialogOpen(true);
@@ -143,6 +143,7 @@ export function DonationPageClient({
     // shows up in campaign aggregates and the donor's dashboard.
     setSuccessReceipt(receipt);
     setIsDonationDialogOpen(false);
+    setIsSuccessDialogOpen(true);
     resetFlow();
   }
 
@@ -186,13 +187,6 @@ export function DonationPageClient({
           <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
             Donations on this prototype are simulated.
           </p>
-          {successReceipt && (
-            <DonationSuccessCard
-              receipt={successReceipt}
-              onDonateAgain={handleOpenDialog}
-              onDismiss={() => setSuccessReceipt(null)}
-            />
-          )}
           <DonationDetail donation={donation} />
         </div>
       </section>
@@ -267,6 +261,13 @@ export function DonationPageClient({
           setCurrentStep("payment");
         }}
         onConfirmDonation={handleConfirmDonation}
+      />
+
+      <DonationSuccessDialog
+        open={isSuccessDialogOpen}
+        onOpenChange={setIsSuccessDialogOpen}
+        receipt={successReceipt}
+        onDonateAgain={handleOpenDialog}
       />
 
       <Footer />
