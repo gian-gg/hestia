@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -142,6 +143,31 @@ export const campaignBreakdown = pgTable("campaign_breakdown", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const campaignMilestoneType = pgEnum("campaign_milestone_type", [
+  "started",
+  "verified",
+  "completed",
+  "edited",
+]);
+
+export const campaignTimeline = pgTable(
+  "campaign_timeline",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campaign.id, { onDelete: "cascade" }),
+    type: campaignMilestoneType("type").notNull(),
+    occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("campaign_timeline_campaign_type_unique")
+      .on(table.campaignId, table.type)
+      .where(sql`${table.type} <> 'edited'`),
+  ],
+);
+
 export const campaignUpdate = pgTable("campaign_update", {
   id: uuid("id").primaryKey().defaultRandom(),
   campaignId: uuid("campaign_id")
@@ -152,5 +178,9 @@ export const campaignUpdate = pgTable("campaign_update", {
     .references(() => user.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
   body: text("body").notNull(),
+  mediaUrls: text("media_urls")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

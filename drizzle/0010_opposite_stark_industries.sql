@@ -1,0 +1,2 @@
+DROP INDEX "campaign_timeline_campaign_type_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "campaign_timeline_campaign_type_unique" ON "campaign_timeline" USING btree ("campaign_id","type") WHERE "campaign_timeline"."type" <> 'edited';

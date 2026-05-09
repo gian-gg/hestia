@@ -3,7 +3,12 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign, campaignBreakdown } from "@/db/schema";
+import {
+  campaign,
+  campaignBreakdown,
+  campaignTimeline,
+  campaignUpdate,
+} from "@/db/schema";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
@@ -35,6 +40,8 @@ export async function getCampaignsForOrganization(
     longDescription: row.longDescription,
     location: row.location,
     createdAt: row.createdAt.toISOString().slice(0, 10),
+    startDate: row.startDate,
+    endDate: row.endDate,
     targetAmount: row.targetAmount,
     raisedAmount: 0,
     donorCount: 0,
@@ -50,6 +57,7 @@ export async function getCampaignsForOrganization(
     iconUrl: row.iconUrl,
     bannerUrl: row.bannerUrl,
     updates: [],
+    milestones: [],
     breakdown: [],
     donors: [],
   }));
@@ -76,6 +84,18 @@ export async function getCampaignByIdForOrganization(
     .where(eq(campaignBreakdown.campaignId, row.id))
     .orderBy(asc(campaignBreakdown.position));
 
+  const updateRows = await db
+    .select()
+    .from(campaignUpdate)
+    .where(eq(campaignUpdate.campaignId, row.id))
+    .orderBy(desc(campaignUpdate.createdAt));
+
+  const milestoneRows = await db
+    .select()
+    .from(campaignTimeline)
+    .where(eq(campaignTimeline.campaignId, row.id))
+    .orderBy(desc(campaignTimeline.occurredAt));
+
   return {
     id: row.id,
     title: row.title,
@@ -83,6 +103,8 @@ export async function getCampaignByIdForOrganization(
     longDescription: row.longDescription,
     location: row.location,
     createdAt: row.createdAt.toISOString().slice(0, 10),
+    startDate: row.startDate,
+    endDate: row.endDate,
     targetAmount: row.targetAmount,
     raisedAmount: 0,
     donorCount: 0,
@@ -97,7 +119,18 @@ export async function getCampaignByIdForOrganization(
     },
     iconUrl: row.iconUrl,
     bannerUrl: row.bannerUrl,
-    updates: [],
+    updates: updateRows.map((u) => ({
+      id: u.id,
+      title: u.title,
+      body: u.body,
+      mediaUrls: u.mediaUrls,
+      createdAt: u.createdAt.toISOString(),
+    })),
+    milestones: milestoneRows.map((m) => ({
+      id: m.id,
+      type: m.type,
+      occurredAt: m.occurredAt.toISOString(),
+    })),
     breakdown: breakdownRows.map((b) => ({
       label: b.label,
       amount: b.amount,

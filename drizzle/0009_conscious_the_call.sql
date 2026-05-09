@@ -1,0 +1,1 @@
+ALTER TYPE "public"."campaign_milestone_type" ADD VALUE 'edited';

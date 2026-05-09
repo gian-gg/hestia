@@ -434,7 +434,10 @@ export function MyDonationDetailPage({
             )}
 
             {activeTab === "updates" && (
-              <CampaignUpdatesTimeline updates={campaign.updates} />
+              <CampaignUpdatesTimeline
+                milestones={campaign.milestones}
+                createdAt={campaign.createdAt}
+              />
             )}
 
             {activeTab === "transparency" && (

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
+import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationDetailProps = {
@@ -13,30 +14,6 @@ type DonationDetailProps = {
 };
 
 type CampaignTab = "feed" | "about" | "transparency";
-
-type OrganizerPost = {
-  date: string;
-  title: string;
-  body: string;
-};
-
-const MOCK_ORGANIZER_POSTS: readonly OrganizerPost[] = [
-  {
-    date: "2026-03-04",
-    title: "Distribution day is locked in",
-    body: "We've confirmed the community hall in Barangay Rosario for March 22. Volunteers will hand each kit to students personally — photos and a short recap will be posted here the same evening.",
-  },
-  {
-    date: "2026-02-26",
-    title: "Thank you for getting us past 80%",
-    body: "Crossing ₱70,000 raised means we've already secured the notebooks, pens, and bags. Remaining funds go toward art supplies and a small contingency for late additions to the roster.",
-  },
-  {
-    date: "2026-02-18",
-    title: "Why we partnered with local suppliers",
-    body: "Instead of a single bulk vendor, we split the order across three Cavite-based shops. Slightly higher cost, but it keeps the money inside the community and gave us better pricing on bags.",
-  },
-];
 
 export function DonationDetail({ donation }: DonationDetailProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
@@ -122,102 +99,81 @@ export function DonationDetail({ donation }: DonationDetailProps) {
             <h2 className="text-xs tracking-[0.16em] uppercase text-muted-foreground">
               Updates from {donation.organizer.name}
             </h2>
-            {MOCK_ORGANIZER_POSTS.map((post, i) => (
-              <motion.article
-                key={post.date + post.title}
-                className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5"
-                initial={
-                  shouldReduceMotion
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 8 }
-                }
-                animate={{ opacity: 1, y: 0 }}
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : {
-                        duration: 0.5,
-                        delay: 0.1 + i * 0.08,
-                        ease: [0.22, 1, 0.36, 1],
-                      }
-                }
-              >
-                <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
-                  {new Date(post.date).toLocaleDateString("en-PH", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
-                  <span className="mx-1.5 text-muted-foreground/40">·</span>
-                  {donation.organizer.name}
+            {donation.updates.length === 0 ? (
+              <div className="border border-dashed border-border/60 bg-background/72 px-6 py-12 text-center backdrop-blur-sm">
+                <p className="text-sm font-medium text-muted-foreground">
+                  No updates yet
                 </p>
-                <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground">
-                  {post.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-foreground/85">
-                  {post.body}
+                <p className="mt-1 text-xs text-muted-foreground/60">
+                  The organizer hasn&apos;t posted any updates for this campaign
+                  yet.
                 </p>
-              </motion.article>
-            ))}
+              </div>
+            ) : (
+              donation.updates.map((post, i) => (
+                <motion.article
+                  key={post.id}
+                  className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5"
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 1, y: 0 }
+                      : { opacity: 0, y: 8 }
+                  }
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : {
+                          duration: 0.5,
+                          delay: 0.1 + i * 0.08,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
+                  }
+                >
+                  <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
+                    {new Date(post.createdAt).toLocaleDateString("en-PH", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
+                    <span className="mx-1.5 text-muted-foreground/40">·</span>
+                    {donation.organizer.name}
+                  </p>
+                  <h3 className="mt-1.5 text-sm font-semibold tracking-[-0.01em] text-foreground">
+                    {post.title}
+                  </h3>
+                  {post.body ? (
+                    <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-foreground/85">
+                      {post.body}
+                    </p>
+                  ) : null}
+                  {post.mediaUrls.length > 0 ? (
+                    <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                      {post.mediaUrls.map((url, idx) => (
+                        <div
+                          key={url}
+                          className="relative aspect-square overflow-hidden border border-border/60 bg-background/60"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={url}
+                            alt={`${post.title} attachment ${String(idx + 1)}`}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </motion.article>
+              ))
+            )}
           </div>
 
           <div className="space-y-6">
-            <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
-              <h2 className="mb-4 text-xs tracking-[0.16em] uppercase text-muted-foreground">
-                Activity Timeline
-              </h2>
-              <div className="relative space-y-0">
-                <div
-                  aria-hidden
-                  className="absolute top-1 bottom-1 left-[5px] w-px bg-border/70"
-                />
-
-                {donation.updates.map((update, i) => (
-                  <motion.div
-                    key={update.date + i}
-                    className="relative flex gap-3 pb-5 last:pb-0"
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 1, x: 0 }
-                        : { opacity: 0, x: -8 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : {
-                            duration: 0.5,
-                            delay: 0.1 + i * 0.08,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
-                    }
-                  >
-                    <div className="relative z-10 mt-1.5 flex h-[11px] w-[11px] shrink-0 items-center justify-center">
-                      <div
-                        className={`h-[7px] w-[7px] rounded-full ${
-                          i === 0
-                            ? "bg-primary ring-2 ring-primary/20"
-                            : "bg-border"
-                        }`}
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
-                        {new Date(update.date).toLocaleDateString("en-PH", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-foreground/85">
-                        {update.text}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+            <CampaignUpdatesTimeline
+              milestones={donation.milestones}
+              createdAt={donation.createdAt}
+            />
 
             <DonorsList
               donors={donation.donors}

@@ -1,26 +1,33 @@
-import type { ActiveDonation } from "@/constants/campaigns";
+import type {
+  ActiveDonation,
+  CampaignMilestoneType,
+} from "@/constants/campaigns";
 
-export type DonationTransparencyStatus = "anchored" | "syncing" | "queued";
+export type ProofRecordKind = "manifest" | "milestone" | "update";
 
-export type DonationTransparencyEvent = {
-  date: string;
+export type ProofRecord = {
+  id: string;
+  kind: ProofRecordKind;
   label: string;
-  details: string;
-  reference: string;
-  status: DonationTransparencyStatus;
+  occurredAt: string;
+  contentHash: string;
 };
 
 export type DonationTransparency = {
   network: string;
-  scope: string;
-  lastAnchoredAt: string;
   batchId: string;
-  recordsProtected: number;
-  coverage: number;
-  anchorStatus: "Anchored" | "Anchoring Live" | "Queued";
-  eventHash: string;
   auditRoot: string;
-  events: ReadonlyArray<DonationTransparencyEvent>;
+  records: readonly ProofRecord[];
+  coverage: number;
+  anchoredCount: number;
+  totalCount: number;
+};
+
+export const MILESTONE_LABEL: Record<CampaignMilestoneType, string> = {
+  started: "Campaign started",
+  verified: "Verified by Hestia",
+  completed: "Campaign completed",
+  edited: "Campaign details updated",
 };
 
 function createPseudoHash(input: string): string {
@@ -40,87 +47,68 @@ function createPseudoHash(input: string): string {
   return `0x${segments.join("")}`;
 }
 
-function createTransparencyEvents(
-  donation: ActiveDonation,
-): ReadonlyArray<DonationTransparencyEvent> {
-  const latestUpdateDate = donation.updates[0]?.date ?? donation.createdAt;
-  const latestDonationDate = donation.donors[0]?.date ?? latestUpdateDate;
-
-  const baseEvents: readonly DonationTransparencyEvent[] = [
-    {
-      date: donation.createdAt,
-      label: "Campaign manifest sealed",
-      details:
-        "Title, target, organizer, and public brief anchored as a proof manifest.",
-      reference: createPseudoHash(`${donation.id}:campaign`).slice(0, 14),
-      status: "anchored",
-    },
-    {
-      date: latestDonationDate,
-      label: "Donation batch mirrored",
-      details:
-        "Critical payment records were grouped and committed into the latest batch.",
-      reference: createPseudoHash(`${donation.id}:donations`).slice(0, 14),
-      status: donation.status === "completed" ? "anchored" : "syncing",
-    },
-  ];
-
-  if (donation.status === "completed") {
-    return [
-      ...baseEvents,
-      {
-        date: latestUpdateDate,
-        label: "Completion report anchored",
-        details:
-          "Final delivery evidence and liquidation summary were sealed into the archive root.",
-        reference: createPseudoHash(`${donation.id}:completion`).slice(0, 14),
-        status: "anchored",
-      },
-    ] as const;
-  }
-
-  return [
-    ...baseEvents,
-    {
-      date: latestUpdateDate,
-      label: "Milestone evidence queued",
-      details:
-        "Operational updates are staged for the next anchor once the batch threshold is met.",
-      reference: createPseudoHash(`${donation.id}:milestone`).slice(0, 14),
-      status: "queued",
-    },
-  ] as const;
-}
-
 export function getDonationTransparency(
   donation: ActiveDonation,
 ): DonationTransparency {
-  const lastAnchoredAt = donation.updates[0]?.date ?? donation.createdAt;
+  const manifest: ProofRecord = {
+    id: "manifest",
+    kind: "manifest",
+    label: "Campaign manifest",
+    occurredAt: donation.createdAt,
+    contentHash: createPseudoHash(
+      `${donation.id}:manifest:${donation.title}:${donation.createdAt}:${String(
+        donation.targetAmount,
+      )}`,
+    ),
+  };
+
+  const milestoneRecords: ProofRecord[] = donation.milestones.map(
+    (milestone) => ({
+      id: `milestone-${milestone.id}`,
+      kind: "milestone",
+      label: MILESTONE_LABEL[milestone.type],
+      occurredAt: milestone.occurredAt,
+      contentHash: createPseudoHash(
+        `${donation.id}:milestone:${milestone.type}:${milestone.occurredAt}`,
+      ),
+    }),
+  );
+
+  const updateRecords: ProofRecord[] = donation.updates.map((update) => ({
+    id: `update-${update.id}`,
+    kind: "update",
+    label: update.title,
+    occurredAt: update.createdAt,
+    contentHash: createPseudoHash(
+      `${donation.id}:update:${update.id}:${update.createdAt}`,
+    ),
+  }));
+
+  const records = [manifest, ...milestoneRecords, ...updateRecords].sort(
+    (a, b) =>
+      a.occurredAt < b.occurredAt ? 1 : a.occurredAt > b.occurredAt ? -1 : 0,
+  );
+
+  const totalCount = records.length;
+  const anchoredCount = totalCount;
+  const coverage =
+    totalCount === 0 ? 0 : Math.round((anchoredCount / totalCount) * 100);
+
   const batchId = `HST-${donation.createdAt.replaceAll("-", "")}-${donation.id
-    .slice(-3)
+    .slice(-4)
     .toUpperCase()}`;
-  const recordsProtected =
-    donation.updates.length +
-    donation.breakdown.length +
-    donation.donors.length +
-    2;
 
-  const coverage = donation.status === "completed" ? 100 : 88;
-
-  const anchorStatus = donation.status === "completed" ? "Anchored" : "Queued";
+  const auditRoot = createPseudoHash(
+    `${donation.id}:root:${records.map((r) => r.contentHash).join(":")}`,
+  );
 
   return {
-    network: "Base Sepolia",
-    scope: "Critical records only",
-    lastAnchoredAt,
+    network: "Paseo Asset Hub",
     batchId,
-    recordsProtected,
+    auditRoot,
+    records,
     coverage,
-    anchorStatus,
-    eventHash: createPseudoHash(`${donation.id}:event:${lastAnchoredAt}`),
-    auditRoot: createPseudoHash(
-      `${donation.id}:root:${lastAnchoredAt}:${String(donation.targetAmount)}`,
-    ),
-    events: createTransparencyEvents(donation),
+    anchoredCount,
+    totalCount,
   };
 }

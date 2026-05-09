@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { campaign, organization } from "@/db/schema";
 import { getCampaignByIdForAdmin } from "@/lib/admin-campaigns";
+import { recordCampaignMilestone } from "@/lib/campaign-milestones";
 import { isAdminEmail } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 import { getOrganizationById } from "@/lib/organizations";
@@ -85,9 +86,15 @@ async function setCampaignStatus(
     .set({ status: next, updatedAt: new Date() })
     .where(eq(campaign.id, id));
 
+  if (next === "active") {
+    await recordCampaignMilestone(id, "verified");
+  }
+
   revalidatePath("/app/admin");
   revalidatePath(`/app/admin/campaigns/${id}`);
   revalidatePath("/app/my-campaigns");
+  revalidatePath(`/app/my-campaigns/${id}`);
+  revalidatePath(`/campaigns/${id}`);
 }
 
 export async function approveCampaign(formData: FormData): Promise<void> {
