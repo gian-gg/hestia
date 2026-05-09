@@ -10,6 +10,7 @@ import { GoogleLogo } from "@/components/auth/google-logo";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { signInAsDemo } from "@/app/get-started/actions";
+import { DemoSignInButton } from "@/components/auth/demo-sign-in-button";
 
 interface AuthCardProps {
   showDemoButton?: boolean;
@@ -155,13 +156,7 @@ export function AuthCard({ showDemoButton = false }: AuthCardProps) {
         {/* Demo sign-in or browse link */}
         {showDemoButton ? (
           <form action={signInAsDemo} className="mt-4 w-full">
-            <Button
-              type="submit"
-              variant="ghost"
-              className="w-full text-xs text-muted-foreground hover:text-foreground"
-            >
-              Sign in as Demo User →
-            </Button>
+            <DemoSignInButton />
           </form>
         ) : (
           <Button
