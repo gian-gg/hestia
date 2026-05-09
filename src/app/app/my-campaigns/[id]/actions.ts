@@ -8,6 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { campaign, campaignUpdate } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { recordCampaignMilestone } from "@/lib/campaign-milestones";
 import { getOrganizationForUser } from "@/lib/organizations";
 import { CAMPAIGN_BUCKET, supabaseAdmin } from "@/lib/supabase";
 
@@ -153,4 +154,52 @@ export async function postCampaignUpdate(
   revalidatePath(`/campaigns/${campaignId}`);
 
   return { id: updateId };
+}
+
+export async function completeCampaign(campaignId: string): Promise<void> {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    redirect("/get-started");
+  }
+
+  const org = await getOrganizationForUser(session.user.id);
+  if (!org) {
+    throw new Error(
+      "You need an approved organization to complete a campaign.",
+    );
+  }
+
+  const [campaignRow] = await db
+    .select()
+    .from(campaign)
+    .where(
+      and(eq(campaign.id, campaignId), eq(campaign.organizationId, org.id)),
+    )
+    .limit(1);
+
+  if (!campaignRow) {
+    throw new Error("Campaign not found or not owned by your organization.");
+  }
+
+  if (campaignRow.status === "completed") {
+    return;
+  }
+
+  if (campaignRow.status !== "active") {
+    throw new Error(
+      `Cannot complete a campaign with status "${campaignRow.status}".`,
+    );
+  }
+
+  await db
+    .update(campaign)
+    .set({ status: "completed", updatedAt: new Date() })
+    .where(eq(campaign.id, campaignId));
+
+  await recordCampaignMilestone(campaignId, "completed");
+
+  revalidatePath(`/app/my-campaigns/${campaignId}`);
+  revalidatePath(`/campaigns/${campaignId}`);
+  revalidatePath("/app/my-campaigns");
 }

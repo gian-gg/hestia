@@ -435,7 +435,7 @@ export function MyDonationDetailPage({
 
             {activeTab === "updates" && (
               <CampaignUpdatesTimeline
-                updates={campaign.updates}
+                milestones={campaign.milestones}
                 createdAt={campaign.createdAt}
               />
             )}

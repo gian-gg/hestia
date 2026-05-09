@@ -23,6 +23,14 @@ export type DonationUpdate = {
   createdAt: string;
 };
 
+export type CampaignMilestoneType = "started" | "verified" | "completed";
+
+export type CampaignMilestone = {
+  id: string;
+  type: CampaignMilestoneType;
+  occurredAt: string;
+};
+
 export type DonationBreakdown = {
   label: string;
   amount: number;
@@ -58,6 +66,7 @@ export type ActiveDonation = {
   category: Exclude<DonationCategory, "All">;
   organizer: DonationOrganizer;
   updates: readonly DonationUpdate[];
+  milestones: readonly CampaignMilestone[];
   breakdown: readonly DonationBreakdown[];
   donors: readonly Donor[];
   iconUrl?: string | null;
@@ -126,6 +135,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-10",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "School bags", amount: 30000 },
       { label: "Notebooks & paper", amount: 18000 },
@@ -232,6 +242,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-25",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "First-aid kits (340 units)", amount: 85000 },
       { label: "Antibiotics & medications", amount: 65000 },
@@ -345,6 +356,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-01-15",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "PVC pipes & fittings", amount: 55000 },
       { label: "Filtration system", amount: 45000 },
@@ -450,6 +462,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-05",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "Bangka boats (45 units)", amount: 135000 },
       { label: "Fishing net sets", amount: 72000 },
@@ -560,6 +573,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-20",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "Antibiotics", amount: 35000 },
       { label: "Prenatal supplements", amount: 25000 },
@@ -664,6 +678,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-01-25",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "First-semester tuition", amount: 216000 },
       { label: "Monthly stipends (4 months)", amount: 108000 },
@@ -767,6 +782,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-26",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "Rice (5kg/pack × 500)", amount: 75000 },
       { label: "Canned goods & noodles", amount: 55000 },
@@ -872,6 +888,7 @@ export const ACTIVE_DONATIONS: readonly ActiveDonation[] = [
         createdAt: "2026-02-01",
       },
     ],
+    milestones: [],
     breakdown: [
       { label: "Solar panels (5kW system)", amount: 120000 },
       { label: "Battery storage units", amount: 65000 },

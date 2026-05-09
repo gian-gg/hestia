@@ -5,17 +5,28 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Megaphone01Icon } from "@hugeicons/core-free-icons";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
-import type { DonationUpdate } from "@/constants/campaigns";
+import type {
+  CampaignMilestone,
+  CampaignMilestoneType,
+} from "@/constants/campaigns";
 
 type CampaignUpdatesTimelineProps = {
-  updates: readonly DonationUpdate[];
+  milestones: readonly CampaignMilestone[];
+  /** Fallback origin date when no `started` milestone exists yet. */
   createdAt?: string;
 };
 
 type TimelineEntry = {
   date: string;
   text: string;
-  isOrigin?: boolean;
+  key: string;
+  type: CampaignMilestoneType;
+};
+
+const MILESTONE_LABEL: Record<CampaignMilestoneType, string> = {
+  started: "Campaign started",
+  verified: "Verified by Hestia",
+  completed: "Campaign completed",
 };
 
 function formatTimelineDate(date: string): string {
@@ -30,20 +41,35 @@ function formatTimelineDate(date: string): string {
 }
 
 export function CampaignUpdatesTimeline({
-  updates,
+  milestones,
   createdAt,
 }: CampaignUpdatesTimelineProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
 
-  const entries: readonly TimelineEntry[] = createdAt
-    ? [
-        ...updates.map((update) => ({
-          date: update.createdAt,
-          text: update.title,
-        })),
-        { date: createdAt, text: "Campaign started", isOrigin: true },
-      ]
-    : updates.map((update) => ({ date: update.createdAt, text: update.title }));
+  const milestoneEntries: TimelineEntry[] = milestones.map((milestone) => ({
+    key: `milestone-${milestone.id}`,
+    date: milestone.occurredAt,
+    text: MILESTONE_LABEL[milestone.type],
+    type: milestone.type,
+  }));
+
+  const hasStartedMilestone = milestones.some((m) => m.type === "started");
+  const fallbackOrigin: TimelineEntry[] =
+    !hasStartedMilestone && createdAt
+      ? [
+          {
+            key: "milestone-origin-fallback",
+            date: createdAt,
+            text: MILESTONE_LABEL.started,
+            type: "started",
+          },
+        ]
+      : [];
+
+  const entries: readonly TimelineEntry[] = [
+    ...milestoneEntries,
+    ...fallbackOrigin,
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
   return (
     <div className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-6">
@@ -57,7 +83,7 @@ export function CampaignUpdatesTimeline({
           </h3>
         </div>
         <span className="text-xs text-muted-foreground">
-          {updates.length} update{updates.length === 1 ? "" : "s"}
+          {entries.length} milestone{entries.length === 1 ? "" : "s"}
         </span>
       </div>
 
@@ -70,11 +96,11 @@ export function CampaignUpdatesTimeline({
             <HugeiconsIcon icon={Megaphone01Icon} size={28} strokeWidth={1.4} />
           </div>
           <p className="text-sm font-medium text-muted-foreground">
-            No updates yet
+            No milestones yet
           </p>
           <p className="mt-1 max-w-xs text-xs text-muted-foreground/60">
-            Post an update to keep donors in the loop on milestones, proof of
-            spend, and progress.
+            Campaign milestones — verification, completion, and other key events
+            — will land here as the campaign progresses.
           </p>
         </div>
       ) : (
@@ -86,7 +112,7 @@ export function CampaignUpdatesTimeline({
 
           {entries.map((entry, index) => (
             <motion.div
-              key={`${entry.date}-${entry.text}-${index}`}
+              key={entry.key}
               className="relative flex gap-3 pb-5 last:pb-0"
               initial={
                 shouldReduceMotion
@@ -108,10 +134,8 @@ export function CampaignUpdatesTimeline({
                 <div
                   className={`h-[7px] w-[7px] rounded-full ${
                     index === 0
-                      ? "bg-primary ring-2 ring-primary/20"
-                      : entry.isOrigin
-                        ? "bg-muted-foreground/60 ring-1 ring-border"
-                        : "bg-border"
+                      ? "bg-amber-500/80 ring-2 ring-amber-500/20"
+                      : "bg-amber-500/60 ring-1 ring-amber-500/20"
                   }`}
                 />
               </div>
@@ -119,11 +143,6 @@ export function CampaignUpdatesTimeline({
               <div>
                 <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
                   {formatTimelineDate(entry.date)}
-                  {entry.isOrigin ? (
-                    <span className="ml-2 text-muted-foreground/60">
-                      · Origin
-                    </span>
-                  ) : null}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-foreground/86">
                   {entry.text}

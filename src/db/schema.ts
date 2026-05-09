@@ -143,6 +143,31 @@ export const campaignBreakdown = pgTable("campaign_breakdown", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const campaignMilestoneType = pgEnum("campaign_milestone_type", [
+  "started",
+  "verified",
+  "completed",
+]);
+
+export const campaignTimeline = pgTable(
+  "campaign_timeline",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id")
+      .notNull()
+      .references(() => campaign.id, { onDelete: "cascade" }),
+    type: campaignMilestoneType("type").notNull(),
+    occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("campaign_timeline_campaign_type_unique").on(
+      table.campaignId,
+      table.type,
+    ),
+  ],
+);
+
 export const campaignUpdate = pgTable("campaign_update", {
   id: uuid("id").primaryKey().defaultRandom(),
   campaignId: uuid("campaign_id")

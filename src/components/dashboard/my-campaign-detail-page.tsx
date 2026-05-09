@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft02Icon,
   MoreHorizontalIcon,
@@ -34,6 +35,7 @@ import {
   getCampaignWeb3Preview,
 } from "@/constants/web3-preview";
 import { formatCampaignDate, type CampaignAnalytics } from "@/lib/campaigns";
+import { completeCampaign } from "@/app/app/my-campaigns/[id]/actions";
 
 type MyCampaignDetailPageProps = {
   campaign: ActiveDonation;
@@ -77,9 +79,8 @@ const STATUS_STYLES: Record<
   },
 };
 
-const ACTION_MESSAGES: Record<"edit" | "complete", string> = {
+const ACTION_MESSAGES: Record<"edit", string> = {
   edit: "Editing flow is staged here — fields are still fixture-backed.",
-  complete: "Completion workflow is staged — no status change applied yet.",
 };
 
 function formatCurrency(value: number): string {
@@ -91,9 +92,29 @@ export function MyCampaignDetailPage({
   analytics,
 }: MyCampaignDetailPageProps) {
   const web3Preview = getCampaignWeb3Preview(campaign.id);
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<CampaignDetailTab>("overview");
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
+
+  const handleMarkComplete = async (): Promise<void> => {
+    if (isCompleting) return;
+    setIsCompleting(true);
+    try {
+      await completeCampaign(campaign.id);
+      router.refresh();
+      setFeedback("Campaign marked complete.");
+    } catch (cause) {
+      setFeedback(
+        cause instanceof Error
+          ? cause.message
+          : "Could not complete the campaign.",
+      );
+    } finally {
+      setIsCompleting(false);
+    }
+  };
 
   const tabItems: readonly {
     id: CampaignDetailTab;
@@ -322,7 +343,11 @@ export function MyCampaignDetailPage({
                     <>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
-                        onSelect={() => setFeedback(ACTION_MESSAGES.complete)}
+                        onSelect={(event) => {
+                          event.preventDefault();
+                          void handleMarkComplete();
+                        }}
+                        disabled={isCompleting}
                       >
                         <HugeiconsIcon icon={CheckmarkCircle02Icon} size={14} />
                         Mark complete
@@ -565,7 +590,7 @@ export function MyCampaignDetailPage({
 
                 <div className="space-y-6">
                   <CampaignUpdatesTimeline
-                    updates={campaign.updates}
+                    milestones={campaign.milestones}
                     createdAt={campaign.createdAt}
                   />
                   <DonorsList

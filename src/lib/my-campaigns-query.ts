@@ -3,7 +3,12 @@ import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { campaign, campaignBreakdown, campaignUpdate } from "@/db/schema";
+import {
+  campaign,
+  campaignBreakdown,
+  campaignTimeline,
+  campaignUpdate,
+} from "@/db/schema";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
@@ -50,6 +55,7 @@ export async function getCampaignsForOrganization(
     iconUrl: row.iconUrl,
     bannerUrl: row.bannerUrl,
     updates: [],
+    milestones: [],
     breakdown: [],
     donors: [],
   }));
@@ -82,6 +88,12 @@ export async function getCampaignByIdForOrganization(
     .where(eq(campaignUpdate.campaignId, row.id))
     .orderBy(desc(campaignUpdate.createdAt));
 
+  const milestoneRows = await db
+    .select()
+    .from(campaignTimeline)
+    .where(eq(campaignTimeline.campaignId, row.id))
+    .orderBy(desc(campaignTimeline.occurredAt));
+
   return {
     id: row.id,
     title: row.title,
@@ -109,6 +121,11 @@ export async function getCampaignByIdForOrganization(
       body: u.body,
       mediaUrls: u.mediaUrls,
       createdAt: u.createdAt.toISOString(),
+    })),
+    milestones: milestoneRows.map((m) => ({
+      id: m.id,
+      type: m.type,
+      occurredAt: m.occurredAt.toISOString(),
     })),
     breakdown: breakdownRows.map((b) => ({
       label: b.label,

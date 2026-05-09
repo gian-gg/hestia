@@ -6,10 +6,15 @@ import { db } from "@/db";
 import {
   campaign,
   campaignBreakdown,
+  campaignTimeline,
   campaignUpdate,
   organization,
 } from "@/db/schema";
-import type { ActiveDonation, DonationUpdate } from "@/constants/campaigns";
+import type {
+  ActiveDonation,
+  CampaignMilestone,
+  DonationUpdate,
+} from "@/constants/campaigns";
 
 function daysUntil(endDate: string): number {
   const end = new Date(endDate);
@@ -26,6 +31,7 @@ function toActiveDonation(
   organizerIconUrl: string | null,
   breakdown: { label: string; amount: number }[] = [],
   updates: DonationUpdate[] = [],
+  milestones: CampaignMilestone[] = [],
 ): ActiveDonation {
   return {
     id: row.id,
@@ -47,6 +53,7 @@ function toActiveDonation(
       iconUrl: organizerIconUrl,
     },
     updates,
+    milestones,
     breakdown,
     donors: [],
     iconUrl: row.iconUrl,
@@ -126,6 +133,12 @@ export async function getActiveCampaignById(
     .where(eq(campaignUpdate.campaignId, id))
     .orderBy(desc(campaignUpdate.createdAt));
 
+  const milestoneRows = await db
+    .select()
+    .from(campaignTimeline)
+    .where(eq(campaignTimeline.campaignId, id))
+    .orderBy(desc(campaignTimeline.occurredAt));
+
   return toActiveDonation(
     row.campaign,
     row.organizationName,
@@ -137,6 +150,11 @@ export async function getActiveCampaignById(
       body: u.body,
       mediaUrls: u.mediaUrls,
       createdAt: u.createdAt.toISOString(),
+    })),
+    milestoneRows.map((m) => ({
+      id: m.id,
+      type: m.type,
+      occurredAt: m.occurredAt.toISOString(),
     })),
   );
 }

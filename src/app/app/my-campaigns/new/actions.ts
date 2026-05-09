@@ -8,6 +8,7 @@ import { db } from "@/db";
 import {
   campaign,
   campaignBreakdown,
+  campaignTimeline,
   type campaignCategory,
 } from "@/db/schema";
 import { auth } from "@/lib/auth";
@@ -214,6 +215,13 @@ export async function createCampaign(
         position: index,
       })),
     );
+
+    await tx
+      .insert(campaignTimeline)
+      .values({ campaignId: id, type: "started" })
+      .onConflictDoNothing({
+        target: [campaignTimeline.campaignId, campaignTimeline.type],
+      });
   });
 
   revalidatePath("/app/my-campaigns");

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
+import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
 import type { ActiveDonation } from "@/constants/campaigns";
 
 type DonationDetailProps = {
@@ -169,65 +170,10 @@ export function DonationDetail({ donation }: DonationDetailProps) {
           </div>
 
           <div className="space-y-6">
-            <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5">
-              <h2 className="mb-4 text-xs tracking-[0.16em] uppercase text-muted-foreground">
-                Activity Timeline
-              </h2>
-              <div className="relative space-y-0">
-                <div
-                  aria-hidden
-                  className="absolute top-1 bottom-1 left-[5px] w-px bg-border/70"
-                />
-
-                {donation.updates.map((update, i) => (
-                  <motion.div
-                    key={update.id}
-                    className="relative flex gap-3 pb-5 last:pb-0"
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 1, x: 0 }
-                        : { opacity: 0, x: -8 }
-                    }
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={
-                      shouldReduceMotion
-                        ? { duration: 0 }
-                        : {
-                            duration: 0.5,
-                            delay: 0.1 + i * 0.08,
-                            ease: [0.22, 1, 0.36, 1],
-                          }
-                    }
-                  >
-                    <div className="relative z-10 mt-1.5 flex h-[11px] w-[11px] shrink-0 items-center justify-center">
-                      <div
-                        className={`h-[7px] w-[7px] rounded-full ${
-                          i === 0
-                            ? "bg-primary ring-2 ring-primary/20"
-                            : "bg-border"
-                        }`}
-                      />
-                    </div>
-
-                    <div>
-                      <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
-                        {new Date(update.createdAt).toLocaleDateString(
-                          "en-PH",
-                          {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          },
-                        )}
-                      </p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-foreground/85">
-                        {update.title}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+            <CampaignUpdatesTimeline
+              milestones={donation.milestones}
+              createdAt={donation.createdAt}
+            />
 
             <DonorsList
               donors={donation.donors}
