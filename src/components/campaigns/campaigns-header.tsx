@@ -9,9 +9,15 @@ import { GRAIN_TEXTURE } from "@/constants/landing";
 
 type DonationsHeaderProps = {
   totalCampaigns: number;
+  totalRaised: number;
+  totalDonors: number;
 };
 
-export function DonationsHeader({ totalCampaigns }: DonationsHeaderProps) {
+export function DonationsHeader({
+  totalCampaigns,
+  totalRaised,
+  totalDonors,
+}: DonationsHeaderProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
   const headlineContainer = useMemo<Variants>(
     () => ({
@@ -120,15 +126,15 @@ export function DonationsHeader({ totalCampaigns }: DonationsHeaderProps) {
           },
           {
             label: "Total Raised",
-            value: 0,
+            value: totalRaised,
             prefix: "₱",
-            suffix: "k",
+            suffix: "",
           },
           {
             label: "Total Donors",
-            value: 0,
+            value: totalDonors,
             prefix: "",
-            suffix: "+",
+            suffix: "",
           },
         ].map((stat) => (
           <div
