@@ -27,6 +27,7 @@ export type SubmitDonationInput = {
   paymentMode: DonationPaymentMode;
   message: string;
   guestName: string;
+  asGuest: boolean;
 };
 
 export type SubmitDonationResult =
@@ -52,7 +53,7 @@ export async function submitDonation(
   const trimmedGuestName = input.guestName.trim().slice(0, MAX_GUEST_NAME);
 
   const session = await auth.api.getSession({ headers: await headers() });
-  const userId = session?.user.id ?? null;
+  const userId = input.asGuest ? null : (session?.user.id ?? null);
 
   if (!userId && trimmedGuestName.length === 0) {
     return { success: false, error: "Guest donations require a name." };

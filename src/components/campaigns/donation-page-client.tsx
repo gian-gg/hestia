@@ -186,6 +186,7 @@ export function DonationPageClient({
         paymentMode,
         message,
         guestName,
+        asGuest: flowDraft.authMode === "guest",
       });
 
       if (!result.success) {
