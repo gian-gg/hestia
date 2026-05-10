@@ -165,6 +165,18 @@ export async function getActiveCampaignsForOrganization(
 export async function listActiveCampaigns(): Promise<
   readonly ActiveDonation[]
 > {
+  return listCampaignsByStatus("active");
+}
+
+export async function listCompletedCampaigns(): Promise<
+  readonly ActiveDonation[]
+> {
+  return listCampaignsByStatus("completed");
+}
+
+async function listCampaignsByStatus(
+  status: "active" | "completed",
+): Promise<readonly ActiveDonation[]> {
   const rows = await db
     .select({
       campaign: campaign,
@@ -173,7 +185,7 @@ export async function listActiveCampaigns(): Promise<
     })
     .from(campaign)
     .innerJoin(organization, eq(organization.id, campaign.organizationId))
-    .where(eq(campaign.status, "active"))
+    .where(eq(campaign.status, status))
     .orderBy(desc(campaign.createdAt));
 
   const aggregates = await getAggregatesByCampaign(
@@ -231,17 +243,25 @@ export async function getActiveCampaignsByIds(
   );
 }
 
+type CampaignVisibility = "public" | "active-only" | "any";
+
 async function getCampaignBaseRow(
   id: string,
-  options: { activeOnly: boolean },
+  visibility: CampaignVisibility,
 ): Promise<{
   campaign: CampaignRow;
   organizationName: string;
   organizationIconUrl: string | null;
 } | null> {
-  const filters = options.activeOnly
-    ? and(eq(campaign.id, id), eq(campaign.status, "active"))
-    : eq(campaign.id, id);
+  const filters =
+    visibility === "active-only"
+      ? and(eq(campaign.id, id), eq(campaign.status, "active"))
+      : visibility === "public"
+        ? and(
+            eq(campaign.id, id),
+            inArray(campaign.status, ["active", "completed"]),
+          )
+        : eq(campaign.id, id);
 
   const [row] = await db
     .select({
@@ -260,20 +280,26 @@ async function getCampaignBaseRow(
 export async function getCampaignByIdAnyStatus(
   id: string,
 ): Promise<ActiveDonation | null> {
-  return loadCampaignDetail(id, { activeOnly: false });
+  return loadCampaignDetail(id, "any");
 }
 
 export async function getActiveCampaignById(
   id: string,
 ): Promise<ActiveDonation | null> {
-  return loadCampaignDetail(id, { activeOnly: true });
+  return loadCampaignDetail(id, "active-only");
+}
+
+export async function getPublicCampaignById(
+  id: string,
+): Promise<ActiveDonation | null> {
+  return loadCampaignDetail(id, "public");
 }
 
 async function loadCampaignDetail(
   id: string,
-  options: { activeOnly: boolean },
+  visibility: CampaignVisibility,
 ): Promise<ActiveDonation | null> {
-  const row = await getCampaignBaseRow(id, options);
+  const row = await getCampaignBaseRow(id, visibility);
   if (!row) return null;
 
   const [breakdownRows, updateRows, milestoneRows, aggregates, donors] =

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { DonationPageClient } from "@/components/campaigns/donation-page-client";
 import { auth } from "@/lib/auth";
-import { getActiveCampaignById } from "@/lib/public-campaigns";
+import { getPublicCampaignById } from "@/lib/public-campaigns";
 
 type DonationDetailRouteProps = {
   params: Promise<{ id: string }>;
@@ -14,7 +14,7 @@ export default async function DonationDetailRoute({
 }: DonationDetailRouteProps) {
   const { id } = await params;
   const [donation, session] = await Promise.all([
-    getActiveCampaignById(id),
+    getPublicCampaignById(id),
     auth.api.getSession({ headers: await headers() }),
   ]);
 

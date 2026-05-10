@@ -14,22 +14,100 @@ import {
 
 type DonationsGridProps = {
   campaigns: readonly ActiveDonation[];
+  completedCampaigns?: readonly ActiveDonation[];
 };
 
-export function DonationsGrid({ campaigns }: DonationsGridProps) {
+type StatusTab = "active" | "completed";
+
+const STATUS_TABS: readonly { id: StatusTab; label: string }[] = [
+  { id: "active", label: "Active" },
+  { id: "completed", label: "Completed" },
+];
+
+export function DonationsGrid({
+  campaigns,
+  completedCampaigns = [],
+}: DonationsGridProps) {
   const shouldReduceMotion = usePrefersReducedMotion();
+  const [activeStatus, setActiveStatus] = useState<StatusTab>("active");
   const [activeCategory, setActiveCategory] = useState<DonationCategory>("All");
+
+  const sourceCampaigns =
+    activeStatus === "completed" ? completedCampaigns : campaigns;
 
   const filteredDonations = useMemo(
     () =>
       activeCategory === "All"
-        ? campaigns
-        : campaigns.filter((d) => d.category === activeCategory),
-    [activeCategory, campaigns],
+        ? sourceCampaigns
+        : sourceCampaigns.filter((d) => d.category === activeCategory),
+    [activeCategory, sourceCampaigns],
   );
+
+  const emptyMessage =
+    activeStatus === "completed"
+      ? "No completed campaigns in this category yet."
+      : "No active campaigns in this category yet.";
 
   return (
     <div className="space-y-6">
+      {/* Status tabs */}
+      <LayoutGroup id="donation-status-tabs">
+        <div
+          role="tablist"
+          aria-label="Campaign status"
+          className="flex flex-wrap items-center gap-1 border-b border-border/60"
+        >
+          {STATUS_TABS.map((tab) => {
+            const isActive = activeStatus === tab.id;
+            const count =
+              tab.id === "completed"
+                ? completedCampaigns.length
+                : campaigns.length;
+
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveStatus(tab.id)}
+                className={`relative inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                  isActive
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {tab.label}
+                <span
+                  className={`min-w-[1.25rem] border px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums ${
+                    isActive
+                      ? tab.id === "completed"
+                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                        : "border-primary/30 bg-primary/10 text-primary"
+                      : "border-border/60 bg-background/65 text-muted-foreground"
+                  }`}
+                >
+                  {count}
+                </span>
+                {isActive ? (
+                  <motion.span
+                    layoutId="donation-status-underline"
+                    className={`absolute inset-x-0 -bottom-px h-0.5 ${
+                      tab.id === "completed" ? "bg-emerald-500" : "bg-primary"
+                    }`}
+                    transition={{
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 30,
+                    }}
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+      </LayoutGroup>
+
       {/* Category filter pills */}
       <LayoutGroup id="donation-category-filter">
         <div className="flex flex-wrap gap-1.5">
@@ -60,7 +138,7 @@ export function DonationsGrid({ campaigns }: DonationsGridProps) {
       {/* Donations grid */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={activeCategory}
+          key={`${activeStatus}-${activeCategory}`}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
@@ -82,9 +160,7 @@ export function DonationsGrid({ campaigns }: DonationsGridProps) {
 
           {filteredDonations.length === 0 && (
             <div className="py-16 text-center">
-              <p className="text-sm text-muted-foreground">
-                No active campaigns in this category yet.
-              </p>
+              <p className="text-sm text-muted-foreground">{emptyMessage}</p>
             </div>
           )}
         </motion.div>
