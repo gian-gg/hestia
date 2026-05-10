@@ -12,13 +12,11 @@ import Link from "next/link";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import { BentoDashboard } from "@/components/landing/bento-dashboard";
 import { Button } from "@/components/ui/button";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { useSession } from "@/lib/auth-client";
 
-type HeroSectionProps = {
-  shouldReduceMotion: boolean;
-};
-
-export function HeroSection({ shouldReduceMotion }: HeroSectionProps) {
+export function HeroSection() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const { data: session, isPending: isSessionPending } = useSession();
   const isAuthenticated = !isSessionPending && Boolean(session?.user);
 

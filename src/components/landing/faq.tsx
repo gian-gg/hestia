@@ -5,15 +5,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { PlusSignIcon, MinusSignIcon } from "@hugeicons/core-free-icons";
 
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { FAQ_ITEMS } from "@/constants/landing";
 
 import { SectionShell } from "./section-shell";
 
-type FaqProps = {
-  shouldReduceMotion: boolean;
-};
-
-export function Faq({ shouldReduceMotion }: FaqProps) {
+export function Faq() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (

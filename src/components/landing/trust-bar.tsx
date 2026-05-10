@@ -2,29 +2,17 @@
 
 import { motion } from "framer-motion";
 
-import { PUBLIC_PROFILES } from "@/constants/user-profiles";
-
-const ORG_IDS = [
-  "gawad-kalinga",
-  "philippine-red-cross",
-  "habitat-for-humanity-ph",
-  "ayala-foundation",
-  "remote-area-medical-ph",
-  "bayan-academy",
-  "wwf-philippines",
-  "dswd-region-viii",
-] as const;
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import type { LandingTrustOrg } from "@/lib/landing-data";
 
 type TrustBarProps = {
-  shouldReduceMotion: boolean;
+  orgs: readonly LandingTrustOrg[];
 };
 
-export function TrustBar({ shouldReduceMotion }: TrustBarProps) {
-  const orgs = ORG_IDS.map((id) =>
-    PUBLIC_PROFILES.find((profile) => profile.id === id),
-  ).filter((profile): profile is NonNullable<typeof profile> =>
-    Boolean(profile),
-  );
+export function TrustBar({ orgs }: TrustBarProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
+
+  if (orgs.length === 0) return null;
 
   return (
     <section
@@ -41,7 +29,6 @@ export function TrustBar({ shouldReduceMotion }: TrustBarProps) {
           </span>
         </div>
 
-        {/* Marquee */}
         <div className="relative -mx-4 overflow-hidden sm:-mx-10">
           <span
             aria-hidden
@@ -54,11 +41,7 @@ export function TrustBar({ shouldReduceMotion }: TrustBarProps) {
           {shouldReduceMotion ? (
             <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-4 py-1 sm:px-10">
               {orgs.map((org) => (
-                <OrgBadge
-                  key={org.id}
-                  initials={org.initials}
-                  name={org.name}
-                />
+                <OrgBadge key={org.id} org={org} />
               ))}
             </div>
           ) : (
@@ -76,11 +59,7 @@ export function TrustBar({ shouldReduceMotion }: TrustBarProps) {
               {[0, 1].map((set) => (
                 <div key={set} className="flex shrink-0 gap-10">
                   {orgs.map((org) => (
-                    <OrgBadge
-                      key={`${set}-${org.id}`}
-                      initials={org.initials}
-                      name={org.name}
-                    />
+                    <OrgBadge key={`${set}-${org.id}`} org={org} />
                   ))}
                 </div>
               ))}
@@ -92,16 +71,30 @@ export function TrustBar({ shouldReduceMotion }: TrustBarProps) {
   );
 }
 
-function OrgBadge({ initials, name }: { initials: string; name: string }) {
+function OrgBadge({ org }: { org: LandingTrustOrg }) {
   return (
     <div className="flex shrink-0 items-center gap-2.5 text-xs font-medium tracking-[-0.005em] text-foreground/75">
-      <span
-        aria-hidden
-        className="grid h-8 w-8 place-items-center bg-foreground/[0.06] text-[10px] font-semibold tracking-wider text-foreground/80 ring-1 ring-foreground/10"
-      >
-        {initials}
-      </span>
-      <span className="whitespace-nowrap">{name}</span>
+      {org.iconUrl ? (
+        <span
+          aria-hidden
+          className="relative h-8 w-8 overflow-hidden bg-foreground/[0.06] ring-1 ring-foreground/10"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={org.iconUrl}
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        </span>
+      ) : (
+        <span
+          aria-hidden
+          className="grid h-8 w-8 place-items-center bg-foreground/[0.06] text-[10px] font-semibold tracking-wider text-foreground/80 ring-1 ring-foreground/10"
+        >
+          {org.initials}
+        </span>
+      )}
+      <span className="whitespace-nowrap">{org.name}</span>
     </div>
   );
 }

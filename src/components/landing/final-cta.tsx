@@ -4,14 +4,12 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { useSession } from "@/lib/auth-client";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 
-type FinalCtaProps = {
-  shouldReduceMotion: boolean;
-};
-
-export function FinalCta({ shouldReduceMotion }: FinalCtaProps) {
+export function FinalCta() {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const { data: session, isPending } = useSession();
   const isAuthenticated = !isPending && Boolean(session?.user);
 

@@ -2,9 +2,16 @@
 
 import { AnimatedCounter } from "./animated-counter";
 import { SectionShell } from "./section-shell";
-import { GRAIN_TEXTURE, IMPACT_STATS } from "@/constants/landing";
+import { GRAIN_TEXTURE } from "@/constants/landing";
+import type { LandingImpactStat } from "@/lib/landing-data";
 
-export function ImpactStats() {
+type ImpactStatsProps = {
+  stats: readonly LandingImpactStat[];
+};
+
+export function ImpactStats({ stats }: ImpactStatsProps) {
+  if (stats.length === 0) return null;
+
   return (
     <SectionShell
       id="impact"
@@ -23,7 +30,7 @@ export function ImpactStats() {
       description="Every figure below traces back to a verified campaign on Hestia. Click into any campaign to audit it yourself."
     >
       <div className="relative grid grid-cols-2 gap-px overflow-hidden bg-border/60 ring-1 ring-foreground/10 lg:grid-cols-4">
-        {IMPACT_STATS.map((stat, index) => (
+        {stats.map((stat, index) => (
           <div
             key={stat.label}
             className="group relative flex flex-col gap-3 overflow-hidden bg-background/82 px-5 py-9 text-center backdrop-blur-sm transition-colors hover:bg-background/95 sm:px-6 sm:py-12"

@@ -1,7 +1,4 @@
-"use client";
-
 import { MotionPage } from "@/components/motion/primitives";
-import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedGradientBackground } from "@/components/visuals/animated-gradient-background";
 import { ActivityMarquee } from "@/components/landing/activity-marquee";
 import { AudienceSplit } from "@/components/landing/audience-split";
@@ -19,28 +16,39 @@ import { ProblemSection } from "@/components/landing/problem-section";
 import { Testimonials } from "@/components/landing/testimonials";
 import { TrustBar } from "@/components/landing/trust-bar";
 import { Navbar } from "@/components/shared/navbar";
+import { getLandingPageData } from "@/lib/landing-data";
 
-export default function Page() {
-  const shouldReduceMotion = usePrefersReducedMotion();
+// Always render fresh on request so the marquee/ledger reflect the
+// latest campaign updates and donations.
+export const dynamic = "force-dynamic";
+
+export default async function Page() {
+  const {
+    activity,
+    recentDonations,
+    featuredCampaigns,
+    trustOrgs,
+    impactStats,
+  } = await getLandingPageData();
 
   return (
     <MotionPage className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
       <AnimatedGradientBackground variant="community" />
       <Navbar />
-      <ActivityMarquee shouldReduceMotion={shouldReduceMotion} />
-      <HeroSection shouldReduceMotion={shouldReduceMotion} />
-      <TrustBar shouldReduceMotion={shouldReduceMotion} />
+      <ActivityMarquee items={activity} />
+      <HeroSection />
+      <TrustBar orgs={trustOrgs} />
       <ProblemSection />
       <FeaturesBento />
-      <MomentumBand shouldReduceMotion={shouldReduceMotion} />
+      <MomentumBand />
       <HowItWorks />
       <AudienceSplit />
-      <LiveLedgerPreview shouldReduceMotion={shouldReduceMotion} />
-      <FeaturedCampaigns />
-      <ImpactStats />
+      <LiveLedgerPreview entries={recentDonations} />
+      <FeaturedCampaigns campaigns={featuredCampaigns} />
+      <ImpactStats stats={impactStats} />
       <Testimonials />
-      <Faq shouldReduceMotion={shouldReduceMotion} />
-      <FinalCta shouldReduceMotion={shouldReduceMotion} />
+      <Faq />
+      <FinalCta />
       <Footer />
     </MotionPage>
   );

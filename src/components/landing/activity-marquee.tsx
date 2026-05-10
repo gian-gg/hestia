@@ -2,14 +2,21 @@
 
 import { motion } from "framer-motion";
 
-import { ACTIVITY_ITEMS } from "@/constants/landing";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
+import type { LandingActivityItem } from "@/lib/landing-data";
 
 type ActivityMarqueeProps = {
-  shouldReduceMotion: boolean;
+  items: readonly LandingActivityItem[];
 };
 
-export function ActivityMarquee({ shouldReduceMotion }: ActivityMarqueeProps) {
+export function ActivityMarquee({ items }: ActivityMarqueeProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
+
   if (shouldReduceMotion) return null;
+  if (items.length === 0) return null;
+
+  // Tune scroll duration to item count so density stays readable.
+  const duration = Math.max(60, items.length * 6);
 
   return (
     <motion.div
@@ -23,7 +30,7 @@ export function ActivityMarquee({ shouldReduceMotion }: ActivityMarqueeProps) {
         animate={{ x: ["0%", "-50%"] }}
         transition={{
           x: {
-            duration: 40,
+            duration,
             repeat: Number.POSITIVE_INFINITY,
             ease: "linear",
           },
@@ -31,13 +38,16 @@ export function ActivityMarquee({ shouldReduceMotion }: ActivityMarqueeProps) {
       >
         {[0, 1].map((setIndex) => (
           <div key={setIndex} className="flex shrink-0">
-            {ACTIVITY_ITEMS.map((item) => (
+            {items.map((item) => (
               <span
-                key={`${setIndex}-${item}`}
-                className="mx-4 flex shrink-0 items-center gap-1.5 whitespace-nowrap py-1.5 text-[9px] tracking-[0.14em] uppercase text-muted-foreground"
+                key={`${setIndex}-${item.id}`}
+                className="mx-4 flex shrink-0 items-center gap-2 whitespace-nowrap py-1.5 text-[9px] tracking-[0.14em] uppercase text-muted-foreground"
               >
                 <span className="h-1 w-1 shrink-0 rounded-full bg-primary/50" />
-                {item}
+                <span className="font-mono text-[9px] tracking-[0.12em] text-primary/70">
+                  {item.timeAgo}
+                </span>
+                <span className="text-foreground/70">{item.message}</span>
               </span>
             ))}
           </div>

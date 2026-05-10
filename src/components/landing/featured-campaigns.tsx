@@ -5,11 +5,9 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ACTIVE_DONATIONS } from "@/constants/campaigns";
+import type { LandingFeaturedCampaign } from "@/lib/landing-data";
 
 import { SectionShell } from "./section-shell";
-
-const FEATURED_IDS = ["don-001", "don-002", "don-003"] as const;
 
 function formatPeso(value: number): string {
   if (value >= 1_000_000)
@@ -18,10 +16,12 @@ function formatPeso(value: number): string {
   return `₱${value.toLocaleString()}`;
 }
 
-export function FeaturedCampaigns() {
-  const campaigns = FEATURED_IDS.map((id) =>
-    ACTIVE_DONATIONS.find((d) => d.id === id),
-  ).filter((d): d is NonNullable<typeof d> => Boolean(d));
+type FeaturedCampaignsProps = {
+  campaigns: readonly LandingFeaturedCampaign[];
+};
+
+export function FeaturedCampaigns({ campaigns }: FeaturedCampaignsProps) {
+  if (campaigns.length === 0) return null;
 
   return (
     <SectionShell
@@ -43,7 +43,11 @@ export function FeaturedCampaigns() {
         {campaigns.map((campaign) => {
           const progress = Math.min(
             100,
-            Math.round((campaign.raisedAmount / campaign.targetAmount) * 100),
+            campaign.targetAmount === 0
+              ? 0
+              : Math.round(
+                  (campaign.raisedAmount / campaign.targetAmount) * 100,
+                ),
           );
           const isCompleted = campaign.status === "completed";
           return (
@@ -70,7 +74,7 @@ export function FeaturedCampaigns() {
                     {campaign.title}
                   </h3>
                   <p className="text-[11px] tracking-[0.04em] text-muted-foreground">
-                    {campaign.organizer.name} · {campaign.location}
+                    {campaign.organizerName} · {campaign.location}
                   </p>
                 </div>
                 <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 
 const PHRASES = [
@@ -14,7 +15,6 @@ const PHRASES = [
 ];
 
 type MomentumBandProps = {
-  shouldReduceMotion: boolean;
   variant?: "default" | "dark";
 };
 
@@ -23,10 +23,8 @@ type MomentumBandProps = {
  * with a slow scrolling phrase list. Dropped between major sections
  * to give the page a continuous brand pulse.
  */
-export function MomentumBand({
-  shouldReduceMotion,
-  variant = "default",
-}: MomentumBandProps) {
+export function MomentumBand({ variant = "default" }: MomentumBandProps) {
+  const shouldReduceMotion = usePrefersReducedMotion();
   const isDark = variant === "dark";
 
   return (
