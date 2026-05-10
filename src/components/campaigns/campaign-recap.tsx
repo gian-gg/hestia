@@ -33,6 +33,8 @@ type RecapSlide =
       organizerName: string;
       startedDate: string;
       closedDate: string;
+      bannerUrl: string | null;
+      iconUrl: string | null;
     }
   | {
       kind: "launch";
@@ -40,6 +42,8 @@ type RecapSlide =
       targetAmount: number;
       description: string;
       date: string;
+      iconUrl: string | null;
+      bannerUrl: string | null;
     }
   | {
       kind: "milestone";
@@ -47,12 +51,13 @@ type RecapSlide =
       headline: string;
       detail: string;
       date: string;
+      bannerUrl: string | null;
     }
   | {
       kind: "update";
       title: string;
       body: string;
-      mediaUrl: string | null;
+      mediaUrls: readonly string[];
       organizerName: string;
       date: string;
     }
@@ -61,6 +66,7 @@ type RecapSlide =
       topDonors: readonly { name: string; amount: number }[];
       remaining: number;
       totalDonorCount: number;
+      iconUrl: string | null;
     }
   | {
       kind: "final";
@@ -69,6 +75,8 @@ type RecapSlide =
       donorCount: number;
       daysActive: number;
       campaignTitle: string;
+      iconUrl: string | null;
+      bannerUrl: string | null;
     };
 
 const MILESTONE_HEADLINE: Record<CampaignMilestoneType, string> = {
@@ -120,6 +128,8 @@ function formatLongDate(value: string): string {
 function buildSlides(donation: ActiveDonation): RecapSlide[] {
   const startedDate = formatLongDate(donation.createdAt);
   const closedDate = formatLongDate(donation.endDate);
+  const bannerUrl = donation.bannerUrl ?? null;
+  const iconUrl = donation.iconUrl ?? null;
 
   const slides: RecapSlide[] = [
     {
@@ -128,6 +138,8 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
       organizerName: donation.organizer.name,
       startedDate,
       closedDate,
+      bannerUrl,
+      iconUrl,
     },
     {
       kind: "launch",
@@ -135,6 +147,8 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
       targetAmount: donation.targetAmount,
       description: donation.description,
       date: startedDate,
+      iconUrl,
+      bannerUrl,
     },
   ];
 
@@ -152,6 +166,7 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
       headline: MILESTONE_HEADLINE[milestone.type],
       detail: MILESTONE_DETAIL[milestone.type],
       date: formatLongDate(milestone.occurredAt),
+      bannerUrl,
     });
   }
 
@@ -161,7 +176,7 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
       kind: "update",
       title: update.title,
       body: update.body,
-      mediaUrl: update.mediaUrls[0] ?? null,
+      mediaUrls: update.mediaUrls,
       organizerName: donation.organizer.name,
       date: formatLongDate(update.createdAt),
     });
@@ -177,6 +192,7 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
       topDonors,
       remaining: Math.max(0, donation.donorCount - topDonors.length),
       totalDonorCount: donation.donorCount,
+      iconUrl,
     });
   }
 
@@ -195,6 +211,8 @@ function buildSlides(donation: ActiveDonation): RecapSlide[] {
     donorCount: donation.donorCount,
     daysActive,
     campaignTitle: donation.title,
+    iconUrl,
+    bannerUrl,
   });
 
   return slides;
@@ -272,6 +290,8 @@ function CampaignRecapDialog({
   const slide = slides[slideIndex] ?? slides[0];
   const isFinalSlide = slideIndex === slides.length - 1;
   const slideDurationMs = slide ? SLIDE_DURATIONS_MS[slide.kind] : 0;
+  const bannerBackdropUrl =
+    slide && "bannerUrl" in slide ? slide.bannerUrl : null;
 
   const goNext = useCallback((): void => {
     onChangeSlideIndex(Math.min(slides.length - 1, slideIndex + 1));
@@ -364,6 +384,28 @@ function CampaignRecapDialog({
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 bg-background"
           />
+          {bannerBackdropUrl ? (
+            <AnimatePresence mode="sync">
+              <motion.div
+                key={bannerBackdropUrl}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 -z-10"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={bannerBackdropUrl}
+                  alt=""
+                  aria-hidden
+                  className="absolute inset-0 h-full w-full object-cover opacity-[0.18]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/85 to-background" />
+              </motion.div>
+            </AnimatePresence>
+          ) : null}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_22%_12%,rgba(255,140,66,0.22),transparent_55%),radial-gradient(circle_at_82%_88%,rgba(255,107,157,0.20),transparent_55%),radial-gradient(circle_at_50%_50%,rgba(255,62,62,0.08),transparent_70%)]"
@@ -519,22 +561,63 @@ type RecapSlideViewProps = {
 function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
   if (slide.kind === "intro") {
     return (
-      <div className="space-y-5">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-primary">
-          Recap
-        </p>
-        <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-          The story of{" "}
-          <span className="animate-gradient-x bg-[linear-gradient(90deg,#FF8C42,#FF3E3E,#FF6B9D,#FF8C42)] bg-[length:200%_auto] bg-clip-text text-transparent">
-            {slide.campaignTitle}
-          </span>
-        </h2>
-        <p className="text-sm text-muted-foreground sm:text-base">
-          {slide.organizerName} · {slide.startedDate} → {slide.closedDate}
-        </p>
-        <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground/70">
-          Tap or use ← → to navigate
-        </p>
+      <div className="space-y-6">
+        {slide.bannerUrl ? (
+          <div className="relative mx-auto aspect-[16/9] w-full max-w-2xl overflow-hidden border border-border/60 shadow-[0_24px_60px_-20px_rgba(255,62,62,0.30)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.bannerUrl}
+              alt=""
+              aria-hidden
+              className="h-full w-full object-cover"
+            />
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/55 via-transparent to-transparent"
+            />
+            {slide.iconUrl ? (
+              <div className="absolute -bottom-6 left-1/2 size-14 -translate-x-1/2 overflow-hidden border border-border/60 bg-background ring-4 ring-background sm:size-16">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={slide.iconUrl}
+                  alt={`${slide.campaignTitle} icon`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : slide.iconUrl ? (
+          <div className="mx-auto size-20 overflow-hidden border border-border/60 bg-background sm:size-24">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.iconUrl}
+              alt={`${slide.campaignTitle} icon`}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : null}
+
+        <div
+          className={
+            slide.bannerUrl && slide.iconUrl ? "space-y-4 pt-6" : "space-y-4"
+          }
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-primary">
+            Recap
+          </p>
+          <h2 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+            The story of{" "}
+            <span className="animate-gradient-x bg-[linear-gradient(90deg,#FF8C42,#FF3E3E,#FF6B9D,#FF8C42)] bg-[length:200%_auto] bg-clip-text text-transparent">
+              {slide.campaignTitle}
+            </span>
+          </h2>
+          <p className="text-sm text-muted-foreground sm:text-base">
+            {slide.organizerName} · {slide.startedDate} → {slide.closedDate}
+          </p>
+          <p className="text-[11px] uppercase tracking-[0.24em] text-muted-foreground/70">
+            Tap or use ← → to navigate
+          </p>
+        </div>
       </div>
     );
   }
@@ -542,6 +625,17 @@ function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
   if (slide.kind === "launch") {
     return (
       <div className="space-y-5">
+        {slide.iconUrl ? (
+          <div className="mx-auto size-16 overflow-hidden border border-border/60 bg-background shadow-[0_12px_32px_-12px_rgba(255,62,62,0.30)] sm:size-20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.iconUrl}
+              alt=""
+              aria-hidden
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : null}
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
           {slide.date}
         </p>
@@ -575,6 +669,8 @@ function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
   }
 
   if (slide.kind === "update") {
+    const featureMedia = slide.mediaUrls[0] ?? null;
+    const thumbMedia = slide.mediaUrls.slice(1, 5);
     return (
       <div className="space-y-5">
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
@@ -583,15 +679,42 @@ function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
         <h2 className="text-balance text-2xl font-semibold leading-tight tracking-[-0.02em] sm:text-3xl">
           {slide.title}
         </h2>
-        {slide.mediaUrl ? (
-          <div className="relative mx-auto aspect-video w-full max-w-xl overflow-hidden border border-border/60">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={slide.mediaUrl}
-              alt=""
-              aria-hidden
-              className="h-full w-full object-cover"
-            />
+        {featureMedia ? (
+          <div className="space-y-2">
+            <div className="relative mx-auto aspect-video w-full max-w-xl overflow-hidden border border-border/60 shadow-[0_18px_44px_-18px_rgba(255,62,62,0.28)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={featureMedia}
+                alt=""
+                aria-hidden
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {thumbMedia.length > 0 ? (
+              <div
+                className={`mx-auto grid w-full max-w-xl gap-2 ${
+                  thumbMedia.length === 2
+                    ? "grid-cols-2"
+                    : thumbMedia.length === 3
+                      ? "grid-cols-3"
+                      : "grid-cols-4"
+                }`}
+              >
+                {thumbMedia.map((url, idx) => (
+                  <div
+                    key={url}
+                    className="relative aspect-square overflow-hidden border border-border/60"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={url}
+                      alt={`Update attachment ${String(idx + 2)}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
         {slide.body ? (
@@ -608,6 +731,17 @@ function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
   if (slide.kind === "donors") {
     return (
       <div className="space-y-6">
+        {slide.iconUrl ? (
+          <div className="mx-auto size-12 overflow-hidden border border-border/60 bg-background sm:size-14">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.iconUrl}
+              alt=""
+              aria-hidden
+              className="h-full w-full object-cover"
+            />
+          </div>
+        ) : null}
         <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
           Made possible by
         </p>
@@ -649,6 +783,17 @@ function RecapSlideView({ slide, reduceMotion, onClose }: RecapSlideViewProps) {
   const goalReached = slide.raisedAmount >= slide.targetAmount;
   return (
     <div className="space-y-7">
+      {slide.iconUrl ? (
+        <div className="mx-auto size-16 overflow-hidden border border-border/60 bg-background shadow-[0_14px_36px_-14px_rgba(255,62,62,0.40)] sm:size-20">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={slide.iconUrl}
+            alt=""
+            aria-hidden
+            className="h-full w-full object-cover"
+          />
+        </div>
+      ) : null}
       <p className="text-[10px] font-semibold uppercase tracking-[0.32em] text-primary">
         That&apos;s a wrap
       </p>
