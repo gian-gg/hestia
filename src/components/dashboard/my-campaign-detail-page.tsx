@@ -712,6 +712,15 @@ ${campaign.organizer.name}`,
         onSubmitted={() => setFeedback("Update posted to the campaign.")}
         initialTitle={thankYouPrefill?.title}
         initialBody={thankYouPrefill?.body}
+        aiContext={{
+          title: campaign.title,
+          targetAmount: campaign.targetAmount,
+          raisedAmount: campaign.raisedAmount,
+          donorCount: campaign.donorCount,
+          breakdown: campaign.breakdown,
+          category: campaign.category,
+          location: campaign.location,
+        }}
       />
 
       <EditCampaignDialog
