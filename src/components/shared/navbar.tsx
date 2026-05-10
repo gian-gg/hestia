@@ -7,6 +7,7 @@ import { MotionPress } from "@/components/motion/primitives";
 import { AnimationToggle } from "@/components/motion/animation-toggle";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/lib/auth-client";
 
 export function Navbar({
   isShowGettingStarted = true,
@@ -14,6 +15,8 @@ export function Navbar({
   isShowGettingStarted?: boolean;
 }) {
   const isReduced = usePrefersReducedMotion();
+  const { data: session, isPending } = useSession();
+  const isAuthenticated = !isPending && Boolean(session?.user);
 
   return (
     <>
@@ -66,8 +69,14 @@ export function Navbar({
                     asChild
                     className="group relative overflow-hidden rounded-none px-4"
                   >
-                    <Link href="/get-started">
-                      <span className="relative z-10">Get Started</span>
+                    <Link
+                      href={
+                        isAuthenticated ? "/app/my-campaigns" : "/get-started"
+                      }
+                    >
+                      <span className="relative z-10">
+                        {isAuthenticated ? "Open dashboard" : "Get Started"}
+                      </span>
                       {!isReduced && (
                         <motion.span
                           aria-hidden

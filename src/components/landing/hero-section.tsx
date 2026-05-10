@@ -12,12 +12,16 @@ import Link from "next/link";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import { BentoDashboard } from "@/components/landing/bento-dashboard";
 import { Button } from "@/components/ui/button";
+import { useSession } from "@/lib/auth-client";
 
 type HeroSectionProps = {
   shouldReduceMotion: boolean;
 };
 
 export function HeroSection({ shouldReduceMotion }: HeroSectionProps) {
+  const { data: session, isPending: isSessionPending } = useSession();
+  const isAuthenticated = !isSessionPending && Boolean(session?.user);
+
   /* Cursor glow tracking */
   const heroRef = useRef<HTMLDivElement>(null);
   const mouseX = useMotionValue(-400);
@@ -310,8 +314,12 @@ export function HeroSection({ shouldReduceMotion }: HeroSectionProps) {
                 asChild
                 className="group relative overflow-hidden rounded-none px-4"
               >
-                <Link href="/get-started">
-                  <span className="relative z-10">Get Started</span>
+                <Link
+                  href={isAuthenticated ? "/app/my-campaigns" : "/get-started"}
+                >
+                  <span className="relative z-10">
+                    {isAuthenticated ? "Open dashboard" : "Get Started"}
+                  </span>
                   {!shouldReduceMotion && (
                     <motion.span
                       aria-hidden
