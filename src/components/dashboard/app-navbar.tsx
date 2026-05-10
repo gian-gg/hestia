@@ -88,7 +88,7 @@ export function AppNavbar({ isAdmin = false }: AppNavbarProps) {
                 variant="outline"
                 className="border-border/70 bg-background/72 px-4 uppercase tracking-[0.16em] hover:bg-background/84"
               >
-                <Link href="/app/my-campaigns">
+                <Link href="/app">
                   <span className="h-2 w-2 bg-primary" />
                   <span className="relative inline-block overflow-hidden">
                     <span className="text-muted-foreground/20">Hestia</span>
