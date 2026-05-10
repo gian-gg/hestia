@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
@@ -73,7 +74,10 @@ export function TrustBar({ orgs }: TrustBarProps) {
 
 function OrgBadge({ org }: { org: LandingTrustOrg }) {
   return (
-    <div className="flex shrink-0 items-center gap-2.5 text-xs font-medium tracking-[-0.005em] text-foreground/75">
+    <Link
+      href={`/organization/${org.id}`}
+      className="flex shrink-0 items-center gap-2.5 text-xs font-medium tracking-[-0.005em] text-foreground/75 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+    >
       {org.iconUrl ? (
         <span
           aria-hidden
@@ -95,6 +99,6 @@ function OrgBadge({ org }: { org: LandingTrustOrg }) {
         </span>
       )}
       <span className="whitespace-nowrap">{org.name}</span>
-    </div>
+    </Link>
   );
 }
