@@ -34,6 +34,13 @@ export function DonationDetail({ donation }: DonationDetailProps) {
     0,
   );
 
+  const isCompleted = donation.status === "completed";
+  const featuredUpdate =
+    isCompleted && donation.updates.length > 0 ? donation.updates[0] : null;
+  const remainingUpdates = featuredUpdate
+    ? donation.updates.slice(1)
+    : donation.updates;
+
   return (
     <motion.div
       className="space-y-6"
@@ -96,21 +103,80 @@ export function DonationDetail({ donation }: DonationDetailProps) {
       {activeTab === "feed" && (
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-4">
+            {featuredUpdate ? (
+              <motion.article
+                className="relative overflow-hidden border border-emerald-500/30 bg-[linear-gradient(140deg,rgba(16,185,129,0.08),rgba(255,255,255,0.85))] p-5 backdrop-blur-sm sm:p-6"
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 1, y: 0 }
+                    : { opacity: 0, y: 10 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+                }
+              >
+                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                  Final update from {donation.organizer.name}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold tracking-[-0.01em] text-foreground sm:text-xl">
+                  {featuredUpdate.title}
+                </h3>
+                <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  {new Date(featuredUpdate.createdAt).toLocaleDateString(
+                    "en-PH",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    },
+                  )}
+                </p>
+                {featuredUpdate.body ? (
+                  <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">
+                    {featuredUpdate.body}
+                  </p>
+                ) : null}
+                {featuredUpdate.mediaUrls.length > 0 ? (
+                  <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+                    {featuredUpdate.mediaUrls.map((url, idx) => (
+                      <div
+                        key={url}
+                        className="relative aspect-square overflow-hidden border border-emerald-500/20 bg-background/60"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={url}
+                          alt={`${featuredUpdate.title} attachment ${String(idx + 1)}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </motion.article>
+            ) : null}
+
             <h2 className="text-xs tracking-[0.16em] uppercase text-muted-foreground">
-              Updates from {donation.organizer.name}
+              {featuredUpdate
+                ? `Earlier updates from ${donation.organizer.name}`
+                : `Updates from ${donation.organizer.name}`}
             </h2>
-            {donation.updates.length === 0 ? (
+            {remainingUpdates.length === 0 ? (
               <div className="border border-dashed border-border/60 bg-background/72 px-6 py-12 text-center backdrop-blur-sm">
                 <p className="text-sm font-medium text-muted-foreground">
-                  No updates yet
+                  {featuredUpdate ? "No earlier updates" : "No updates yet"}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground/60">
-                  The organizer hasn&apos;t posted any updates for this campaign
-                  yet.
+                  {featuredUpdate
+                    ? "This campaign closed with a single update from the organizer."
+                    : "The organizer hasn't posted any updates for this campaign yet."}
                 </p>
               </div>
             ) : (
-              donation.updates.map((post, i) => (
+              remainingUpdates.map((post, i) => (
                 <motion.article
                   key={post.id}
                   className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm sm:p-5"
@@ -170,15 +236,34 @@ export function DonationDetail({ donation }: DonationDetailProps) {
           </div>
 
           <div className="space-y-6">
-            <CampaignUpdatesTimeline
-              milestones={donation.milestones}
-              createdAt={donation.createdAt}
-            />
-
-            <DonorsList
-              donors={donation.donors}
-              totalDonorCount={donation.donorCount}
-            />
+            {isCompleted ? (
+              <>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700">
+                    Made possible by
+                  </p>
+                  <DonorsList
+                    donors={donation.donors}
+                    totalDonorCount={donation.donorCount}
+                  />
+                </div>
+                <CampaignUpdatesTimeline
+                  milestones={donation.milestones}
+                  createdAt={donation.createdAt}
+                />
+              </>
+            ) : (
+              <>
+                <CampaignUpdatesTimeline
+                  milestones={donation.milestones}
+                  createdAt={donation.createdAt}
+                />
+                <DonorsList
+                  donors={donation.donors}
+                  totalDonorCount={donation.donorCount}
+                />
+              </>
+            )}
           </div>
         </div>
       )}

@@ -1,11 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import confetti from "canvas-confetti";
 
 import { submitDonation } from "@/app/campaigns/[id]/actions";
 import { authClient } from "@/lib/auth-client";
+import { fireCelebrationConfetti } from "@/lib/confetti";
 import { DonationFlowDialog } from "@/components/campaigns/flow/donation-flow-dialog";
 import type { DonationReceipt } from "@/components/campaigns/flow/donation-success-card";
 import { DonationSuccessDialog } from "@/components/campaigns/flow/donation-success-dialog";
@@ -71,42 +71,6 @@ function generateReceiptId(): string {
   return `HST-${hex}`;
 }
 
-function fireConfetti(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  const colors = ["#FF8C42", "#FF3E3E", "#FF6B9D", "#10B981", "#FACC15"];
-  const defaults = { colors, ticks: 200, scalar: 1, zIndex: 100 };
-
-  confetti({
-    ...defaults,
-    particleCount: 90,
-    spread: 70,
-    startVelocity: 45,
-    origin: { x: 0.5, y: 0.6 },
-  });
-
-  window.setTimeout(() => {
-    confetti({
-      ...defaults,
-      particleCount: 60,
-      angle: 60,
-      spread: 55,
-      startVelocity: 50,
-      origin: { x: 0, y: 0.7 },
-    });
-    confetti({
-      ...defaults,
-      particleCount: 60,
-      angle: 120,
-      spread: 55,
-      startVelocity: 50,
-      origin: { x: 1, y: 0.7 },
-    });
-  }, 180);
-}
-
 function buildInitialDraft(): DonationFlowDraft {
   return { ...INITIAL_DONATION_FLOW_DRAFT };
 }
@@ -133,6 +97,28 @@ export function DonationPageClient({
   );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmittingDonation, startSubmitTransition] = useTransition();
+
+  useEffect(() => {
+    if (donation.status !== "completed") return;
+    if (shouldReduceMotion) return;
+    if (typeof window === "undefined") return;
+
+    const sessionKey = `hestia:celebrated:${donation.id}`;
+    try {
+      if (window.sessionStorage.getItem(sessionKey)) return;
+      window.sessionStorage.setItem(sessionKey, "1");
+    } catch {
+      // sessionStorage may be unavailable (private mode, SSR replay) — fall through
+    }
+
+    const timer = window.setTimeout(() => {
+      fireCelebrationConfetti();
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [donation.id, donation.status, shouldReduceMotion]);
 
   const guestNameError = useMemo(() => {
     if (currentUser || flowDraft.authMode !== "guest") {
@@ -210,7 +196,7 @@ export function DonationPageClient({
       router.refresh();
 
       if (!shouldReduceMotion) {
-        fireConfetti();
+        fireCelebrationConfetti();
       }
     });
   }
@@ -253,7 +239,9 @@ export function DonationPageClient({
             onDonateNow={handleOpenDialog}
           />
           <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-            Donations on this prototype are simulated.
+            {donation.status === "completed"
+              ? "This campaign is closed. Donations on this prototype are simulated."
+              : "Donations on this prototype are simulated."}
           </p>
           <DonationDetail donation={donation} />
         </div>

@@ -6,6 +6,7 @@ import { motion, type Variants } from "framer-motion";
 
 import { AnimatedCounter } from "@/components/landing/animated-counter";
 import { MotionPress } from "@/components/motion/primitives";
+import { CampaignRecap } from "@/components/campaigns/campaign-recap";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
@@ -48,9 +49,9 @@ const STATUS_STYLES: Record<
   },
   completed: {
     label: "Completed",
-    dotColor: "bg-muted-foreground/50",
-    badgeBg: "bg-muted border-border",
-    badgeText: "text-muted-foreground",
+    dotColor: "bg-emerald-500",
+    badgeBg: "bg-emerald-500/10 border-emerald-500/25",
+    badgeText: "text-emerald-700",
   },
 };
 
@@ -65,6 +66,19 @@ export function DonationHero({
     100,
   );
   const statusStyle = STATUS_STYLES[donation.status];
+  const isCompleted = donation.status === "completed";
+  const closedDate = new Date(donation.endDate).toLocaleDateString("en-PH", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  const dayMs = 1000 * 60 * 60 * 24;
+  const createdMs = new Date(donation.createdAt).getTime();
+  const endMs = new Date(donation.endDate).getTime();
+  const daysActive =
+    Number.isFinite(createdMs) && Number.isFinite(endMs) && endMs > createdMs
+      ? Math.max(1, Math.round((endMs - createdMs) / dayMs))
+      : 0;
 
   const staggerContainer = useMemo<Variants>(
     () => ({
@@ -164,6 +178,21 @@ export function DonationHero({
 
       {/* Title block */}
       <motion.div variants={staggerItem} className="space-y-3">
+        {isCompleted ? (
+          <p className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-700">
+            <span
+              aria-hidden
+              className="size-1.5 rounded-full bg-emerald-500"
+            />
+            Mission accomplished
+            <span aria-hidden className="text-emerald-500/50">
+              ·
+            </span>
+            <span className="font-medium normal-case tracking-normal text-muted-foreground">
+              Closed {closedDate}
+            </span>
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant="outline"
@@ -271,7 +300,9 @@ export function DonationHero({
               className={`h-full ${
                 donation.status === "active"
                   ? "bg-gradient-to-r from-primary/70 to-primary/50"
-                  : "bg-muted-foreground/40"
+                  : isCompleted
+                    ? "bg-gradient-to-r from-emerald-500/80 to-emerald-400/55"
+                    : "bg-muted-foreground/40"
               }`}
               initial={{ width: "0%" }}
               animate={{ width: `${String(progress)}%` }}
@@ -305,10 +336,10 @@ export function DonationHero({
                 suffix: "+",
               },
               {
-                label: donation.status === "completed" ? "Status" : "Days Left",
-                value: donation.status === "completed" ? 0 : donation.daysLeft,
+                label: isCompleted ? "Days Active" : "Days Left",
+                value: isCompleted ? daysActive : donation.daysLeft,
                 prefix: "",
-                suffix: donation.status === "completed" ? "" : "",
+                suffix: "",
               },
             ].map((stat) => (
               <div
@@ -319,17 +350,12 @@ export function DonationHero({
                   {stat.label}
                 </p>
                 <p className="mt-0.5 text-sm font-bold tracking-tight sm:text-base">
-                  {stat.label === "Status" &&
-                  donation.status === "completed" ? (
-                    "Done"
-                  ) : (
-                    <AnimatedCounter
-                      target={stat.value}
-                      prefix={stat.prefix}
-                      suffix={stat.suffix}
-                      delay={0.2}
-                    />
-                  )}
+                  <AnimatedCounter
+                    target={stat.value}
+                    prefix={stat.prefix}
+                    suffix={stat.suffix}
+                    delay={0.2}
+                  />
                 </p>
               </div>
             ))}
@@ -377,6 +403,13 @@ export function DonationHero({
           )}
         </div>
       </motion.div>
+
+      {/* Completed: recap CTA */}
+      {isCompleted && (
+        <motion.div variants={staggerItem}>
+          <CampaignRecap donation={donation} />
+        </motion.div>
+      )}
 
       {/* CTA button for non-completed donations */}
       {donation.status !== "completed" && (

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
@@ -10,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { AnimatedCounter } from "@/components/landing/animated-counter";
+import { fireCelebrationConfetti } from "@/lib/confetti";
 
 type CampaignCompletionCelebrationProps = {
   open: boolean;
@@ -20,48 +20,6 @@ type CampaignCompletionCelebrationProps = {
   onClose: () => void;
   onWriteThankYou: () => void;
 };
-
-const CONFETTI_COLORS = ["#FF8C42", "#FF3E3E", "#FF6B9D", "#10B981", "#FACC15"];
-
-function fireCompletionConfetti(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  const defaults = {
-    colors: CONFETTI_COLORS,
-    ticks: 220,
-    scalar: 1.05,
-    zIndex: 100,
-  };
-
-  confetti({
-    ...defaults,
-    particleCount: 110,
-    spread: 75,
-    startVelocity: 48,
-    origin: { x: 0.5, y: 0.55 },
-  });
-
-  window.setTimeout(() => {
-    confetti({
-      ...defaults,
-      particleCount: 70,
-      angle: 60,
-      spread: 60,
-      startVelocity: 52,
-      origin: { x: 0, y: 0.7 },
-    });
-    confetti({
-      ...defaults,
-      particleCount: 70,
-      angle: 120,
-      spread: 60,
-      startVelocity: 52,
-      origin: { x: 1, y: 0.7 },
-    });
-  }, 200);
-}
 
 function formatCurrency(value: number): string {
   return `₱${value.toLocaleString()}`;
@@ -82,7 +40,7 @@ export function CampaignCompletionCelebration({
   useEffect(() => {
     if (!open) return;
     if (!reduceMotion) {
-      fireCompletionConfetti();
+      fireCelebrationConfetti();
     }
     primaryCtaRef.current?.focus();
   }, [open, reduceMotion]);
