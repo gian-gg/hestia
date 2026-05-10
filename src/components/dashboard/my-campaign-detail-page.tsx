@@ -16,10 +16,21 @@ import { HugeiconsIcon } from "@hugeicons/react";
 
 import { DonorsList } from "@/components/campaigns/donors-list";
 import { TransparencyCard } from "@/components/campaigns/transparency-card";
+import { CampaignCompletionCelebration } from "@/components/dashboard/campaign-completion-celebration";
 import { CampaignUpdatesTimeline } from "@/components/dashboard/campaign-updates-timeline";
 import { EditCampaignDialog } from "@/components/dashboard/edit-campaign-dialog";
 import { MyCampaignOverviewTab } from "@/components/dashboard/my-campaign-overview-tab";
 import { PostUpdateDialog } from "@/components/dashboard/post-update-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,9 +85,9 @@ const STATUS_STYLES: Record<
     dotClassName: "bg-rose-500",
   },
   completed: {
-    badgeClassName: "border-border bg-background/70 text-muted-foreground",
+    badgeClassName: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700",
     label: "Completed",
-    dotClassName: "bg-muted-foreground",
+    dotClassName: "bg-emerald-500",
   },
 };
 
@@ -95,24 +106,60 @@ export function MyCampaignDetailPage({
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
+  const [isConfirmCompleteOpen, setIsConfirmCompleteOpen] = useState(false);
+  const [justCompleted, setJustCompleted] = useState(false);
+  const [thankYouPrefill, setThankYouPrefill] = useState<{
+    title: string;
+    body: string;
+  } | null>(null);
 
-  const handleMarkComplete = async (): Promise<void> => {
+  const handleConfirmedComplete = async (): Promise<void> => {
     if (isCompleting) return;
     setIsCompleting(true);
     try {
       await completeCampaign(campaign.id);
       router.refresh();
-      setFeedback("Campaign marked complete.");
+      setIsConfirmCompleteOpen(false);
+      setJustCompleted(true);
     } catch (cause) {
       setFeedback(
         cause instanceof Error
           ? cause.message
           : "Could not complete the campaign.",
       );
+      setIsConfirmCompleteOpen(false);
     } finally {
       setIsCompleting(false);
     }
   };
+
+  const handleWriteThankYou = (): void => {
+    const formattedRaised = formatCurrency(campaign.raisedAmount);
+    setThankYouPrefill({
+      title: "Thank you — we did it.",
+      body: `Because of ${campaign.donorCount.toLocaleString()} of you, we raised ${formattedRaised} for ${campaign.title}.
+
+This campaign is officially complete. Every contribution — small or large — moved this forward, and we want you to know exactly what comes next.
+
+[Tell your donors what happens now: when funds will be deployed, what milestones to expect, and how you'll keep them in the loop.]
+
+With gratitude,
+${campaign.organizer.name}`,
+    });
+    setJustCompleted(false);
+    setIsComposerOpen(true);
+  };
+
+  const daysActive = (() => {
+    const start = new Date(campaign.startDate);
+    if (Number.isNaN(start.getTime())) return 0;
+    const now = new Date();
+    const diff = Math.max(
+      1,
+      Math.ceil((now.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)),
+    );
+    return diff;
+  })();
 
   const tabItems: readonly {
     id: CampaignDetailTab;
@@ -250,6 +297,47 @@ export function MyCampaignDetailPage({
           </div>
         ) : null}
 
+        {isCompleted ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-500/25 bg-emerald-500/[0.06] px-5 py-4 sm:px-6">
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden
+                className="inline-flex size-9 items-center justify-center border border-emerald-500/30 bg-emerald-500/15 text-emerald-600"
+              >
+                <HugeiconsIcon icon={CheckmarkCircle02Icon} size={18} />
+              </span>
+              <div>
+                <p className="text-sm font-semibold tracking-[-0.01em] text-foreground">
+                  Campaign complete
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Thank you to your{" "}
+                  <span className="text-foreground/80">
+                    {campaign.donorCount.toLocaleString()}
+                  </span>{" "}
+                  {campaign.donorCount === 1 ? "donor" : "donors"} —{" "}
+                  <span className="font-medium tabular-nums text-foreground/80">
+                    {formatCurrency(campaign.raisedAmount)}
+                  </span>{" "}
+                  raised of {formatCurrency(campaign.targetAmount)}.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-none"
+              onClick={() => {
+                void handleShare();
+              }}
+            >
+              <HugeiconsIcon icon={Share05Icon} size={14} />
+              Share completion
+            </Button>
+          </div>
+        ) : null}
+
         <header className="border border-border/70 bg-background/72 p-5 backdrop-blur-sm sm:p-7">
           <div className="flex flex-wrap items-center gap-2">
             <Badge
@@ -346,7 +434,7 @@ export function MyCampaignDetailPage({
                       <DropdownMenuItem
                         onSelect={(event) => {
                           event.preventDefault();
-                          void handleMarkComplete();
+                          setIsConfirmCompleteOpen(true);
                         }}
                         disabled={isCompleting}
                       >
@@ -402,7 +490,9 @@ export function MyCampaignDetailPage({
                 className={`h-full transition-[width] duration-500 ${
                   campaign.status === "active"
                     ? "bg-gradient-to-r from-primary/70 to-primary/50"
-                    : "bg-muted-foreground/40"
+                    : isCompleted && analytics.progressPercentage >= 100
+                      ? "bg-gradient-to-r from-emerald-500/80 to-primary/60"
+                      : "bg-muted-foreground/40"
                 }`}
                 style={{ width: progressWidth }}
               />
@@ -613,8 +703,15 @@ export function MyCampaignDetailPage({
         campaignId={campaign.id}
         organizerName={campaign.organizer.name}
         open={isComposerOpen}
-        onOpenChange={setIsComposerOpen}
+        onOpenChange={(next) => {
+          setIsComposerOpen(next);
+          if (!next) {
+            setThankYouPrefill(null);
+          }
+        }}
         onSubmitted={() => setFeedback("Update posted to the campaign.")}
+        initialTitle={thankYouPrefill?.title}
+        initialBody={thankYouPrefill?.body}
       />
 
       <EditCampaignDialog
@@ -624,6 +721,47 @@ export function MyCampaignDetailPage({
         open={isEditOpen}
         onOpenChange={setIsEditOpen}
         onSubmitted={() => setFeedback("Campaign details updated.")}
+      />
+
+      <AlertDialog
+        open={isConfirmCompleteOpen}
+        onOpenChange={(next) => {
+          if (!isCompleting) setIsConfirmCompleteOpen(next);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Complete this campaign?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You won&apos;t be able to edit it or post further updates
+              afterward, and donors will see the campaign as wrapped.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isCompleting}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={isCompleting}
+              onClick={(event) => {
+                event.preventDefault();
+                void handleConfirmedComplete();
+              }}
+            >
+              {isCompleting ? "Completing…" : "Yes, complete campaign"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <CampaignCompletionCelebration
+        open={justCompleted}
+        campaignTitle={campaign.title}
+        raisedAmount={campaign.raisedAmount}
+        donorCount={campaign.donorCount}
+        daysActive={daysActive}
+        onClose={() => setJustCompleted(false)}
+        onWriteThankYou={handleWriteThankYou}
       />
     </section>
   );

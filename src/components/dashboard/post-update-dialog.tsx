@@ -44,6 +44,8 @@ type PostUpdateDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmitted?: () => void;
+  initialTitle?: string;
+  initialBody?: string;
 };
 
 export function PostUpdateDialog({
@@ -52,10 +54,12 @@ export function PostUpdateDialog({
   open,
   onOpenChange,
   onSubmitted,
+  initialTitle,
+  initialBody,
 }: PostUpdateDialogProps) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  const [title, setTitle] = useState(initialTitle ?? "");
+  const [body, setBody] = useState(initialBody ?? "");
   const [files, setFiles] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -74,6 +78,15 @@ export function PostUpdateDialog({
       }
     };
   }, [previews]);
+
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setTitle(initialTitle ?? "");
+      setBody(initialBody ?? "");
+    }
+  }
 
   function resetState(): void {
     setTitle("");
