@@ -8,10 +8,10 @@ import { db } from "@/db";
 import {
   campaign,
   campaignBreakdown,
-  campaignTimeline,
   type campaignCategory,
 } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { recordCampaignMilestone } from "@/lib/campaign-milestones";
 import { getOrganizationForUser } from "@/lib/organizations";
 import { CAMPAIGN_BUCKET, supabaseAdmin } from "@/lib/supabase";
 
@@ -216,12 +216,7 @@ export async function createCampaign(
       })),
     );
 
-    await tx
-      .insert(campaignTimeline)
-      .values({ campaignId: id, type: "started" })
-      .onConflictDoNothing({
-        target: [campaignTimeline.campaignId, campaignTimeline.type],
-      });
+    await recordCampaignMilestone(id, "started", tx);
   });
 
   revalidatePath("/app/my-campaigns");

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { sql } from "drizzle-orm";
+
 import { db } from "@/db";
 import { campaignTimeline } from "@/db/schema";
 
@@ -24,5 +26,8 @@ export async function recordCampaignMilestone(
   await tx
     .insert(campaignTimeline)
     .values({ campaignId, type })
-    .onConflictDoNothing();
+    .onConflictDoNothing({
+      target: [campaignTimeline.campaignId, campaignTimeline.type],
+      where: sql`${campaignTimeline.type} <> 'edited'`,
+    });
 }
