@@ -9,6 +9,8 @@ import {
   Cancel01Icon,
   ArrowLeft02Icon,
   ArrowRight02Icon,
+  VolumeHighIcon,
+  VolumeMute02Icon,
 } from "@hugeicons/core-free-icons";
 
 import { AnimatedCounter } from "@/components/landing/animated-counter";
@@ -17,6 +19,9 @@ import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced
 import { Button } from "@/components/ui/button";
 import { GRAIN_TEXTURE } from "@/constants/landing";
 import { fireCelebrationConfetti } from "@/lib/confetti";
+import { createAmbientPad, type AmbientPad } from "@/lib/recap-audio";
+
+const MUTE_STORAGE_KEY = "hestia:recap-muted";
 import type {
   ActiveDonation,
   CampaignMilestoneType,
@@ -286,6 +291,15 @@ function CampaignRecapDialog({
 }: CampaignRecapDialogProps) {
   const reduceMotion = usePrefersReducedMotion();
   const finalConfettiFiredRef = useRef(false);
+  const padRef = useRef<AmbientPad | null>(null);
+  const [isMuted, setIsMuted] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(MUTE_STORAGE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
 
   const slide = slides[slideIndex] ?? slides[0];
   const isFinalSlide = slideIndex === slides.length - 1;
@@ -356,6 +370,53 @@ function CampaignRecapDialog({
     finalConfettiFiredRef.current = true;
     fireCelebrationConfetti();
   }, [open, isFinalSlide, reduceMotion]);
+
+  // Ambient audio lifecycle: tied to dialog open + reduced motion
+  useEffect(() => {
+    if (!open) return;
+    if (reduceMotion) return;
+
+    const pad = createAmbientPad();
+    if (!pad) return;
+    padRef.current = pad;
+
+    if (!isMuted) {
+      pad.start();
+    }
+
+    return () => {
+      pad.dispose();
+      if (padRef.current === pad) {
+        padRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, reduceMotion]);
+
+  // React to mute toggle while pad is alive
+  useEffect(() => {
+    const pad = padRef.current;
+    if (!pad) return;
+    if (isMuted) {
+      pad.stop();
+    } else {
+      pad.start();
+    }
+  }, [isMuted]);
+
+  function toggleMute(): void {
+    setIsMuted((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.setItem(MUTE_STORAGE_KEY, next ? "1" : "0");
+        } catch {
+          // sessionStorage may be unavailable — ignore
+        }
+      }
+      return next;
+    });
+  }
 
   if (typeof document === "undefined") {
     return null;
@@ -437,6 +498,20 @@ function CampaignRecapDialog({
                 />
               ))}
             </div>
+            {!reduceMotion && (
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-pressed={isMuted}
+                aria-label={isMuted ? "Unmute recap audio" : "Mute recap audio"}
+                className="inline-flex size-9 items-center justify-center border border-border/70 bg-background/72 text-muted-foreground backdrop-blur-sm transition-colors hover:bg-background hover:text-foreground"
+              >
+                <HugeiconsIcon
+                  icon={isMuted ? VolumeMute02Icon : VolumeHighIcon}
+                  size={16}
+                />
+              </button>
+            )}
             <button
               type="button"
               onClick={onClose}
