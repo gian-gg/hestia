@@ -28,9 +28,12 @@ export function DonationCard({
   const isLive = donation.status === "active";
 
   return (
-    <Link href={href ?? `/campaigns/${donation.id}`} className="block h-full">
-      <TiltCard strength={6} className="h-full">
-        <div className="relative h-full">
+    <Link
+      href={href ?? `/campaigns/${donation.id}`}
+      className="block h-full w-full min-w-0 max-w-full"
+    >
+      <TiltCard strength={6} className="h-full w-full min-w-0 max-w-full">
+        <div className="relative h-full w-full max-w-full">
           {/* Animated gradient border */}
           {!shouldReduceMotion && isLive && (
             <motion.div
@@ -70,7 +73,7 @@ export function DonationCard({
               </div>
             ) : null}
 
-            <div className="relative flex flex-1 flex-col gap-3 p-4">
+            <div className="relative flex flex-1 flex-col gap-3 p-3 sm:p-4">
               {/* Shimmer sweep */}
               {!shouldReduceMotion && isLive && (
                 <motion.div
@@ -115,14 +118,14 @@ export function DonationCard({
               </div>
 
               {/* Description */}
-              <p className="relative z-[2] line-clamp-2 min-h-[2lh] text-xs leading-relaxed text-muted-foreground">
+              <p className="relative z-[2] line-clamp-2 min-h-[2lh] break-words text-xs leading-relaxed text-muted-foreground">
                 {donation.description}
               </p>
 
               {/* Progress bar */}
               <div className="relative z-[2]">
-                <div className="mb-1.5 flex items-baseline justify-between">
-                  <p className="text-xs font-bold tracking-tight">
+                <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                  <p className="min-w-0 flex-shrink-0 truncate text-xs font-bold tracking-tight tabular-nums">
                     <AnimatedCounter
                       target={donation.raisedAmount}
                       prefix="₱"
@@ -130,7 +133,7 @@ export function DonationCard({
                       delay={0.1}
                     />
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="min-w-0 truncate text-right text-[10px] text-muted-foreground tabular-nums">
                     of ₱{donation.targetAmount.toLocaleString()} goal
                   </p>
                 </div>
@@ -154,11 +157,11 @@ export function DonationCard({
 
               {/* Stats row */}
               <div className="relative z-[2] grid grid-cols-3 gap-1">
-                <div className="border border-border/40 bg-background/60 px-2 py-1.5 text-center">
+                <div className="min-w-0 border border-border/40 bg-background/60 px-1.5 py-1.5 text-center sm:px-2">
                   <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
                     Donors
                   </p>
-                  <p className="mt-0.5 text-xs font-bold">
+                  <p className="mt-0.5 truncate text-xs font-bold tabular-nums">
                     <AnimatedCounter
                       target={donation.donorCount}
                       prefix=""
@@ -167,19 +170,19 @@ export function DonationCard({
                     />
                   </p>
                 </div>
-                <div className="border border-border/40 bg-background/60 px-2 py-1.5 text-center">
+                <div className="min-w-0 border border-border/40 bg-background/60 px-1.5 py-1.5 text-center sm:px-2">
                   <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
                     Progress
                   </p>
-                  <p className="mt-0.5 text-xs font-bold">
+                  <p className="mt-0.5 truncate text-xs font-bold tabular-nums">
                     {Math.round(progress)}%
                   </p>
                 </div>
-                <div className="border border-border/40 bg-background/60 px-2 py-1.5 text-center">
+                <div className="min-w-0 border border-border/40 bg-background/60 px-1.5 py-1.5 text-center sm:px-2">
                   <p className="text-[10px] tracking-wider uppercase text-muted-foreground">
                     {donation.status === "completed" ? "Status" : "Days Left"}
                   </p>
-                  <p className="mt-0.5 text-xs font-bold">
+                  <p className="mt-0.5 truncate text-xs font-bold tabular-nums">
                     {donation.status === "completed"
                       ? "Done"
                       : donation.daysLeft}
@@ -199,11 +202,11 @@ export function DonationCard({
                       />
                     ) : null}
                   </div>
-                  <div>
-                    <p className="text-xs font-medium leading-none">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium leading-none">
                       {donation.organizer.name}
                     </p>
-                    <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
                       {donation.organizer.type}
                     </p>
                   </div>

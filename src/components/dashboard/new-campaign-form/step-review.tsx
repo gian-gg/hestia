@@ -83,7 +83,7 @@ export function StepReview({
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               Category

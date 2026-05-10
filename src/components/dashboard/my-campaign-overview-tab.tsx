@@ -72,7 +72,7 @@ export function MyCampaignOverviewTab({
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <div className="border border-border/70 bg-background/72 p-4 backdrop-blur-sm">
             <p className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               Amount Remaining

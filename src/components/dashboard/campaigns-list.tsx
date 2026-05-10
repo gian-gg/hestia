@@ -243,7 +243,7 @@ export function CampaignsList({
               </p>
             </div>
           ) : (
-            <MotionStagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <MotionStagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((campaign) => (
                 <MotionItem key={campaign.id}>
                   <DonationCard

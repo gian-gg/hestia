@@ -147,7 +147,7 @@ export function DonationsGrid({
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <MotionStagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <MotionStagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredDonations.map((donation) => (
               <MotionItem key={donation.id}>
                 <DonationCard

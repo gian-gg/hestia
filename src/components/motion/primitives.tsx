@@ -31,7 +31,7 @@ export function MotionPage({ children, className }: MotionPageProps) {
 
   return (
     <motion.main
-      className={cn(className)}
+      className={cn("overflow-x-clip", className)}
       initial={
         shouldReduceMotion
           ? { opacity: 1, scale: 1, y: 0, filter: "blur(0px)" }
@@ -138,7 +138,7 @@ export function MotionItem({
 
   return (
     <motion.div
-      className={cn(className)}
+      className={cn("min-w-0", className)}
       variants={createRevealVariants(shouldReduceMotion, { offsetY, blur })}
     >
       {children}

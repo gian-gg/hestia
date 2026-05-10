@@ -298,7 +298,7 @@ export function PublicOrganizationPage({
                 </div>
               </Card>
             ) : (
-              <MotionStagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <MotionStagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {campaigns.map((c) => (
                   <MotionItem key={c.id}>
                     <DonationCard
